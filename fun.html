@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Let's Fun</title>
+    <style>
+        /* Reset and basic setup */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; /* Prevents scrolling */
+        }
+
+        /* Intro Screen Styles */
+        #intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            background: linear-gradient(135deg, #1a1a1a, #000000);
+        }
+
+        /* Animated Rotating Phone Icon */
+        .phone-icon {
+            width: 80px;
+            height: 120px;
+            border: 4px solid #fff;
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 30px;
+            animation: rotatePhone 2.5s infinite ease-in-out;
+        }
+        
+        .phone-icon::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 15px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        @keyframes rotatePhone {
+            0% { transform: rotate(0deg); }
+            40% { transform: rotate(-90deg); }
+            60% { transform: rotate(-90deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        /* Let's Fun Button */
+        #start-btn {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        #start-btn:active {
+            transform: scale(0.95);
+            background-color: #cc0000;
+        }
+
+        /* Video Container */
+        #video-container {
+            display: none; /* Hidden until button is clicked */
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+        }
+
+        /* Iframe styling to make it strictly full screen and block interactions */
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            /* pointer-events: none stops the user from clicking the video to pause it or see controls */
+            pointer-events: none; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intro Screen -->
+    <div id="intro-screen">
+        <div class="phone-icon"></div>
+        <h1>Pls rotate your phone to horizontal</h1>
+        <button id="start-btn">lets fun</button>
+    </div>
+
+    <!-- Video Screen -->
+    <div id="video-container">
+        <!-- The YouTube iframe will be injected here by JavaScript -->
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const introScreen = document.getElementById('intro-screen');
+        const videoContainer = document.getElementById('video-container');
+
+        startBtn.addEventListener('click', async () => {
+            // 1. Request Full Screen
+            const docElm = document.documentElement;
+            try {
+                if (docElm.requestFullscreen) {
+                    await docElm.requestFullscreen();
+                } else if (docElm.webkitRequestFullscreen) { /* Safari */
+                    await docElm.webkitRequestFullscreen();
+                } else if (docElm.msRequestFullscreen) { /* IE11 */
+                    await docElm.msRequestFullscreen();
+                }
+            } catch (err) {
+                console.log("Fullscreen API failed or blocked:", err);
+            }
+
+            // 2. Lock Screen Orientation to Landscape (Works on mobile devices)
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch (err) {
+                console.log("Orientation lock failed or not supported on this device:", err);
+            }
+
+            // 3. Hide Intro & Show Video Container
+            introScreen.style.display = 'none';
+            videoContainer.style.display = 'block';
+
+            // 4. Inject YouTube Iframe
+            // Parameters used:
+            // autoplay=1 (starts immediately)
+            // controls=0 (hides bottom player bar)
+            // modestbranding=1 (removes YouTube logo)
+            // rel=0 (doesn't show related videos from other channels at the end)
+            // disablekb=1 (disables keyboard shortcuts)
+            const videoId = "h5mKzS1GHuU";
+            videoContainer.innerHTML = `
+                <iframe 
+                    src="https://www.youtube.com/embed/${videoId}?autoplay=1&controls=0&modestbranding=1&rel=0&disablekb=1&playsinline=1" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            `;
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+#include <Servo.h>
+
+// pin settings match it
+
+const byte MOISTURE_PIN = A0;
+
+const byte TRIG_PIN = 9;
+const byte ECHO_PIN = 10;
+
+const byte SERVO_PIN = 6;
+
+// value settings 
+
+// Default moisture threshold
+// Change this after testing your sensor.
+const int MOISTURE_THRESHOLD = 500;
+
+// common values hai
+// LOW value  = WET
+// HIGH value = DRY
+//
+// agar ulta ho jaye toh
+// change false to true.
+const bool INVERT_SENSOR = false;
+
+// Object ki duri
+const int DETECT_DISTANCE_CM = 15;
+
+// Servo ki position
+const int CENTER_POSITION = 90;
+const int WET_POSITION = 30;
+const int DRY_POSITION = 150;
+
+// object
+
+Servo sortingServo;
+
+// MOISTURE READING
+
+// Take readings in monitor phir change kardo
+int readMoisture() {
+
+  long total = 0;
+
+  for (int i = 0; i < 10; i++) {
+    total += analogRead(MOISTURE_PIN);
+    delay(5);
+  }
+
+  return total / 10;
+}
+
+//  ULTRASONIC settings
+
+long getDistance() {
+
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(3);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+
+  if (duration == 0) {
+    return -1;
+  }
+
+  long distance = duration * 0.0343 / 2;
+
+  return distance;
+}
+
+// WET / DRY setting
+
+bool isWet(int value) {
+
+  if (INVERT_SENSOR) {
+    return value > MOISTURE_THRESHOLD;
+  }
+  else {
+    return value < MOISTURE_THRESHOLD;
+  }
+}
+
+// SETUP karo match karke
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  sortingServo.attach(SERVO_PIN);
+
+  sortingServo.write(CENTER_POSITION);
+
+  Serial.println();
+  Serial.println("==============================");
+  Serial.println(" SMART WASTE SORTER");
+  Serial.println("==============================");
+  Serial.println("Moisture threshold: 500");
+  Serial.println("Starting...");
+  Serial.println();
+}
+
+// MAIN LOOP 🔁
+
+void loop() {
+
+  long distance = getDistance();
+
+  // Always show sensor information
+  int moisture = readMoisture();
+
+  Serial.print("Distance: ");
+
+  if (distance == -1) {
+    Serial.print("NO OBJECT");
+  }
+  else {
+    Serial.print(distance);
+    Serial.print(" cm");
+  }
+
+  Serial.print(" | Moisture: ");
+  Serial.print(moisture);
+
+  if (isWet(moisture)) {
+    Serial.println(" | WET");
+  }
+  else {
+    Serial.println(" | DRY");
+  }
+
+  // OBJECT DETECTED hoga toh yaha dikhega syd
+  if (distance > 2 && distance <= DETECT_DISTANCE_CM) {
+
+    Serial.println("------------------------------");
+    Serial.println("Waste detected!");
+
+    // Read several times after object arrives
+    delay(300);
+
+    moisture = readMoisture();
+
+    Serial.print("Final moisture value: ");
+    Serial.println(moisture);
+
+    // WET 
+
+    if (isWet(moisture)) {
+
+      Serial.println("RESULT: WET WASTE");
+
+      sortingServo.write(WET_POSITION);
+
+      delay(1500);
+    }
+
+    // DRY 
+
+    else {
+
+      Serial.println("RESULT: DRY WASTE");
+
+      sortingServo.write(DRY_POSITION);
+
+      delay(1500);
+    }
+
+    // Return flap
+    Serial.println("Returning flap to center...");
+
+    sortingServo.write(CENTER_POSITION);
+
+    delay(1500);
+
+    Serial.println("------------------------------");
+  }
+
+  delay(300);
+}

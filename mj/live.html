@@ -1,0 +1,668 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/gatekeeper.js?v=8578900937"></script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>🔴 LIVE: <?php echo htmlspecialchars($videoTitle); ?></title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
+    <style>
+        :root { 
+            --primary: #10b981; --primary-hover: #0d9668; --bg-main: #050508; 
+            --bg-panel: #0f172a; --text-main: #f8fafc; --border-color: #1e293b;
+        }
+        
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body, html { margin: 0; padding: 0; background-color: var(--bg-main); height: 100vh; overflow: hidden; }
+        
+        #grand-wrapper { display: flex; flex-direction: column; height: 100dvh; width: 100vw; overflow: hidden; }
+        
+        .navbar-custom { background: #000; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); height: 60px; flex-shrink: 0;}
+        .nav-left { display: flex; align-items: center; overflow: hidden; }
+        .back-btn { color: #fff; text-decoration: none; font-size: 1.2rem; margin-right: 15px; background: rgba(255,255,255,0.1); width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; border-radius: 50%; transition: 0.2s;}
+        .back-btn:hover { background: #ef4444; color: #fff; }
+        .lecture-title { font-weight: 700; margin: 0; font-size: 1.1rem; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px;}
+        .live-dot { width: 10px; height: 10px; background: #ef4444; border-radius: 50%; animation: pulse 1s infinite; flex-shrink:0;}
+
+        .main-content { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+        .video-section { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; flex-shrink: 0;}
+        video { width: 100%; height: 100%; outline: none;}
+        .plyr { width: 100%; height: 100%; }
+
+        .interaction-panel { flex: 1; display: flex; flex-direction: column; background: var(--bg-panel); border-top: 1px solid var(--border-color); overflow: hidden; }
+        
+        /* TABS UI */
+        .tabs { display: flex; background: #1e293b; border-bottom: 1px solid var(--border-color); flex-shrink: 0;}
+        .tab-btn { flex: 1; padding: 12px 5px; background: transparent; border: none; color: #94a3b8; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 13px;}
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); background: rgba(16, 185, 129, 0.05);}
+        .tab-btn:hover:not(.active) { color: #fff; }
+
+        /* Content Areas */
+        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { padding: 10px 15px; background: #0b1120; font-weight: 700; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); font-size: 12px; flex-shrink: 0;}
+        .chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth;}
+        .chat-messages::-webkit-scrollbar, .poll-list-area::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-thumb, .poll-list-area::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        
+        .msg-bubble { background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 12px; border-top-left-radius: 2px; width: fit-content; max-width: 90%; animation: fadeIn 0.3s ease; transition: border-color 0.3s, background 0.3s;}
+        .msg-bubble.is-official { border-left: 3px solid var(--primary); }
+        .msg-bubble.is-doubt { border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.05); }
+        
+        /* Message Delivery Status Styles */
+        .msg-bubble.is-me { align-self: flex-end; border-left: none; border-top-left-radius: 12px; border-top-right-radius: 2px; margin-left: auto; border: 1px solid transparent; }
+        .msg-bubble.is-me.delivery-pending { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
+        .msg-bubble.is-me.delivery-success { border-color: #10b981; background: rgba(16, 185, 129, 0.15); }
+        .msg-bubble.is-me.delivery-failed { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+
+        .msg-name { font-size: 11px; color: var(--primary); font-weight: 800; margin-bottom: 3px; display:flex; justify-content:space-between; align-items: center;}
+        .msg-name.doubt-name { color: #f59e0b; }
+        .msg-name.admin-name { color: #ef4444; }
+        .msg-time { font-size: 9px; color: #64748b; font-weight: 400; margin-left: 10px;}
+        .msg-text { font-size: 13.5px; color: var(--text-main); word-break: break-word;}
+        
+        .msg-status-icon { font-size: 10px; margin-left: 6px; }
+        .delivery-pending .msg-status-icon { color: #f59e0b; }
+        .delivery-success .msg-status-icon { color: #10b981; }
+        .delivery-failed .msg-status-icon { color: #ef4444; }
+
+        .chat-input-area { padding: 12px 15px; background: #0b1120; border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center; flex-shrink: 0;}
+        .chat-input { flex: 1; background: #1e293b; border: 1px solid var(--border-color); color: white; padding: 10px 15px; border-radius: 50px; font-size: 14px; outline: none;}
+        .chat-input:focus { border-color: var(--primary); }
+        .send-btn { background: var(--primary); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer;}
+        .send-btn.doubt-btn { background: #f59e0b; color: #000; }
+        .send-btn:disabled { background: #64748b; cursor: not-allowed; }
+
+        .doubt-overlay { text-align: center; padding: 20px; background: rgba(30, 41, 59, 0.8); border: 1px dashed #ef4444; border-radius: 8px; color: #ef4444; font-weight: bold; margin: auto 15px; display: none;}
+
+        /* POLL & LEADERBOARD UI */
+        .poll-list-area { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; background: var(--bg-panel); }
+        
+        .leaderboard-card { background: linear-gradient(145deg, #1e293b, #0f172a); border: 1px solid #f59e0b; border-radius: 10px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .leaderboard-title { font-size: 14px; font-weight: 700; color: #f59e0b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .lb-refresh { font-size: 10px; background: #334155; color: white; padding: 3px 8px; border-radius: 12px; cursor: pointer; border: none; }
+        .lb-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .lb-rank-1 { color: #fbbf24; font-weight: bold;} .lb-rank-2 { color: #cbd5e1; font-weight: bold;} .lb-rank-3 { color: #d97706; font-weight: bold;}
+
+        .poll-card { background: #1e293b; border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; animation: slideDown 0.3s ease; }
+        .poll-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: #94a3b8; }
+        .poll-status.active { color: #10b981; font-weight: bold; }
+        .poll-status.closed { color: #ef4444; font-weight: bold; }
+        .poll-question { font-weight: 700; color: #fff; margin-bottom: 15px; font-size: 14px; }
+        .poll-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .poll-btn { background: #0f172a; border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: 8px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; cursor: pointer;}
+        .poll-btn:hover:not(:disabled) { border-color: var(--primary); background: rgba(16, 185, 129, 0.1); }
+        .poll-btn:disabled { cursor: default; }
+        .poll-fill { position: absolute; top: 0; left: 0; height: 100%; background: rgba(16, 185, 129, 0.3); z-index: 1; transition: width 0.4s ease; width: 0%; }
+        .poll-label { position: relative; z-index: 2; display: flex; width: 100%; justify-content: space-between; align-items: center;}
+        
+        .correct-opt { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.2) !important; }
+        .wrong-opt { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; }
+
+        #loader { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 40; color: white; }
+        .spinner-ring { width: 50px; height: 50px; border: 4px solid rgba(16, 185, 129, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 1s infinite; margin-bottom: 15px; }
+
+        @media (min-width: 992px) {
+            .main-content { flex-direction: row; }
+            .video-section { flex: 1; aspect-ratio: auto; height: 100%; }
+            .interaction-panel { width: 360px; flex: none; border-top: none; border-left: 1px solid var(--border-color); }
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="grand-wrapper">
+        <div class="navbar-custom">
+            <div class="nav-left">
+                <a onclick="window.close()" href="#" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="lecture-title"><div class="live-dot"></div> <?php echo $videoTitle; ?></h1>
+            </div>
+            <div style="color:#aaa; font-size:12px; font-weight:600;"><i class="fas fa-shield-alt me-1"></i> Matrix Sync</div>
+        </div>
+
+        <div class="main-content">
+            <div class="video-section">
+                <div id="loader">
+                    <div class="spinner-ring"></div>
+                    <div id="loader-text" style="font-weight: 600; color:#94a3b8;">Mounting Stream...</div>
+                </div>
+                <video id="player" controls crossorigin playsinline></video>
+            </div>
+
+            <div class="interaction-panel">
+                <div class="tabs">
+                    <button id="tab-chat" class="tab-btn active" onclick="switchTab('chat')"><i class="fas fa-comments me-1"></i> Chat</button>
+                    <button id="tab-doubt" class="tab-btn" onclick="switchTab('doubt')"><i class="fas fa-question-circle me-1"></i> Doubt</button>
+                    <button id="tab-poll" class="tab-btn" onclick="switchTab('poll')"><i class="fas fa-chart-bar me-1"></i> Polls <span id="poll-badge" style="display:none; background:red; color:white; border-radius:50%; padding:2px 5px; font-size:9px; margin-left:3px;">New</span></button>
+                </div>
+
+                <div class="chat-header" id="dynamic-header">
+                    <span id="header-title">Live Public Chat</span>
+                    <span id="chat-status" style="font-size: 11px; background: rgba(245, 158, 11, 0.2); color:#f59e0b; padding: 3px 8px; border-radius: 20px;"><i class="fas fa-circle me-1" style="font-size:6px;"></i> Connecting...</span>
+                </div>
+
+                <div class="content-area" id="area-chat">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="text-center text-muted my-auto" id="loading-chat"><i class="fas fa-spinner fa-spin me-2"></i> Initializing Socket...</div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" class="chat-input" placeholder="Chat publicly..." autocomplete="off">
+                        <button id="chat-send-btn" class="send-btn" onclick="sendOfficialMessage('chat')"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div class="content-area" id="area-doubt" style="display: none;">
+                    <div class="chat-messages" id="doubt-messages">
+                        <div class="doubt-overlay" id="doubt-overlay">
+                            <i class="fas fa-ban fa-2x mb-2"></i><br>No doubts are started by Admin yet.
+                        </div>
+                    </div>
+                    <div class="chat-input-area" id="doubt-input-wrap" style="display:none;">
+                        <input type="text" id="doubt-input" class="chat-input" placeholder="Type your doubt..." autocomplete="off" style="border-color:#f59e0b;">
+                        <button id="doubt-send-btn" class="send-btn doubt-btn" onclick="sendOfficialMessage('doubt')"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div class="content-area" id="area-poll" style="display: none;">
+                    <div class="poll-list-area" id="poll-list-container">
+                        
+                        <div class="leaderboard-card">
+                            <div class="leaderboard-title">
+                                <span><i class="fas fa-trophy"></i> Live Leaderboard</span>
+                                <button class="lb-refresh" onclick="fetchHTTPLeaderboard()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                            </div>
+                            <div id="leaderboard-data">
+                                <div style="color:#64748b; font-size:11px; text-align:center; padding:10px;">Waiting for poll results...</div>
+                            </div>
+                        </div>
+
+                        <div id="polls-wrapper"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <script>
+                // Data Extraction via JS URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        const rawUrl = urlParams.get('stream') || '';
+        const videoTitle = urlParams.get('title') || 'Live Matrix Class';
+        const publicChatNode = urlParams.get('node') || '';
+        const currentVideoId = urlParams.get('videoId') || '0';
+        const HTTP_POLL_API = 'https://chat-poll.nexttoppers.com/managePoll';
+
+        // Update the UI with the retrieved title
+        document.title = `🔴 LIVE: ${videoTitle}`;
+        document.querySelector('.lecture-title').innerHTML = `<div class="live-dot"></div> ${videoTitle}`;
+        
+        // ... (Keep the rest of your TOKEN_POOL and MQTT logic exactly the same)
+
+        // ========================================================
+        // 🔑 THE TOKENS POOL
+        // ========================================================
+        const TOKEN_POOL = [
+           { id: 2785456, token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyNzg1NDU2LCJhcHBfaWQiOiIxNzcwOTgxMzQ3IiwiZGV2aWNlX2lkIjoiODgzODI0Y2EtNWJkZC00YjA5LWE1NWMtMDZjNzQ2ZmRhOTJkIiwicGxhdGZvcm0iOiIzIiwidXNlcl90eXBlIjoxLCJpYXQiOjE3NzkwMjE0NzIsImV4cCI6MTc4MTYxMzQ3Mn0.o8Od1OxwHTGJwl4SNPmQrjWhgbj06sZYDzY42mYHA8Y" },
+            
+        ];
+
+        function getRandomToken() { return TOKEN_POOL[Math.floor(Math.random() * TOKEN_POOL.length)]; }
+        function isMyMessage(senderId) { return TOKEN_POOL.some(t => t.id == senderId); }
+
+        // ==========================================
+        // 1. INIT VIDEO PLAYER
+        // ==========================================
+        if (rawUrl) {
+            const video = document.getElementById('player');
+            const plyrOptions = { controls: ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], autoplay: true };
+            if (rawUrl.includes('.m3u8')) {
+                if (Hls.isSupported()) {
+                    const hls = new Hls({ liveSyncDurationCount: 5 });
+                    hls.loadSource(rawUrl); hls.attachMedia(video);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => { new Plyr(video, plyrOptions); document.getElementById('loader').style.display='none'; video.play().catch(()=>{}); });
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = rawUrl; new Plyr(video, plyrOptions); document.getElementById('loader').style.display='none'; video.play().catch(()=>{});
+                }
+            } else {
+                video.src = rawUrl; new Plyr(video, plyrOptions); document.getElementById('loader').style.display='none'; video.play().catch(()=>{});
+            }
+        }
+
+        // ==========================================
+        // 2. TAB SWITCHER
+        // ==========================================
+        let currentMode = 'chat';
+        function switchTab(mode) {
+            currentMode = mode;
+            ['chat', 'doubt', 'poll'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.remove('active');
+                document.getElementById(`area-${t}`).style.display = 'none';
+            });
+            document.getElementById(`tab-${mode}`).classList.add('active');
+            document.getElementById(`area-${mode}`).style.display = 'flex';
+
+            const header = document.getElementById('dynamic-header');
+            if (mode === 'chat') { document.getElementById('header-title').innerText = 'Live Public Chat'; header.style.display = 'flex'; } 
+            else if (mode === 'doubt') { document.getElementById('header-title').innerText = 'Ask Your Doubts'; header.style.display = 'flex'; } 
+            else if (mode === 'poll') { header.style.display = 'none'; document.getElementById('poll-badge').style.display = 'none'; fetchHTTPLeaderboard(); }
+        }
+
+        // ==========================================
+        // 3. HTTP POLLS & LEADERBOARD ENGINE
+        // ==========================================
+        let myVotedPolls = {}; 
+
+        async function fetchHTTPLeaderboard() {
+            if(!currentVideoId || currentVideoId == '0') return;
+            try {
+                const identity = getRandomToken();
+                const res = await fetch(HTTP_POLL_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ type: "GET_LEADERBOARD_VIDEOWISE", user_id: String(identity.id), video_id: String(currentVideoId) })
+                });
+                const data = await res.json();
+                if (data.data && Array.isArray(data.data)) renderLeaderboard(data.data);
+            } catch(e) {}
+        }
+
+        function renderLeaderboard(lbData) {
+            const container = document.getElementById('leaderboard-data');
+            if(lbData.length === 0) { container.innerHTML = '<div style="color:#64748b; font-size:11px; text-align:center;">No entries yet</div>'; return; }
+            
+            let html = '';
+            lbData.slice(0, 10).forEach(st => {
+                let rankClass = st.rank == 1 ? 'lb-rank-1' : (st.rank == 2 ? 'lb-rank-2' : (st.rank == 3 ? 'lb-rank-3' : ''));
+                let rankTrophy = st.rank == 1 ? '🏆 ' : '';
+                html += `
+                <div class="lb-row">
+                    <div style="color:#fff;"><span class="${rankClass}" style="width:20px; display:inline-block;">#${st.rank}</span> ${rankTrophy}${st.name}</div>
+                    <div style="color:#10b981;">${st.correct_count} Correct <span style="color:#64748b; font-size:10px;">(${st.timetaken}s)</span></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        async function fetchHTTPPollDetails(pollId) {
+            try {
+                const identity = getRandomToken();
+                const res = await fetch(HTTP_POLL_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ type: "GET_POLL", poll_id: String(pollId), video_id: String(currentVideoId), user_id: String(identity.id) })
+                });
+                const response = await res.json();
+                if (response.data && response.data.message) {
+                    renderFullHTTPPoll(response.data.message);
+                }
+            } catch(e) {}
+        }
+
+        function renderFullHTTPPoll(poll) {
+            const wrapper = document.getElementById('polls-wrapper');
+            const pId = poll.id || poll.poll_id;
+            
+            let a1 = parseInt(poll.attempt_1 || 0); let a2 = parseInt(poll.attempt_2 || 0);
+            let a3 = parseInt(poll.attempt_3 || 0); let a4 = parseInt(poll.attempt_4 || 0);
+            let total = a1 + a2 + a3 + a4 || 1; 
+
+            let pA = Math.round((a1/total)*100); let pB = Math.round((a2/total)*100);
+            let pC = Math.round((a3/total)*100); let pD = Math.round((a4/total)*100);
+
+            let isClosed = (parseInt(poll.valid_till || 0) * 1000) < Date.now();
+            let correctAns = parseInt(poll.answer || 0); 
+            
+            let statusHtml = isClosed 
+                ? `<span class="poll-status closed"><i class="fas fa-times-circle"></i> Closed</span>` 
+                : `<span class="poll-status active"><i class="fas fa-circle"></i> Active</span>`;
+
+            let card = document.getElementById(`card-${pId}`);
+            if (!card) {
+                card = document.createElement('div');
+                card.className = 'poll-card';
+                card.id = `card-${pId}`;
+                wrapper.prepend(card);
+                if(currentMode !== 'poll') document.getElementById('poll-badge').style.display = 'inline-block';
+            }
+
+            let optHtml = '';
+            ['A','B','C','D'].forEach((opt, idx) => {
+                let optNum = idx + 1; 
+                let perc = [pA, pB, pC, pD][idx];
+                
+                let btnClass = "poll-btn";
+                let percStr = "";
+                let disabledStr = isClosed ? "disabled" : "";
+
+                if (isClosed && correctAns > 0) {
+                    percStr = `${perc}%`;
+                    if (optNum === correctAns) {
+                        btnClass += " correct-opt";
+                        percStr += ` <i class="fas fa-check-circle text-success ms-1"></i>`;
+                    } else if (myVotedPolls[pId] === opt) {
+                        btnClass += " wrong-opt";
+                        percStr += ` <i class="fas fa-times-circle text-danger ms-1"></i>`;
+                    }
+                } 
+                else if (myVotedPolls[pId] === opt) {
+                    btnClass += " voted";
+                    percStr = `<i class="fas fa-check-circle text-success"></i>`;
+                }
+
+                optHtml += `
+                <button class="${btnClass}" onclick="submitOfficialVote('${pId}', '${opt}')" ${disabledStr} id="btn-${pId}-${opt}">
+                    <div class="poll-fill" style="width:${isClosed ? perc : 0}%"></div>
+                    <div class="poll-label"><span>${opt}</span> <span>${percStr}</span></div>
+                </button>`;
+            });
+
+            card.innerHTML = `
+                <div class="poll-header"><span>Live Poll ID: ${pId}</span> ${statusHtml}</div>
+                <div class="poll-question">${poll.question || "Official Poll Question"}</div>
+                <div class="poll-options">${optHtml}</div>
+            `;
+        }
+
+        window.submitOfficialVote = function(pId, option) {
+            if (myVotedPolls[pId]) return;
+            myVotedPolls[pId] = option;
+
+            if (globalMqttClient && publicChatNode) {
+                const identity = getRandomToken();
+                const pollPayload = { action: "poll_submit", option: option, token: identity.token, user_id: identity.id, app_id: "1770981347" };
+                globalMqttClient.publish(publicChatNode, JSON.stringify(pollPayload));
+            }
+            fetchHTTPPollDetails(pId);
+        }
+
+                  
+                    
+                    // ==========================================
+        // 4. MQTT RECEIVER & TEXT EXTRACTOR (FIXED)
+        // ==========================================
+        
+                    // ==========================================
+        // 4. MQTT RECEIVER (THE TOKEN DECODER FIX)
+        // ==========================================
+        
+                    // ==========================================
+        // 4. MQTT RECEIVER (THE SILENT HANG FIX)
+        // ==========================================
+                // ==========================================
+        // 4. MQTT RECEIVER (THE ULTIMATE BYPASS)
+        // ==========================================
+        let globalMqttClient = null;
+
+        if (publicChatNode) {
+            // Standard Path for Nexttoppers Websocket
+            const wsUrl = `wss://mqtt-ws.nexttoppers.com/mqtt`; 
+            console.log("🚀 Launching Final Strike on:", wsUrl);
+
+            const identity = getRandomToken();
+            
+            // Token Decoder
+            function decodeJWT(token) {
+                try { return JSON.parse(atob(token.split('.')[1])); } catch (e) { return {}; }
+            }
+            
+            const tokenData = decodeJWT(identity.token);
+            
+            // Extracting precise data from the Token itself
+            const realUserId = tokenData.user_id || identity.id;
+            const appId = tokenData.app_id || "1770981347";
+
+            // Broker needs a clean Client ID format to avoid hijacking rules
+            const secureClientId = "web_" + realUserId + "_" + Math.random().toString(16).substr(2, 6);
+
+            const client = mqtt.connect(wsUrl, { 
+                clientId: secureClientId, 
+                clean: true,
+                connectTimeout: 5000,
+                reconnectPeriod: 3000,
+                protocol: 'wss',
+                
+                // 🔴 THE MAGIC: Forcing Protocol to prevent "Closed by Broker"
+                protocolId: 'MQTT',
+                protocolVersion: 4, 
+                
+                // 🔴 THE MASTERSTROKE: Nexttoppers uses App ID as Username
+                username: String(appId),       
+                password: identity.token       
+            });
+            
+            globalMqttClient = client;
+
+            client.on('connect', () => {
+                console.log("✅ BOOM! System Hacked. We are IN!");
+                document.getElementById('chat-status').innerHTML = '<i class="fas fa-circle me-1" style="font-size:6px;"></i> Live';
+                document.getElementById('chat-status').style.color = '#10b981';
+                document.getElementById('chat-status').style.background = 'rgba(16, 185, 129, 0.2)';
+                
+                client.subscribe(publicChatNode, { qos: 1 }, (err) => {
+                    if(!err) console.log("📡 Subscribed to Chat Node:", publicChatNode);
+                });
+                
+                let loaderText = document.getElementById('loading-chat');
+                if (loaderText) loaderText.remove();
+            });
+
+            client.on('reconnect', () => console.warn("🔄 MQTT reconnecting..."));
+            client.on('offline', () => console.warn("⚠️ MQTT offline."));
+            client.on('close', () => console.warn("🚫 Connection Closed by Broker."));
+
+            client.on('error', (err) => {
+                console.error("❌ MQTT Error:", err);
+                document.getElementById('chat-status').innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Blocked';
+                document.getElementById('chat-status').style.color = '#ef4444';
+            });
+
+            // ... (Aage ka client.on('message', ...) wala tera puraana code same rahega)
+
+
+            // ... Tera on('message') wala code same rahega
+
+            // ... Baaki tera on('message') aur chat append karne wala logic same rahega
+
+            client.on('message', (topic, message) => {
+                try {
+                    const rawMsg = message.toString();
+                    let payload = JSON.parse(rawMsg);
+                    let action = payload.action || payload.type || payload.event || "chat";
+
+                    // POLL TRIGGERS
+                    if (action === 'poll_start' || action === 'poll') {
+                        let pId = payload.poll_id || payload.firebase_key || (payload.data && payload.data.poll_id);
+                        if(pId) fetchHTTPPollDetails(pId);
+                        return;
+                    }
+                    if (action === 'poll_end' || action === 'poll_result') {
+                        let pId = payload.poll_id || (payload.data && payload.data.poll_id);
+                        if(pId) fetchHTTPPollDetails(pId);
+                        fetchHTTPLeaderboard();
+                        return;
+                    }
+
+                    // DOUBT CONTROLS
+                    if (action === 'doubt_start' || action === 'doubt_on') {
+                        document.getElementById('doubt-overlay').style.display = 'none';
+                        document.getElementById('doubt-input-wrap').style.display = 'flex';
+                        return;
+                    }
+                    if (action === 'doubt_end' || action === 'doubt_off') {
+                        document.getElementById('doubt-overlay').style.display = 'block';
+                        document.getElementById('doubt-input-wrap').style.display = 'none';
+                        return;
+                    }
+
+                    // 🕵️‍♂️ FAIL-SAFE OMNI-EXTRACTOR
+                    let text = payload.message || payload.text || payload.emoji || payload.msg || "";
+                    let name = payload.student_name || payload.name || payload.senderName || payload.user_name || "Student";
+                    let sId = payload.user_id || payload.sender_id || payload.userId || 0;
+
+                    if (payload.data) {
+                        let innerData = payload.data;
+                        if (typeof innerData === 'string' && innerData.startsWith('{')) {
+                            try { innerData = JSON.parse(innerData); } catch(e) { innerData = {}; }
+                        }
+                        if (typeof innerData === 'object') {
+                            text = text || innerData.message || innerData.text || innerData.emoji || innerData.msg || "";
+                            name = (name === "Student") ? (innerData.student_name || innerData.name || innerData.senderName || innerData.user_name || "Student") : name;
+                            sId = sId || innerData.user_id || innerData.sender_id || 0;
+                        }
+                    }
+
+                    text = String(text).trim();
+                    name = String(name).trim();
+
+                    if (text && text !== "" && text !== "undefined" && text !== "{}") {
+                        let isDoubt = action === 'doubt' || text.includes('[DOUBT]') || text.startsWith('Q:');
+                        
+                        if (!isMyMessage(sId)) {
+                            displayIncomingMessage(name, text, sId, isDoubt);
+                        }
+                    }
+                } catch(e) {
+                    // Silently ignore broken packets so the app doesn't crash
+                }
+            });
+        }
+
+        function displayIncomingMessage(name, text, sId, isDoubt, customId = null, initialStatus = null) {
+            const timeStr = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const isMe = isMyMessage(sId);
+            if (typeof text === 'string' && text.startsWith('[DOUBT] ')) text = text.substring(8);
+
+            const div = document.createElement('div');
+            if(customId) div.id = customId;
+
+            let nameClass = "msg-name";
+            if(name.toLowerCase().includes('admin') || name.toLowerCase().includes('teacher') || sId == 1) { 
+                nameClass += " admin-name"; 
+                name += " <i class='fas fa-shield-alt'></i>"; // Modern admin icon
+            } 
+            else if (isDoubt) { 
+                nameClass += " doubt-name"; 
+                name = "Q: " + name; 
+            }
+            if (isMe) name = "You" + (isDoubt ? " (Question)" : "");
+
+            let bubbleClass = `msg-bubble ${isMe ? (isDoubt ? 'is-me-doubt' : 'is-me') : (isDoubt ? 'is-doubt' : 'is-official')}`;
+            if(initialStatus) bubbleClass += ` delivery-${initialStatus}`;
+            
+            div.className = bubbleClass;
+            
+            let statusHtml = '';
+            if (isMe) {
+                statusHtml = `<span class="msg-status-icon"><i class="fas fa-clock"></i></span>`;
+            }
+
+            div.innerHTML = `<div class="${nameClass}"><span>${escapeHTML(name)} <span class="msg-time">${timeStr}</span></span> ${statusHtml}</div><div class="msg-text">${escapeHTML(text)}</div>`;
+            
+            const box = document.getElementById(isDoubt ? 'doubt-messages' : 'chat-messages');
+            box.appendChild(div); 
+            
+            // Smart Scrolling
+            box.scrollTop = box.scrollHeight;
+            if(box.children.length > 150) box.removeChild(box.firstChild); 
+            
+            return div; 
+        }
+
+        // ==========================================
+        // 5. SEND MESSAGE & GREEN/RED DELIVERY
+        // ==========================================
+        let isCooldown = false;
+        
+        window.sendOfficialMessage = function(mode) {
+            if (isCooldown || !globalMqttClient || !publicChatNode) {
+                if(!globalMqttClient) alert("Chat Engine is disconnected. Reconnecting...");
+                return;
+            }
+            
+            const input = document.getElementById(`${mode}-input`);
+            let text = input.value.trim();
+            if (!text) return;
+
+            // FIX 3: Prompt for name properly, but default to 'Student' if cancelled
+            let myName = localStorage.getItem('nt_chat_name');
+            if (!myName) {
+                myName = prompt("Enter Your Name for Chat:") || "Student";
+                localStorage.setItem('nt_chat_name', myName);
+            }
+
+            const idn = getRandomToken(); // Gets a token from the pool
+            if (mode === 'doubt') text = `[DOUBT] ${text}`; 
+
+            let msgId = 'msg-' + Date.now();
+            let msgElement = displayIncomingMessage(myName, text, idn.id, mode === 'doubt', msgId, 'pending');
+            
+            input.value = '';
+
+            // Constructing Payload based on Nexttoppers schema
+            const payload = JSON.stringify({ 
+                action: "chat", 
+                message: text, 
+                name: myName, 
+                student_name: myName, 
+                token: idn.token, 
+                type: "text", 
+                user_id: idn.id, 
+                app_id: "1770981347" 
+            });
+
+            // Publish message
+            globalMqttClient.publish(publicChatNode, payload, { qos: 1 }, (err) => {
+                const iconWrap = msgElement.querySelector('.msg-status-icon');
+                if (err) {
+                    msgElement.classList.remove('delivery-pending');
+                    msgElement.classList.add('delivery-failed');
+                    if(iconWrap) iconWrap.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+                } else {
+                    msgElement.classList.remove('delivery-pending');
+                    msgElement.classList.add('delivery-success');
+                    if(iconWrap) iconWrap.innerHTML = '<i class="fas fa-check-double"></i>';
+                }
+            });
+
+            // Cooldown mechanism
+            isCooldown = true;
+            document.querySelectorAll('.chat-input, .send-btn').forEach(el => el.disabled = true);
+            
+            let tl = 5; // Reduced cooldown to 5 seconds for better experience
+            document.querySelectorAll('.send-btn').forEach(el => el.innerHTML = `<span style="font-size:12px;">${tl}s</span>`);
+            
+            const timer = setInterval(() => {
+                tl--;
+                if (tl > 0) {
+                    document.querySelectorAll('.send-btn').forEach(el => el.innerHTML = `<span style="font-size:12px;">${tl}s</span>`);
+                } else {
+                    clearInterval(timer); 
+                    isCooldown = false; 
+                    document.querySelectorAll('.chat-input, .send-btn').forEach(el => el.disabled = false);
+                    document.querySelectorAll('.send-btn').forEach(el => el.innerHTML = `<i class="fas fa-paper-plane"></i>`);
+                }
+            }, 1000);
+        }
+
+        function escapeHTML(str) { return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+
+          </script>
+</body>
+  </html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyParcham - Sapno ki Udaan</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React 18.3.1 -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html, body, #root {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Readex Pro', system-ui, -apple-system, sans-serif;
+      background-color: #000;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .hero-title {
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const App = () => {
+      const [menuOpen, setMenuOpen] = useState(false);
+
+      return (
+        <section className="relative h-screen w-full overflow-hidden bg-black">
+          
+          {/* Background video */}
+          <video 
+            className="absolute inset-0 w-full h-full object-cover" 
+            autoPlay 
+            loop 
+            muted 
+            playsInline 
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_063509_7d167302-4fd4-480b-8260-18ab572333d4.mp4"
+          ></video>
+
+          {/* Fullscreen Overlay Menu */}
+          <div className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-xl transition-all duration-500 flex flex-col items-center justify-center ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+            <button 
+              onClick={() => setMenuOpen(false)} 
+              className="absolute top-8 right-6 md:right-10 w-12 h-12 flex items-center justify-center bg-white/10 rounded-full text-white hover:bg-white/20 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            
+            <div className="flex flex-col md:flex-row gap-12 md:gap-24 text-center md:text-left">
+              <div className="flex flex-col gap-6">
+                <h2 className="text-white/50 text-sm font-semibold tracking-widest uppercase mb-2">Explore Portals</h2>
+                <a href="https://pw.studyparcham.in" className="text-3xl md:text-5xl font-medium text-white hover:text-neutral-300 transition-colors">PW</a>
+                <a href="https://studyparcham.in/nt" className="text-3xl md:text-5xl font-medium text-white hover:text-neutral-300 transition-colors">Nexttoppers Parcham</a>
+                <a href="https://studyparcham.in/mj" className="text-3xl md:text-5xl font-medium text-white hover:text-neutral-300 transition-colors">Missionjeet</a>
+                <a href="https://books.studyparcham.in" className="text-3xl md:text-5xl font-medium text-white hover:text-neutral-300 transition-colors">Bookparcham</a>
+              </div>
+              
+              <div className="flex flex-col gap-6">
+                <h2 className="text-white/50 text-sm font-semibold tracking-widest uppercase mb-2 mt-8 md:mt-0">Important Links</h2>
+                <a href="https://studyparcham.in/contact" className="text-xl md:text-3xl font-medium text-white hover:text-neutral-300 transition-colors">Contact</a>
+                <a href="https://studyparcham.in/privacy-policy" className="text-xl md:text-3xl font-medium text-white hover:text-neutral-300 transition-colors">Privacy Policy</a>
+                <a href="https://studyparcham.in/disclaimer" className="text-xl md:text-3xl font-medium text-white hover:text-neutral-300 transition-colors">Disclaimer</a>
+                <div className="mt-4">
+                   <a href="https://studyparcham.in/appearance" className="inline-block px-6 py-3 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-lg font-medium hover:bg-yellow-400/20 transition-colors shadow-[0_0_15px_rgba(250,204,21,0.2)]">✦ Change Appearance</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Navbar */}
+          <nav className="absolute z-20 px-6 md:px-10 pt-6 top-0 left-0 right-0 flex items-center justify-between gap-4">
+            
+            {/* Left pill */}
+            <div className="flex items-center gap-2 bg-neutral-900/90 backdrop-blur rounded-full pl-4 pr-6 py-3 cursor-pointer">
+              <svg viewBox="0 0 256 256" className="h-5 w-5">
+                <path d="M 128 192 L 128 256 L 64.5 256 L 32 223 L 0 192 L 0 128 L 64 128 Z M 256 192 L 256 256 L 192.5 256 L 160 223 L 128 192 L 128 128 L 192 128 Z M 128 64 L 128 128 L 64.5 128 L 32 95 L 0 64 L 0 0 L 64 0 Z M 256 64 L 256 128 L 192.5 128 L 160 95 L 128 64 L 128 0 L 192 0 Z" fill="#ffffff" />
+              </svg>
+              <span className="text-white text-sm font-normal tracking-tight">StudyParcham</span>
+            </div>
+
+            {/* Center pill */}
+            <div className="hidden md:flex items-center gap-1 bg-neutral-900/90 backdrop-blur rounded-full px-3 py-2">
+              <a href="https://studyparcham.in/contact" className="text-neutral-300 hover:text-white transition-colors text-sm px-5 py-2 rounded-full">Contact</a>
+              <a href="https://studyparcham.in/privacy-policy" className="text-neutral-300 hover:text-white transition-colors text-sm px-5 py-2 rounded-full">Privacy</a>
+              <a href="https://studyparcham.in/disclaimer" className="text-neutral-300 hover:text-white transition-colors text-sm px-5 py-2 rounded-full">Disclaimer</a>
+            </div>
+
+            {/* Right button */}
+            <button onClick={() => setMenuOpen(true)} className="bg-white text-black text-sm font-normal rounded-full px-6 py-3 hover:bg-neutral-200 transition-colors shadow-lg">
+              Explore Portals
+            </button>
+          </nav>
+
+          {/* Foreground content wrapper */}
+          <div className="relative h-full w-full z-10 pointer-events-none">
+            
+            {/* Staggered Title */}
+            <h1 className="hero-title absolute text-white font-medium text-[14vw] md:text-[13vw] left-4 md:left-10 top-[18%]">
+              sapno
+            </h1>
+            <h1 className="hero-title absolute text-white font-medium text-[12vw] md:text-[11vw] right-4 md:right-10 top-[38%]">
+              ki udaan
+            </h1>
+            <h1 className="hero-title absolute text-white font-medium text-[10vw] md:text-[9vw] left-[10%] md:left-[15%] top-[58%]">
+              studyparcham
+            </h1>
+
+            {/* Description */}
+            <p className="absolute left-6 md:left-10 top-[48%] max-w-[280px] text-[15px] leading-snug text-white/90">
+              Sapno ki Udaan Studyparcham ke sath. We curate the best free resources to power your academic journey.
+            </p>
+
+            {/* Stat block - top-right */}
+            <div className="absolute right-6 md:right-24 top-[14%]">
+              <div className="flex items-center gap-3 justify-end">
+                <div className="hidden md:block h-px w-24 bg-white/40 rotate-[20deg]"></div>
+                <span className="text-4xl md:text-5xl font-medium tracking-tight">+65k</span>
+              </div>
+              <p className="text-xs md:text-sm text-white/70 mt-1 text-right">students studying</p>
+            </div>
+
+            {/* Stat block - bottom-left */}
+            <div className="absolute left-6 md:left-20 bottom-20 md:bottom-24">
+              <div className="flex items-center gap-3">
+                <span className="text-4xl md:text-5xl font-medium tracking-tight">+1.5b</span>
+                <div className="hidden md:block h-px w-24 bg-white/40 rotate-[-20deg]"></div>
+              </div>
+              <p className="text-xs md:text-sm text-white/70 mt-1">hours of active study</p>
+            </div>
+
+            {/* Stat block - bottom-right */}
+            <div className="absolute right-6 md:right-20 bottom-16 md:bottom-20">
+              <div className="flex items-center gap-3 justify-end">
+                <div className="hidden md:block h-px w-24 bg-white/40 rotate-[-20deg]"></div>
+                <span className="text-4xl md:text-5xl font-medium tracking-tight">+300k</span>
+              </div>
+              <p className="text-xs md:text-sm text-white/70 mt-1 text-right">resources accessed</p>
+            </div>
+            
+          </div>
+
+          {/* Bottom gradient overlay */}
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-b from-transparent to-black z-10"></div>
+
+        </section>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

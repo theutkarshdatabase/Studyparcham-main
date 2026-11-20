@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIK. — Recorded Works & Physical Editions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #0A0C0E;
+      --ground-sec: #101317;
+      --ink: #EDE7DC;
+      --ink-sec: #9EA5A8;
+      --muted: #6C7378;
+      --amber: #E8913C;
+      --teal: #2E6B72;
+      --hairline: rgba(237, 231, 220, 0.13);
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Sora', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--ground);
+      color: var(--ink);
+      overflow-x: hidden;
+      selection-background-color: var(--ink);
+      selection-color: var(--ground);
+    }
+
+    ::selection {
+      background: var(--ink);
+      color: var(--ground);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Typography helpers */
+    .label-meta {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-sec);
+    }
+
+    .accent-amber {
+      color: var(--amber);
+    }
+
+    .accent-teal {
+      color: var(--teal);
+    }
+
+    /* Buttons - strictly rules/ink, never filled accent areas */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--ink);
+      background: transparent;
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .btn-pill:hover,
+    .btn-pill:focus-visible {
+      border-color: var(--amber);
+      color: var(--amber);
+      outline: none;
+    }
+
+    .btn-pill .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--amber);
+      display: inline-block;
+    }
+
+    .btn-pill.teal-rule:hover,
+    .btn-pill.teal-rule:focus-visible {
+      border-color: var(--teal);
+      color: var(--ink);
+    }
+
+    .btn-pill.teal-rule .dot {
+      background-color: var(--teal);
+    }
+
+    /* 1. NAVIGATION */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      z-index: 100;
+      background: rgba(10, 12, 14, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+
+    .nav-wordmark {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .nav-wordmark .period {
+      color: var(--amber);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 3vw, 36px);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-sec);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--amber);
+      outline: none;
+    }
+
+    @media (max-width: 680px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* 2. PORTAL HERO */
+    .portal-section {
+      position: relative;
+      height: 255vh;
+      background: var(--ground);
+    }
+
+    .portal-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Layer 1: Full-bleed image starting somewhat overscaled */
+    .portal-image-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transform: scale(1.16);
+      will-change: transform;
+    }
+
+    .portal-image-wrap svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Layer 2: Duotone wash blending the two accents at mix-blend-mode overlay and zero opacity */
+    .portal-duotone {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--ground) 48%, var(--amber) 100%);
+      mix-blend-mode: overlay;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* Layer 3: Radial veil darkening the edges */
+    .portal-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: radial-gradient(circle at 50% 50%, rgba(10, 12, 14, 0.12) 0%, rgba(10, 12, 14, 0.78) 88%, rgba(10, 12, 14, 0.94) 100%);
+      pointer-events: none;
+    }
+
+    /* Layer 4: TWO solid panels each a little over half the width, pinned to left and right edges */
+    .portal-panel {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 51.5%;
+      background-color: var(--ground);
+      z-index: 4;
+      will-change: transform;
+    }
+
+    .portal-panel--left {
+      left: 0;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .portal-panel--right {
+      right: 0;
+      border-left: 1px solid var(--hairline);
+    }
+
+    /* Layer 5: Two small glowing accent dots at the centre */
+    .portal-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      z-index: 5;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .portal-dot--amber {
+      background-color: var(--amber);
+      box-shadow: 0 0 14px 2px rgba(232, 145, 60, 0.75);
+      transform: translate(-10px, -50%);
+    }
+
+    .portal-dot--teal {
+      background-color: var(--teal);
+      box-shadow: 0 0 14px 2px rgba(46, 107, 114, 0.85);
+      transform: translate(3px, -50%);
+    }
+
+    /* Layer 6: Wordmark on top, split into two spans */
+    .portal-title {
+      position: relative;
+      z-index: 6;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(44px, 9.2vw, 138px);
+      line-height: 0.92;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      white-space: nowrap;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      user-select: none;
+      will-change: transform, letter-spacing;
+    }
+
+    .portal-title-half {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    .portal-title-half .period {
+      color: var(--amber);
+    }
+
+    /* Corner metadata pinned to top and bottom edges */
+    .portal-corner {
+      position: absolute;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .portal-corner--tl {
+      top: 82px;
+      left: clamp(20px, 4vw, 48px);
+    }
+
+    .portal-corner--tr {
+      top: 82px;
+      right: clamp(20px, 4vw, 48px);
+    }
+
+    .portal-corner--bl {
+      bottom: 28px;
+      left: clamp(20px, 4vw, 48px);
+    }
+
+    .portal-corner--br {
+      bottom: 28px;
+      right: clamp(20px, 4vw, 48px);
+    }
+
+    .corner-rule {
+      width: 24px;
+      height: 1px;
+      background: var(--amber);
+      display: inline-block;
+    }
+
+    .corner-rule--teal {
+      background: var(--teal);
+    }
+
+    /* 3. STATEMENT FOLD */
+    .statement-section {
+      position: relative;
+      min-height: 100vh;
+      background-color: var(--ground);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      padding: 120px clamp(20px, 4vw, 48px);
+      overflow: hidden;
+    }
+
+    .statement-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .statement-index {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(64px, 9vw, 128px);
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(237, 231, 220, 0.26);
+      user-select: none;
+      margin-bottom: 8px;
+    }
+
+    .statement-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .statement-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .statement-copy {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(24px, 3.6vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      max-width: 22ch;
+      color: var(--ink);
+    }
+
+    .statement-sub {
+      font-size: 14px;
+      color: var(--ink-sec);
+      max-width: 46ch;
+      line-height: 1.65;
+      margin-top: 12px;
+      padding-left: 16px;
+      border-left: 1px solid var(--teal);
+    }
+
+    /* Circular floating image off the right edge */
+    .statement-orb {
+      position: absolute;
+      right: -110px;
+      top: 50%;
+      width: clamp(280px, 38vw, 540px);
+      height: clamp(280px, 38vw, 540px);
+      border-radius: 50%;
+      overflow: hidden;
+      opacity: 0.34;
+      border: 1px solid var(--hairline);
+      z-index: 1;
+      pointer-events: none;
+      will-change: transform;
+      transform: translateY(-50%) rotate(0deg);
+    }
+
+    .statement-orb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 4. RELEASES (TWO-COLUMN + THROWABLE DECK) */
+    .releases-section {
+      background-color: var(--ground-sec);
+      border-bottom: 1px solid var(--hairline);
+      padding: clamp(80px, 11vw, 150px) clamp(20px, 4vw, 48px);
+      overflow: hidden;
+    }
+
+    .releases-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(48px, 7vw, 108px);
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .releases-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .releases-info {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-kicker-line {
+      width: 28px;
+      height: 1px;
+      background-color: var(--amber);
+    }
+
+    .releases-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(32px, 4.4vw, 60px);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .releases-lede {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-sec);
+      max-width: 44ch;
+    }
+
+    .active-release-readout {
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 16px 0;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .readout-code {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+
+    .readout-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .readout-format {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .releases-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    /* Throwable Card Deck */
+    .deck-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-stage {
+      position: relative;
+      width: min(100%, 430px);
+      aspect-ratio: 1 / 1;
+      touch-action: pan-y;
+      user-select: none;
+      outline: none;
+    }
+
+    .deck-stage:focus-visible {
+      outline: 1px dashed var(--amber);
+      outline-offset: 14px;
+    }
+
+    .sleeve-card {
+      position: absolute;
+      inset: 0;
+      background-color: var(--ground);
+      border: 1px solid rgba(237, 231, 220, 0.2);
+      box-shadow: 0 26px 54px rgba(0, 0, 0, 0.72), 0 4px 14px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      cursor: grab;
+      will-change: transform, opacity;
+      transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+      overflow: hidden;
+    }
+
+    .sleeve-card.is-dragging {
+      cursor: grabbing;
+      transition: none !important;
+    }
+
+    .sleeve-art {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .sleeve-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sleeve-top,
+    .sleeve-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .sleeve-bottom {
+      align-items: flex-end;
+      border-top: 1px solid var(--hairline);
+      padding-top: 14px;
+      background: linear-gradient(to top, rgba(10, 12, 14, 0.92) 0%, rgba(10, 12, 14, 0) 100%);
+      margin: -24px;
+      padding: 28px 24px 22px;
+    }
+
+    .sleeve-cat {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: rgba(10, 12, 14, 0.78);
+      padding: 4px 9px;
+      border: 1px solid var(--hairline);
+    }
+
+    .sleeve-rpm {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-sec);
+      background: rgba(10, 12, 14, 0.78);
+      padding: 4px 9px;
+      border: 1px solid var(--hairline);
+    }
+
+    .sleeve-artist {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-sec);
+      margin-bottom: 4px;
+    }
+
+    .sleeve-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.6vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .sleeve-year {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      color: var(--muted);
+    }
+
+    .deck-footer {
+      width: min(100%, 430px);
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .deck-hint {
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .deck-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .deck-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: rgba(237, 231, 220, 0.22);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      padding: 0;
+    }
+
+    .deck-dot.is-active {
+      background-color: var(--amber);
+      transform: scale(1.3);
+    }
+
+    /* 5. ROSTER AND DATES */
+    .roster-dates-section {
+      background-color: var(--ground);
+      padding: clamp(80px, 10vw, 140px) clamp(20px, 4vw, 48px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .roster-container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .sub-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .sub-header-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    /* Hairline-ruled roster rows */
+    .roster-list {
+      list-style: none;
+      margin-bottom: clamp(72px, 9vw, 120px);
+    }
+
+    .roster-row {
+      display: grid;
+      grid-template-columns: 170px 1fr auto;
+      align-items: baseline;
+      gap: 20px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--hairline);
+      transition: padding-left 0.25s ease;
+    }
+
+    .roster-row:hover {
+      padding-left: 10px;
+    }
+
+    .roster-code {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .roster-row:nth-child(even) .roster-code {
+      color: var(--teal);
+    }
+
+    .roster-name {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3.2vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.05;
+    }
+
+    .roster-count {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-sec);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .roster-row {
+        grid-template-columns: 1fr auto;
+        row-gap: 6px;
+      }
+      .roster-code {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Dates Table */
+    .dates-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .dates-thead {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .dates-thead th {
+      text-align: left;
+      padding: 0 12px 14px 0;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dates-thead th:last-child {
+      text-align: right;
+      padding-right: 0;
+    }
+
+    .dates-row {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .dates-row td {
+      padding: 20px 12px 20px 0;
+      vertical-align: baseline;
+    }
+
+    .dates-artist {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .dates-meta {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-sec);
+    }
+
+    .dates-code {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dates-status {
+      text-align: right;
+      padding-right: 0 !important;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--amber);
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    .status-dot--teal {
+      background-color: var(--teal);
+    }
+
+    @media (max-width: 720px) {
+      .dates-thead {
+        display: none;
+      }
+      .dates-table,
+      .dates-tbody {
+        display: block;
+        width: 100%;
+      }
+      .dates-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 16px;
+        padding: 18px 0;
+      }
+      .dates-row td {
+        padding: 0;
+      }
+      .dates-status {
+        text-align: left;
+      }
+    }
+
+    /* 6. CLOSE */
+    .close-section {
+      background-color: var(--ground);
+      padding-top: clamp(72px, 9vw, 120px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .close-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+
+    .close-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: clamp(56px, 7vw, 92px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .close-headline {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: var(--ink);
+      max-width: 18ch;
+    }
+
+    .close-fineprint {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-top: 12px;
+    }
+
+    .close-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .close-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .close-wordmark-wrap {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      padding-top: 16px;
+    }
+
+    .close-wordmark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(68px, 17.8vw, 290px);
+      line-height: 0.78;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+      user-select: none;
+      transform: translateY(23%);
+    }
+
+    .close-wordmark .period {
+      color: var(--amber);
+    }
+
+    /* Entry reveal motion (scoped to .motion-ready so reduced-motion & no-JS render finished state) */
+    .motion-ready .reveal-once {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .motion-ready .reveal-once.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. NAVIGATION -->
+  <header class="site-nav" role="banner">
+    <a href="#top" class="nav-wordmark" aria-label="KINETIK Home">KINETIK<span class="period">.</span></a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="#statement">Manifesto</a></li>
+        <li><a href="#catalogue">Catalogue</a></li>
+        <li><a href="#roster">Roster</a></li>
+        <li><a href="#dates">Dates</a></li>
+      </ul>
+    </nav>
+    <a href="#catalogue" class="btn-pill">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Index 001–005</span>
+    </a>
+  </header>
+
+  <main id="top">
+    <!-- 2. PORTAL HERO -->
+    <section class="portal-section" id="portalHero" aria-label="Portal Intro">
+      <div class="portal-stage">
+
+        <!-- Layer 1: Full-bleed analog studio photograph (palette-locked SVG scene with #E8913C amber filaments & #2E6B72 teal oscilloscope glow) -->
+        <div class="portal-image-wrap" id="portalImage">
+          <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Quarter-inch tape transport and vacuum tube console in dark studio">
+            <defs>
+              <radialGradient id="studioAmbience" cx="50%" cy="48%" r="65%">
+                <stop offset="0%" stop-color="#1A2428" />
+                <stop offset="52%" stop-color="#101317" />
+                <stop offset="100%" stop-color="#0A0C0E" />
+              </radialGradient>
+              <radialGradient id="amberTube" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#E8913C" stop-opacity="0.92" />
+                <stop offset="35%" stop-color="#E8913C" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#0A0C0E" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="tealScope" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#2E6B72" stop-opacity="0.88" />
+                <stop offset="45%" stop-color="#2E6B72" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#0A0C0E" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="brushedMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#181D22" />
+                <stop offset="50%" stop-color="#0E1115" />
+                <stop offset="100%" stop-color="#14191F" />
+              </linearGradient>
+            </defs>
+
+            <!-- Base studio room ground -->
+            <rect width="1600" height="1000" fill="url(#studioAmbience)" />
+
+            <!-- Console chassis & acoustic slat lines -->
+            <g stroke="rgba(237,231,220,0.06)" stroke-width="1">
+              <line x1="0" y1="180" x2="1600" y2="180" />
+              <line x1="0" y1="500" x2="1600" y2="500" />
+              <line x1="0" y1="820" x2="1600" y2="820" />
+              <line x1="340" y1="0" x2="340" y2="1000" />
+              <line x1="800" y1="0" x2="800" y2="1000" />
+              <line x1="1260" y1="0" x2="1260" y2="1000" />
+            </g>
+
+            <!-- Left Reel-to-Reel Flange -->
+            <g transform="translate(520, 470)">
+              <circle r="240" fill="url(#brushedMetal)" stroke="rgba(237,231,220,0.18)" stroke-width="1.5" />
+              <circle r="195" fill="none" stroke="#2E6B72" stroke-width="1" stroke-opacity="0.55" />
+              <circle r="145" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" stroke-width="1" />
+              <circle r="54" fill="#101317" stroke="#EDE7DC" stroke-width="1.5" stroke-opacity="0.4" />
+              <!-- Reel cutouts -->
+              <path d="M -25 -85 L 25 -85 L 40 -175 L -40 -175 Z" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" />
+              <path d="M 85 20 L 60 65 L 135 120 L 165 65 Z" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" />
+              <path d="M -85 20 L -60 65 L -135 120 L -165 65 Z" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" />
+            </g>
+
+            <!-- Right Reel-to-Reel Flange -->
+            <g transform="translate(1080, 470)">
+              <circle r="240" fill="url(#brushedMetal)" stroke="rgba(237,231,220,0.18)" stroke-width="1.5" />
+              <circle r="210" fill="none" stroke="#E8913C" stroke-width="1" stroke-opacity="0.45" />
+              <circle r="155" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" stroke-width="1" />
+              <circle r="54" fill="#101317" stroke="#EDE7DC" stroke-width="1.5" stroke-opacity="0.4" />
+              <path d="M -25 -85 L 25 -85 L 40 -175 L -40 -175 Z" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" />
+              <path d="M 85 20 L 60 65 L 135 120 L 165 65 Z" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" />
+              <path d="M -85 20 L -60 65 L -135 120 L -165 65 Z" fill="#0A0C0E" stroke="rgba(237,231,220,0.12)" />
+            </g>
+
+            <!-- Quarter-inch magnetic tape path across headblock -->
+            <path d="M 390 610 L 660 760 L 940 760 L 1210 610" fill="none" stroke="#EDE7DC" stroke-opacity="0.45" stroke-width="2" />
+            <rect x="690" y="715" width="220" height="85" fill="#101317" stroke="rgba(237,231,220,0.22)" stroke-width="1.5" />
+
+            <!-- Teal Oscilloscope CRT Window -->
+            <circle cx="520" cy="470" r="210" fill="url(#tealScope)" />
+            <path d="M 620 260 Q 710 190 800 260 T 980 260" fill="none" stroke="#2E6B72" stroke-width="2.5" opacity="0.85" />
+            <path d="M 620 260 Q 710 320 800 260 T 980 260" fill="none" stroke="#EDE7DC" stroke-width="1" opacity="0.35" />
+
+            <!-- Warm Amber Vacuum Tube Filament Reflections -->
+            <circle cx="1080" cy="470" r="220" fill="url(#amberTube)" />
+            <circle cx="800" cy="755" r="95" fill="url(#amberTube)" />
+            <circle cx="800" cy="755" r="6" fill="#E8913C" />
+            <circle cx="755" cy="755" r="4" fill="#2E6B72" />
+            <circle cx="845" cy="755" r="4" fill="#EDE7DC" opacity="0.7" />
+          </svg>
+        </div>
+
+        <!-- Layer 2: Duotone wash (mix-blend-mode: overlay, starts at 0 opacity) -->
+        <div class="portal-duotone" id="portalDuotone"></div>
+
+        <!-- Layer 3: Radial veil darkening edges -->
+        <div class="portal-veil"></div>
+
+        <!-- Layer 4: Two opaque solid panels meeting in the middle so hero begins CLOSED -->
+        <div class="portal-panel portal-panel--left" id="portalPanelLeft"></div>
+        <div class="portal-panel portal-panel--right" id="portalPanelRight"></div>
+
+        <!-- Layer 5: Two small glowing accent dots at the centre -->
+        <div class="portal-dot portal-dot--amber" id="portalDotAmber" aria-hidden="true"></div>
+        <div class="portal-dot portal-dot--teal" id="portalDotTeal" aria-hidden="true"></div>
+
+        <!-- Layer 6: Split Wordmark -->
+        <h1 class="portal-title" id="portalTitle" aria-label="KINETIK.">
+          <span class="portal-title-half" id="portalTitleLeft">KINE</span><span class="portal-title-half" id="portalTitleRight">TIK<span class="period">.</span></span>
+        </h1>
+
+        <!-- Corner Metadata pinned to top and bottom edges -->
+        <div class="portal-corner portal-corner--tl label-meta">
+          <span class="corner-rule"></span>
+          <span>BERLIN / LONDON — EST. 2019</span>
+        </div>
+        <div class="portal-corner portal-corner--tr label-meta">
+          <span>LAT 52.5200° N / LON 13.4050° E</span>
+        </div>
+        <div class="portal-corner portal-corner--bl label-meta">
+          <span>ALL MASTERS CUT FROM 1/4" ANALOG TAPE</span>
+        </div>
+        <div class="portal-corner portal-corner--br label-meta">
+          <span>SCROLL TO PART STAGE</span>
+          <span class="corner-rule corner-rule--teal"></span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. STATEMENT FOLD -->
+    <section class="statement-section" id="statement" aria-labelledby="statementHeading">
+      <div class="statement-inner reveal-once">
+        <div class="statement-index" aria-hidden="true">01</div>
+        <div class="statement-label label-meta">PHILOSOPHY &amp; MASTERING ARCHIVE</div>
+        <h2 class="statement-copy" id="statementHeading">
+          We press heavy-gauge vinyl and magnetic tape editions built for <span class="accent-amber">deep room resonance</span> and unhurried playback.
+        </h2>
+        <p class="statement-sub">
+          Five catalogued releases across four resident acts. No algorithmic singles—only complete acoustic documents housed in numbered screen-printed board sleeves.
+        </p>
+      </div>
+
+      <!-- Circular floating image off the right edge that drifts and rotates on scroll -->
+      <div class="statement-orb" id="statementOrb" aria-hidden="true">
+        <svg viewBox="0 0 500 500">
+          <circle cx="250" cy="250" r="246" fill="#101317" stroke="rgba(237,231,220,0.18)" stroke-width="1" />
+          <circle cx="250" cy="250" r="210" fill="none" stroke="rgba(237,231,220,0.11)" stroke-width="1" stroke-dasharray="6 10" />
+          <circle cx="250" cy="250" r="175" fill="none" stroke="#2E6B72" stroke-width="1.5" />
+          <circle cx="250" cy="250" r="140" fill="none" stroke="rgba(237,231,220,0.14)" stroke-width="1" />
+          <circle cx="250" cy="250" r="95" fill="none" stroke="#E8913C" stroke-width="1" stroke-dasharray="40 20" />
+          <circle cx="250" cy="250" r="56" fill="#0A0C0E" stroke="rgba(237,231,220,0.3)" stroke-width="1.5" />
+          <line x1="250" y1="4" x2="250" y2="496" stroke="rgba(237,231,220,0.1)" stroke-width="1" />
+          <line x1="4" y1="250" x2="496" y2="250" stroke="rgba(237,231,220,0.1)" stroke-width="1" />
+          <circle cx="250" cy="250" r="8" fill="#EDE7DC" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. RELEASES SECTION (TWO COLUMNS + THROWABLE SLEEVE DECK) -->
+    <section class="releases-section" id="catalogue" aria-labelledby="releasesHeading">
+      <div class="releases-grid">
+
+        <!-- Left Column: Headline, Lede, Active Readout, and Two Buttons -->
+        <div class="releases-info reveal-once">
+          <div class="section-kicker">
+            <span class="section-kicker-line"></span>
+            <span class="label-meta">PHYSICAL ARCHIVE — KNK-001 TO KNK-005</span>
+          </div>
+          <h2 class="releases-headline" id="releasesHeading">SLEEVE DECK.</h2>
+          <p class="releases-lede">
+            Every edition is pressed in a fixed run of 500 heavyweight 180g copies. Pull any sleeve left or right across the table—or use your arrow keys—to cycle the stack.
+          </p>
+
+          <div class="active-release-readout" aria-live="polite">
+            <span class="readout-code" id="readoutCode">KNK-001</span>
+            <span class="readout-title" id="readoutTitle">Vespera — Sub-Thermal Drift</span>
+            <span class="readout-format" id="readoutFormat">2×LP / 2024</span>
+          </div>
+
+          <div class="releases-actions">
+            <button type="button" class="btn-pill" id="throwNextBtn">
+              <span class="dot"></span>
+              <span>Throw Top Sleeve</span>
+            </button>
+            <button type="button" class="btn-pill teal-rule" id="auditionBtn" aria-pressed="false">
+              <span class="dot"></span>
+              <span id="auditionLabel">Audition Tone (Off)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Square Throwable Deck, Hint Line & Progress Dots -->
+        <div class="deck-column reveal-once">
+          <div
+            class="deck-stage"
+            id="deckStage"
+            tabindex="0"
+            role="region"
+            aria-label="Interactive record sleeve stack. Drag cards horizontally or press Left and Right arrow keys to flip through releases."
+          >
+            <!-- Cards injected and managed by JS, with full static HTML fallback inside -->
+            <article class="sleeve-card" data-index="0">
+              <div class="sleeve-art" aria-hidden="true">
+                <svg viewBox="0 0 400 400">
+                  <rect width="400" height="400" fill="#0B0E11"/>
+                  <circle cx="200" cy="185" r="128" fill="none" stroke="#E8913C" stroke-width="1.2" opacity="0.8"/>
+                  <circle cx="200" cy="185" r="92" fill="none" stroke="#2E6B72" stroke-width="1.5"/>
+                  <circle cx="200" cy="185" r="48" fill="none" stroke="#EDE7DC" stroke-width="0.75" stroke-dasharray="4 6"/>
+                  <line x1="40" y1="185" x2="360" y2="185" stroke="rgba(237,231,220,0.16)" stroke-width="1"/>
+                </svg>
+              </div>
+              <div class="sleeve-top">
+                <span class="sleeve-cat">KNK-001</span>
+                <span class="sleeve-rpm">33 ⅓ RPM · 2×12"</span>
+              </div>
+              <div class="sleeve-bottom">
+                <div>
+                  <div class="sleeve-artist">VESPERA</div>
+                  <h3 class="sleeve-title">Sub-Thermal Drift</h3>
+                </div>
+                <span class="sleeve-year">2024</span>
+              </div>
+            </article>
+
+            <article class="sleeve-card" data-index="1">
+              <div class="sleeve-art" aria-hidden="true">
+                <svg viewBox="0 0 400 400">
+                  <rect width="400" height="400" fill="#0D1115"/>
+                  <path d="M 40 280 L 200 70 L 360 280 Z" fill="none" stroke="#2E6B72" stroke-width="1.5"/>
+                  <path d="M 85 260 L 200 110 L 315 260 Z" fill="none" stroke="#E8913C" stroke-width="1"/>
+                  <line x1="200" y1="40" x2="200" y2="330" stroke="rgba(237,231,220,0.15)" stroke-width="1"/>
+                </svg>
+              </div>
+              <div class="sleeve-top">
+                <span class="sleeve-cat">KNK-002</span>
+                <span class="sleeve-rpm">45 RPM · 12" EP</span>
+              </div>
+              <div class="sleeve-bottom">
+                <div>
+                  <div class="sleeve-artist">KORDA &amp; VANE</div>
+                  <h3 class="sleeve-title">Aneroid Chamber</h3>
+                </div>
+                <span class="sleeve-year">2024</span>
+              </div>
+            </article>
+
+            <article class="sleeve-card" data-index="2">
+              <div class="sleeve-art" aria-hidden="true">
+                <svg viewBox="0 0 400 400">
+                  <rect width="400" height="400" fill="#0A0C0E"/>
+                  <rect x="70" y="65" width="260" height="230" fill="none" stroke="rgba(237,231,220,0.22)" stroke-width="1"/>
+                  <rect x="105" y="100" width="190" height="160" fill="none" stroke="#E8913C" stroke-width="1.4"/>
+                  <line x1="70" y1="180" x2="330" y2="180" stroke="#2E6B72" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div class="sleeve-top">
+                <span class="sleeve-cat">KNK-003</span>
+                <span class="sleeve-rpm">33 ⅓ RPM · LP</span>
+              </div>
+              <div class="sleeve-bottom">
+                <div>
+                  <div class="sleeve-artist">SORA TAL</div>
+                  <h3 class="sleeve-title">Sodium Vapor</h3>
+                </div>
+                <span class="sleeve-year">2025</span>
+              </div>
+            </article>
+
+            <article class="sleeve-card" data-index="3">
+              <div class="sleeve-art" aria-hidden="true">
+                <svg viewBox="0 0 400 400">
+                  <rect width="400" height="400" fill="#0E1216"/>
+                  <circle cx="165" cy="180" r="95" fill="none" stroke="#2E6B72" stroke-width="1.5"/>
+                  <circle cx="235" cy="180" r="95" fill="none" stroke="#E8913C" stroke-width="1.2"/>
+                  <circle cx="200" cy="180" r="4" fill="#EDE7DC"/>
+                </svg>
+              </div>
+              <div class="sleeve-top">
+                <span class="sleeve-cat">KNK-004</span>
+                <span class="sleeve-rpm">1/4" TAPE · LP</span>
+              </div>
+              <div class="sleeve-bottom">
+                <div>
+                  <div class="sleeve-artist">HELIOS UNIT</div>
+                  <h3 class="sleeve-title">Parallax Index</h3>
+                </div>
+                <span class="sleeve-year">2025</span>
+              </div>
+            </article>
+
+            <article class="sleeve-card" data-index="4">
+              <div class="sleeve-art" aria-hidden="true">
+                <svg viewBox="0 0 400 400">
+                  <rect width="400" height="400" fill="#0B0D10"/>
+                  <path d="M 55 130 Q 200 50 345 130" fill="none" stroke="#E8913C" stroke-width="1.4"/>
+                  <path d="M 55 185 Q 200 105 345 185" fill="none" stroke="#EDE7DC" stroke-width="0.9" opacity="0.5"/>
+                  <path d="M 55 240 Q 200 160 345 240" fill="none" stroke="#2E6B72" stroke-width="1.6"/>
+                </svg>
+              </div>
+              <div class="sleeve-top">
+                <span class="sleeve-cat">KNK-005</span>
+                <span class="sleeve-rpm">33 ⅓ RPM · LP</span>
+              </div>
+              <div class="sleeve-bottom">
+                <div>
+                  <div class="sleeve-artist">VESPERA</div>
+                  <h3 class="sleeve-title">Glass Bell Studies</h3>
+                </div>
+                <span class="sleeve-year">2026</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="deck-footer">
+            <span class="deck-hint">DRAG OR ← / → TO THROW SLEEVE</span>
+            <div class="deck-dots" id="deckDots" role="tablist" aria-label="Release stack position">
+              <button type="button" class="deck-dot is-active" data-goto="0" aria-label="Show KNK-001"></button>
+              <button type="button" class="deck-dot" data-goto="1" aria-label="Show KNK-002"></button>
+              <button type="button" class="deck-dot" data-goto="2" aria-label="Show KNK-003"></button>
+              <button type="button" class="deck-dot" data-goto="3" aria-label="Show KNK-004"></button>
+              <button type="button" class="deck-dot" data-goto="4" aria-label="Show KNK-005"></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. ROSTER AND DATES -->
+    <section class="roster-dates-section" id="roster" aria-label="Roster and Live Dates">
+      <div class="roster-container">
+
+        <div class="sub-header reveal-once">
+          <h2 class="sub-header-title">RESIDENT ROSTER</h2>
+          <span class="label-meta">04 ACTS / 05 CATALOGUED EDITIONS</span>
+        </div>
+
+        <ul class="roster-list reveal-once">
+          <li class="roster-row">
+            <span class="roster-code">KNK — ARTIST 01</span>
+            <span class="roster-name">Vespera</span>
+            <span class="roster-count">02 RELEASES (KNK-001, KNK-005)</span>
+          </li>
+          <li class="roster-row">
+            <span class="roster-code">KNK — ARTIST 02</span>
+            <span class="roster-name">Korda &amp; Vane</span>
+            <span class="roster-count">01 RELEASE (KNK-002)</span>
+          </li>
+          <li class="roster-row">
+            <span class="roster-code">KNK — ARTIST 03</span>
+            <span class="roster-name">Sora Tal</span>
+            <span class="roster-count">01 RELEASE (KNK-003)</span>
+          </li>
+          <li class="roster-row">
+            <span class="roster-code">KNK — ARTIST 04</span>
+            <span class="roster-name">Helios Unit</span>
+            <span class="roster-count">01 RELEASE (KNK-004)</span>
+          </li>
+        </ul>
+
+        <div class="sub-header reveal-once" id="dates">
+          <h2 class="sub-header-title">TAPE PLAYBACK &amp; LIVE DATES</h2>
+          <span class="label-meta">AUTUMN / WINTER 2026</span>
+        </div>
+
+        <table class="dates-table reveal-once">
+          <thead class="dates-thead">
+            <tr>
+              <th scope="col">Artist</th>
+              <th scope="col">Date</th>
+              <th scope="col">City &amp; Room</th>
+              <th scope="col">Programme</th>
+              <th scope="col">Allocation</th>
+            </tr>
+          </thead>
+          <tbody class="dates-tbody">
+            <tr class="dates-row">
+              <td class="dates-artist">Vespera</td>
+              <td class="dates-meta">14 NOV 2026</td>
+              <td class="dates-meta">Berlin — Kraftwerk Ohm Hall</td>
+              <td class="dates-code">KNK-005 QUAD TAPE PREMIERE</td>
+              <td class="dates-status"><span class="status-dot"></span>RSVP OPEN</td>
+            </tr>
+            <tr class="dates-row">
+              <td class="dates-artist">Korda &amp; Vane</td>
+              <td class="dates-meta">28 NOV 2026</td>
+              <td class="dates-meta">London — Cafe OTO</td>
+              <td class="dates-code">KNK-002 MODULAR DUO SET</td>
+              <td class="dates-status"><span class="status-dot status-dot--teal"></span>REMAINING: 24</td>
+            </tr>
+            <tr class="dates-row">
+              <td class="dates-artist">Sora Tal</td>
+              <td class="dates-meta">05 DEC 2026</td>
+              <td class="dates-meta">Brussels — Les Ateliers Claus</td>
+              <td class="dates-code">KNK-003 LIVE SCORE</td>
+              <td class="dates-status"><span class="status-dot"></span>RSVP OPEN</td>
+            </tr>
+            <tr class="dates-row">
+              <td class="dates-artist">Helios Unit</td>
+              <td class="dates-meta">19 DEC 2026</td>
+              <td class="dates-meta">Zurich — Rote Fabrik</td>
+              <td class="dates-code">KNK-004 ARCHIVE LISTENING</td>
+              <td class="dates-status"><span class="status-dot status-dot--teal"></span>FINAL COPIES AT DOOR</td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+    </section>
+
+    <!-- 6. CLOSE -->
+    <footer class="close-section" role="contentinfo">
+      <div class="close-inner">
+        <div class="close-top reveal-once">
+          <div>
+            <h2 class="close-headline">DIRECT ORDERS &amp; MASTER DISPATCH.</h2>
+            <p class="close-fineprint">
+              Ships weekly from Berlin-Kreuzberg in reinforced whiplash mailers. No digital-only tiers.
+            </p>
+          </div>
+          <div class="close-buttons">
+            <a href="#catalogue" class="btn-pill">
+              <span class="dot"></span>
+              <span>Complete Pressing Sheet</span>
+            </a>
+            <a href="#top" class="btn-pill teal-rule">
+              <span class="dot"></span>
+              <span>Return to Portal</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="close-strip label-meta">
+          <span>© 2019–2026 KINETIK RECORDED WORKS GMBH</span>
+          <span>CAT. KNK-001 THROUGH KNK-005 VERIFIED</span>
+          <span>ANALOG MASTERING: STUDIO B, BERLIN</span>
+        </div>
+      </div>
+
+      <div class="close-wordmark-wrap" aria-hidden="true">
+        <div class="close-wordmark">KINETIK<span class="period">.</span></div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // -----------------------------------------------------------------------
+      // 1. MOTION MODELS & REVEAL-ONCE OBSERVER
+      // -----------------------------------------------------------------------
+      if (!prefersReducedMotion) {
+        document.documentElement.classList.add('motion-ready');
+        const revealEls = document.querySelectorAll('.reveal-once');
+        const io = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target); // Fires once and never un-reveals
+            }
+          });
+        }, { threshold: 0.14 });
+
+        revealEls.forEach((el) => io.observe(el));
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. PORTAL HERO & STATEMENT ORB (BOUND STRICTLY TO SCROLL POSITION)
+      // -----------------------------------------------------------------------
+      const portalSection = document.getElementById('portalHero');
+      const portalImage = document.getElementById('portalImage');
+      const portalDuotone = document.getElementById('portalDuotone');
+      const panelLeft = document.getElementById('portalPanelLeft');
+      const panelRight = document.getElementById('portalPanelRight');
+      const dotAmber = document.getElementById('portalDotAmber');
+      const dotTeal = document.getElementById('portalDotTeal');
+      const portalTitle = document.getElementById('portalTitle');
+      const titleLeft = document.getElementById('portalTitleLeft');
+      const titleRight = document.getElementById('portalTitleRight');
+      const statementSection = document.getElementById('statement');
+      const statementOrb = document.getElementById('statementOrb');
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function updateScrollBoundElements() {
+        const vh = window.innerHeight || 800;
+        const vw = window.innerWidth || 1200;
+
+        if (portalSection) {
+          const rect = portalSection.getBoundingClientRect();
+          const scrollable = Math.max(1, portalSection.offsetHeight - vh);
+          const rawProgress = -rect.top / scrollable;
+          const p = clamp(rawProgress, 0, 1);
+
+          // Panels start closed (0%) and part outward past their own width (-106% / +106%)
+          // Over the first 700px of scroll, each panel travels > 250px+
+          const panelShift = p * 106;
+          panelLeft.style.transform = `translate3d(${-panelShift}%, 0, 0)`;
+          panelRight.style.transform = `translate3d(${panelShift}%, 0, 0)`;
+
+          // Image settles from 1.16 overscale down to 1.0
+          const imgScale = 1.16 - p * 0.16;
+          portalImage.style.transform = `scale(${imgScale.toFixed(4)})`;
+
+          // Duotone overlay rises from 0 to low opacity (0.36)
+          portalDuotone.style.opacity = (p * 0.36).toFixed(3);
+
+          // Accent dots travel out toward opposite corners of the field
+          const dotX = p * (vw * 0.42);
+          const dotY = p * (vh * 0.38);
+          dotAmber.style.transform = `translate3d(${(-10 - dotX).toFixed(1)}px, calc(-50% - ${dotY.toFixed(1)}px), 0)`;
+          dotTeal.style.transform = `translate3d(${(3 + dotX).toFixed(1)}px, calc(-50% + ${dotY.toFixed(1)}px), 0)`;
+
+          // Portal Title signature move:
+          // Scale UP by a modest amount (1 -> 1.24) WHILE tightening letter-spacing (0.12em -> -0.03em)
+          // AND translating first span left and last span right by roughly half their own width (-54% / +54%)
+          const titleScale = 1 + p * 0.24;
+          const trackingEm = 0.12 - p * 0.15; // 0.12em down to -0.03em
+          const spanSplitPercent = p * 54;
+
+          portalTitle.style.transform = `scale(${titleScale.toFixed(4)})`;
+          portalTitle.style.letterSpacing = `${trackingEm.toFixed(4)}em`;
+          titleLeft.style.transform = `translate3d(${-spanSplitPercent.toFixed(2)}%, 0, 0)`;
+          titleRight.style.transform = `translate3d(${spanSplitPercent.toFixed(2)}%, 0, 0)`;
+        }
+
+        // Statement floating circular image drifts and rotates on scroll
+        if (statementSection && statementOrb) {
+          const sRect = statementSection.getBoundingClientRect();
+          const sProgress = clamp((vh - sRect.top) / (vh + statementSection.offsetHeight), 0, 1);
+          const driftY = (sProgress - 0.5) * -110;
+          const rotDeg = sProgress * 72;
+          statementOrb.style.transform = `translate3d(0, calc(-50% + ${driftY.toFixed(1)}px), 0) rotate(${rotDeg.toFixed(1)}deg)`;
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollBoundElements, { passive: true });
+      window.addEventListener('resize', updateScrollBoundElements);
+      updateScrollBoundElements();
+
+      // -----------------------------------------------------------------------
+      // 3. THROWABLE CARD DECK (POINTER DRAG + KEYBOARD + CONTROLS)
+      // -----------------------------------------------------------------------
+      const catalogueData = [
+        { code: 'KNK-001', title: 'Vespera — Sub-Thermal Drift', format: '2×LP / 2024', freq: 110 },
+        { code: 'KNK-002', title: 'Korda & Vane — Aneroid Chamber', format: '12" EP / 2024', freq: 130.81 },
+        { code: 'KNK-003', title: 'Sora Tal — Sodium Vapor', format: 'LP / 2025', freq: 146.83 },
+        { code: 'KNK-004', title: 'Helios Unit — Parallax Index', format: '1/4" TAPE · LP / 2025', freq: 98.0 },
+        { code: 'KNK-005', title: 'Vespera — Glass Bell Studies', format: 'LP / 2026', freq: 164.81 }
+      ];
+
+      const deckStage = document.getElementById('deckStage');
+      const cards = Array.from(deckStage.querySelectorAll('.sleeve-card'));
+      const dots = Array.from(document.querySelectorAll('.deck-dot'));
+      const readoutCode = document.getElementById('readoutCode');
+      const readoutTitle = document.getElementById('readoutTitle');
+      const readoutFormat = document.getElementById('readoutFormat');
+      const throwNextBtn = document.getElementById('throwNextBtn');
+
+      // Order array tracks card indices from top of stack (0) to bottom (cards.length - 1)
+      let deckOrder = [0, 1, 2, 3, 4];
+      let isAnimatingThrow = false;
+
+      // Physical stack offsets for each depth position
+      const stackPoses = [
+        { x: 0,  y: 0,   scale: 1.00, rot: 0,    z: 5, opacity: 1 },
+        { x: 10, y: -9,  scale: 0.965, rot: 2.1,  z: 4, opacity: 0.94 },
+        { x: -9, y: -17, scale: 0.93, rot: -1.8, z: 3, opacity: 0.85 },
+        { x: 14, y: -24, scale: 0.895, rot: 3.0,  z: 2, opacity: 0.72 },
+        { x: -6, y: -30, scale: 0.86, rot: -2.4, z: 1, opacity: 0.55 }
+      ];
+
+      function layoutDeck() {
+        deckOrder.forEach((cardIdx, stackDepth) => {
+          const card = cards[cardIdx];
+          const pose = stackPoses[stackDepth];
+          card.style.zIndex = String(pose.z);
+          card.style.opacity = String(pose.opacity);
+          card.style.transform = `translate3d(${pose.x}px, ${pose.y}px, 0) scale(${pose.scale}) rotate(${pose.rot}deg)`;
+          card.style.pointerEvents = stackDepth === 0 ? 'auto' : 'none';
+          card.setAttribute('aria-hidden', stackDepth === 0 ? 'false' : 'true');
+        });
+
+        const activeIdx = deckOrder[0];
+        const info = catalogueData[activeIdx];
+        if (info) {
+          readoutCode.textContent = info.code;
+          readoutTitle.textContent = info.title;
+          readoutFormat.textContent = info.format;
+          updateSynthFrequency(info.freq);
+        }
+
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('is-active', idx === activeIdx);
+        });
+      }
+
+      function throwTopCard(direction = 1) {
+        if (isAnimatingThrow) return;
+        isAnimatingThrow = true;
+
+        const topCardIdx = deckOrder[0];
+        const topCard = cards[topCardIdx];
+        const deckWidth = deckStage.offsetWidth || 380;
+        const throwX = direction * (deckWidth * 1.18);
+        const throwRot = direction * 16;
+
+        topCard.classList.remove('is-dragging');
+        topCard.style.transform = `translate3d(${throwX}px, -28px, 0) scale(1.02) rotate(${throwRot}deg)`;
+        topCard.style.opacity = '0';
+
+        setTimeout(() => {
+          // Move thrown card to bottom of deckOrder
+          const shifted = deckOrder.shift();
+          deckOrder.push(shifted);
+          layoutDeck();
+          isAnimatingThrow = false;
+        }, 340);
+      }
+
+      // Pointer drag handlers on the deck stage
+      let dragState = null;
+
+      deckStage.addEventListener('pointerdown', (e) => {
+        if (isAnimatingThrow) return;
+        const topCard = cards[deckOrder[0]];
+        if (!topCard) return;
+
+        topCard.setPointerCapture(e.pointerId);
+        topCard.classList.add('is-dragging');
+
+        dragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          currentX: 0,
+          currentY: 0,
+          card: topCard
+        };
+      });
+
+      deckStage.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = (e.clientY - dragState.startY) * 0.35;
+        dragState.currentX = dx;
+        dragState.currentY = dy;
+
+        const rot = dx * 0.045;
+        dragState.card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.025) rotate(${rot.toFixed(2)}deg)`;
+      });
+
+      function endDrag(e) {
+        if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+        const { card, currentX } = dragState;
+        card.classList.remove('is-dragging');
+        dragState = null;
+
+        const threshold = (deckStage.offsetWidth || 380) * 0.11;
+        if (Math.abs(currentX) > threshold) {
+          throwTopCard(currentX >= 0 ? 1 : -1);
+        } else {
+          layoutDeck();
+        }
+      }
+
+      deckStage.addEventListener('pointerup', endDrag);
+      deckStage.addEventListener('pointercancel', endDrag);
+
+      // Keyboard usability (Left/Right arrows on focused deck)
+      deckStage.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          throwTopCard(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          throwTopCard(-1);
+        }
+      });
+
+      if (throwNextBtn) {
+        throwNextBtn.addEventListener('click', () => throwTopCard(1));
+      }
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          if (isAnimatingThrow) return;
+          const targetIdx = Number(dot.getAttribute('data-goto'));
+          const pos = deckOrder.indexOf(targetIdx);
+          if (pos > 0) {
+            const head = deckOrder.splice(0, pos);
+            deckOrder = deckOrder.concat(head);
+            layoutDeck();
+          }
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. SUBTLE WEB AUDIO API REFERENCE TONE GENERATOR FOR ACTIVE SLEEVE
+      // -----------------------------------------------------------------------
+      let audioCtx = null;
+      let osc = null;
+      let gainNode = null;
+      let isPlaying = false;
+      const auditionBtn = document.getElementById('auditionBtn');
+      const auditionLabel = document.getElementById('auditionLabel');
+
+      function updateSynthFrequency(freq) {
+        if (osc && audioCtx && isPlaying) {
+          osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.08);
+        }
+      }
+
+      if (auditionBtn) {
+        auditionBtn.addEventListener('click', () => {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+
+          if (!isPlaying) {
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            gainNode = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            const activeFreq = catalogueData[deckOrder[0]].freq;
+            osc.frequency.setValueAtTime(activeFreq, audioCtx.currentTime);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(290, audioCtx.currentTime);
+
+            gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.25);
+
+            osc.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start();
+            isPlaying = true;
+            auditionBtn.setAttribute('aria-pressed', 'true');
+            auditionLabel.textContent = 'Audition Tone (Active)';
+          } else {
+            if (gainNode && audioCtx) {
+              gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+              setTimeout(() => {
+                if (osc) {
+                  osc.stop();
+                  osc.disconnect();
+                  osc = null;
+                }
+              }, 160);
+            }
+            isPlaying = false;
+            auditionBtn.setAttribute('aria-pressed', 'false');
+            auditionLabel.textContent = 'Audition Tone (Off)';
+          }
+        });
+      }
+
+      layoutDeck();
+    })();
+  </script>
+</body>
+</html>

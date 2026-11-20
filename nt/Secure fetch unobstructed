@@ -1,0 +1,104 @@
+// ==========================================
+        // 1. SECURE VAULT FETCHER
+        // ==========================================
+        
+        const API_SECRET = "SP_VAULT_MASTER_KEY_2026";
+        
+        // Replace this with the URL of the Content Details Worker you deployed earlier
+        const WORKER_API_URL = "https://cd.pwzeroofficial.workers.dev"; 
+
+        async function getSPHeaders() {
+            const time = Math.floor(Date.now() / 1000).toString();
+            const encoder = new TextEncoder();
+            const data = encoder.encode(time + API_SECRET);
+            
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const signature = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+            return {
+                'Content-Type': 'application/json',
+                'X-SP-Time': time,
+                'X-SP-Signature': signature
+            };
+        }
+
+        async function fetchStreamFromBackend() {
+            if (!videoId || !courseId) {
+                throw new Error("Missing videoId or courseId.");
+            }
+
+            try {
+                updateStatus("Fetching encrypted stream...");
+                
+                // 1. Generate Secure Headers
+                const headers = await getSPHeaders();
+                
+                // 2. Fetch from your Cloudflare Worker 
+                const response = await fetch(WORKER_API_URL, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({
+                        course_id: String(courseId),
+                        content_id: String(videoId)
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (!result || result.success === false || !result.data) {
+                    throw new Error("Failed to fetch stream details from backend.");
+                }
+
+                                // 3. Extract the data payload
+                let streamData = result.data.content_details || result.data;
+
+                // 4. Handle Decryption if the stream is an encrypted string
+                if (typeof streamData === 'string') {
+                    updateStatus("Decrypting secure stream...");
+                    
+                    const decryptResponse = await fetch('https://sp-api-seven.vercel.app/api/decrypt', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ encryptedData: streamData })
+                    });
+                    
+                    const decryptedResult = await decryptResponse.json();
+                    
+                    // Note: check for decryptedResult.success to match your Vercel API
+                    if (!decryptedResult || !decryptedResult.success || !decryptedResult.data) {
+                        throw new Error("Decryption failed.");
+                    }
+                    
+                    // Replace the string with the newly decrypted JSON object
+                    streamData = decryptedResult.data;
+                }
+
+                // 5. Extract the final playable URL
+                let finalUrl = streamData.url || '';
+
+                // If quality_urls exist, parse them and pick the highest quality (last item in array)
+                if (!finalUrl && streamData.quality_urls && streamData.quality_urls !== '""') {
+                    try {
+                        let qualityUrls = typeof streamData.quality_urls === 'string' 
+                            ? JSON.parse(streamData.quality_urls) 
+                            : streamData.quality_urls;
+                            
+                        if (qualityUrls && qualityUrls.length > 0) {
+                            finalUrl = qualityUrls[qualityUrls.length - 1].url;
+                        }
+                    } catch (e) {
+                        console.error("Error parsing quality URLs:", e);
+                    }
+                }
+
+                if (!finalUrl) {
+                    throw new Error("No playable video URL found.");
+                }
+
+                return finalUrl;
+
+            } catch (error) {
+                throw error;
+            }
+        }

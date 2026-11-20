@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <script src="/gatekeeper.js?v=8578900937"></script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>🔴 LIVE: Live Class</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
+    <style>
+        :root { 
+            --primary: #10b981; --primary-hover: #0d9668; --bg-main: #050508; 
+            --bg-panel: #0f172a; --text-main: #f8fafc; --border-color: #1e293b;
+        }
+        
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body, html { margin: 0; padding: 0; background-color: var(--bg-main); height: 100vh; overflow: hidden; }
+        
+        #grand-wrapper { display: flex; flex-direction: column; height: 100dvh; width: 100vw; overflow: hidden; }
+        
+        .navbar-custom { background: #000; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); height: 60px; flex-shrink: 0;}
+        .nav-left { display: flex; align-items: center; overflow: hidden; }
+        .back-btn { color: #fff; text-decoration: none; font-size: 1.2rem; margin-right: 15px; background: rgba(255,255,255,0.1); width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; border-radius: 50%; transition: 0.2s;}
+        .back-btn:hover { background: #ef4444; color: #fff; }
+        .lecture-title { font-weight: 700; margin: 0; font-size: 1.1rem; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px;}
+        .live-dot { width: 10px; height: 10px; background: #ef4444; border-radius: 50%; animation: pulse 1s infinite; flex-shrink:0;}
+
+        .main-content { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+        .video-section { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; flex-shrink: 0;}
+        video { width: 100%; height: 100%; outline: none;}
+        .plyr { width: 100%; height: 100%; }
+
+        .interaction-panel { flex: 1; display: flex; flex-direction: column; background: var(--bg-panel); border-top: 1px solid var(--border-color); overflow: hidden; }
+        
+        /* TABS UI */
+        .tabs { display: flex; background: #1e293b; border-bottom: 1px solid var(--border-color); flex-shrink: 0;}
+        .tab-btn { flex: 1; padding: 12px 5px; background: transparent; border: none; color: #94a3b8; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 13px;}
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); background: rgba(16, 185, 129, 0.05);}
+        .tab-btn:hover:not(.active) { color: #fff; }
+
+        /* Content Areas */
+        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { padding: 10px 15px; background: #0b1120; font-weight: 700; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); font-size: 12px; flex-shrink: 0;}
+        .chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth;}
+        .chat-messages::-webkit-scrollbar, .poll-list-area::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-thumb, .poll-list-area::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        
+        .msg-bubble { background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 12px; border-top-left-radius: 2px; width: fit-content; max-width: 90%; animation: fadeIn 0.3s ease; transition: border-color 0.3s, background 0.3s;}
+        .msg-bubble.is-official { border-left: 3px solid var(--primary); }
+        .msg-bubble.is-doubt { border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.05); }
+        
+        /* Message Delivery Status Styles */
+        .msg-bubble.is-me { align-self: flex-end; border-left: none; border-top-left-radius: 12px; border-top-right-radius: 2px; margin-left: auto; border: 1px solid transparent; }
+        .msg-bubble.is-me.delivery-pending { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
+        .msg-bubble.is-me.delivery-success { border-color: #10b981; background: rgba(16, 185, 129, 0.15); }
+        .msg-bubble.is-me.delivery-failed { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+
+        .msg-name { font-size: 11px; color: var(--primary); font-weight: 800; margin-bottom: 3px; display:flex; justify-content:space-between; align-items: center;}
+        .msg-name.doubt-name { color: #f59e0b; }
+        .msg-name.admin-name { color: #ef4444; }
+        .msg-time { font-size: 9px; color: #64748b; font-weight: 400; margin-left: 10px;}
+        .msg-text { font-size: 13.5px; color: var(--text-main); word-break: break-word;}
+        
+        .msg-status-icon { font-size: 10px; margin-left: 6px; }
+        .delivery-pending .msg-status-icon { color: #f59e0b; }
+        .delivery-success .msg-status-icon { color: #10b981; }
+        .delivery-failed .msg-status-icon { color: #ef4444; }
+
+        .chat-input-area { padding: 12px 15px; background: #0b1120; border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center; flex-shrink: 0;}
+        .chat-input { flex: 1; background: #1e293b; border: 1px solid var(--border-color); color: white; padding: 10px 15px; border-radius: 50px; font-size: 14px; outline: none;}
+        .chat-input:focus { border-color: var(--primary); }
+        .send-btn { background: var(--primary); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer;}
+        .send-btn.doubt-btn { background: #f59e0b; color: #000; }
+        .send-btn:disabled { background: #64748b; cursor: not-allowed; }
+
+        .doubt-overlay { text-align: center; padding: 20px; background: rgba(30, 41, 59, 0.8); border: 1px dashed #ef4444; border-radius: 8px; color: #ef4444; font-weight: bold; margin: auto 15px; display: none;}
+
+        /* POLL & LEADERBOARD UI */
+        .poll-list-area { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; background: var(--bg-panel); }
+        
+        .leaderboard-card { background: linear-gradient(145deg, #1e293b, #0f172a); border: 1px solid #f59e0b; border-radius: 10px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .leaderboard-title { font-size: 14px; font-weight: 700; color: #f59e0b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .lb-refresh { font-size: 10px; background: #334155; color: white; padding: 3px 8px; border-radius: 12px; cursor: pointer; border: none; }
+        .lb-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .lb-rank-1 { color: #fbbf24; font-weight: bold;} .lb-rank-2 { color: #cbd5e1; font-weight: bold;} .lb-rank-3 { color: #d97706; font-weight: bold;}
+
+        .poll-card { background: #1e293b; border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; animation: slideDown 0.3s ease; }
+        .poll-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: #94a3b8; }
+        .poll-status.active { color: #10b981; font-weight: bold; }
+        .poll-status.closed { color: #ef4444; font-weight: bold; }
+        .poll-question { font-weight: 700; color: #fff; margin-bottom: 15px; font-size: 14px; }
+        .poll-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .poll-btn { background: #0f172a; border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: 8px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; cursor: pointer;}
+        .poll-btn:hover:not(:disabled) { border-color: var(--primary); background: rgba(16, 185, 129, 0.1); }
+        .poll-btn:disabled { cursor: default; }
+        .poll-fill { position: absolute; top: 0; left: 0; height: 100%; background: rgba(16, 185, 129, 0.3); z-index: 1; transition: width 0.4s ease; width: 0%; }
+        .poll-label { position: relative; z-index: 2; display: flex; width: 100%; justify-content: space-between; align-items: center;}
+        
+        .correct-opt { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.2) !important; }
+        .wrong-opt { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; }
+
+        #loader { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 40; color: white; }
+        .spinner-ring { width: 50px; height: 50px; border: 4px solid rgba(16, 185, 129, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 1s infinite; margin-bottom: 15px; }
+
+        @media (min-width: 992px) {
+            .main-content { flex-direction: row; }
+            .video-section { flex: 1; aspect-ratio: auto; height: 100%; }
+            .interaction-panel { width: 360px; flex: none; border-top: none; border-left: 1px solid var(--border-color); }
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="grand-wrapper">
+        <div class="navbar-custom">
+            <div class="nav-left">
+                <a onclick="window.close()" href="#" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="lecture-title"><div class="live-dot"></div> <span id="display-title">Live Class</span></h1>
+            </div>
+            <div style="color:#aaa; font-size:12px; font-weight:600;"><i class="fas fa-shield-alt me-1"></i> Matrix Sync</div>
+        </div>
+
+        <div class="main-content">
+            <div class="video-section">
+                <div id="loader">
+                    <div class="spinner-ring"></div>
+                    <div id="loader-text" style="font-weight: 600; color:#94a3b8;">Authenticating with Vault...</div>
+                </div>
+                <video id="player" controls crossorigin playsinline></video>
+            </div>
+
+            <div class="interaction-panel">
+                <div class="tabs">
+                    <button id="tab-chat" class="tab-btn active" onclick="switchTab('chat')"><i class="fas fa-comments me-1"></i> Chat</button>
+                    <button id="tab-doubt" class="tab-btn" onclick="switchTab('doubt')"><i class="fas fa-question-circle me-1"></i> Doubt</button>
+                    <button id="tab-poll" class="tab-btn" onclick="switchTab('poll')"><i class="fas fa-chart-bar me-1"></i> Polls <span id="poll-badge" style="display:none; background:red; color:white; border-radius:50%; padding:2px 5px; font-size:9px; margin-left:3px;">New</span></button>
+                </div>
+
+                <div class="chat-header" id="dynamic-header">
+                    <span id="header-title">Live Public Chat</span>
+                    <span id="chat-status" style="font-size: 11px; background: rgba(245, 158, 11, 0.2); color:#f59e0b; padding: 3px 8px; border-radius: 20px;"><i class="fas fa-circle me-1" style="font-size:6px;"></i> Connecting...</span>
+                </div>
+
+                <div class="content-area" id="area-chat">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="text-center text-muted my-auto" id="loading-chat"><i class="fas fa-spinner fa-spin me-2"></i> Initializing Socket...</div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" class="chat-input" placeholder="Chat publicly..." autocomplete="off">
+                        <button id="chat-send-btn" class="send-btn" onclick="sendOfficialMessage('chat')"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div class="content-area" id="area-doubt" style="display: none;">
+                    <div class="chat-messages" id="doubt-messages">
+                        <div class="doubt-overlay" id="doubt-overlay">
+                            <i class="fas fa-ban fa-2x mb-2"></i><br>No doubts are started by Admin yet.
+                        </div>
+                    </div>
+                    <div class="chat-input-area" id="doubt-input-wrap" style="display:none;">
+                        <input type="text" id="doubt-input" class="chat-input" placeholder="Type your doubt..." autocomplete="off" style="border-color:#f59e0b;">
+                        <button id="doubt-send-btn" class="send-btn doubt-btn" onclick="sendOfficialMessage('doubt')"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div class="content-area" id="area-poll" style="display: none;">
+                    <div class="poll-list-area" id="poll-list-container">
+                        
+                        <div class="leaderboard-card">
+                            <div class="leaderboard-title">
+                                <span><i class="fas fa-trophy"></i> Live Leaderboard</span>
+                                <button class="lb-refresh" onclick="fetchHTTPLeaderboard()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                            </div>
+                            <div id="leaderboard-data">
+                                <div style="color:#64748b; font-size:11px; text-align:center; padding:10px;">Waiting for poll results...</div>
+                            </div>
+                        </div>
+
+                        <div id="polls-wrapper"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <script>
+        // Data Extraction via JS URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        let rawUrl = urlParams.get('stream') || urlParams.get('url') || '';
+        const videoTitle = urlParams.get('title') || 'Live Matrix Class';
+        let publicChatNode = urlParams.get('node') || '';
+        const currentVideoId = urlParams.get('videoId') || '0';
+        const courseId = urlParams.get('courseId') || '';
+        const HTTP_POLL_API = 'https://chat-poll.nexttoppers.com/managePoll';
+
+        // Update the UI with the retrieved title
+        document.title = `🔴 LIVE: ${videoTitle}`;
+        document.getElementById('display-title').innerText = videoTitle;
+        
+        // ========================================================
+        // 🔑 THE NEW EXCLUSIVE TOKEN POOL
+        // ========================================================
+        const TOKEN_POOL = [
+           { id: 423755, token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyNzg1NDU2LCJhcHBfaWQiOiIxNzcwOTgxMzQ3IiwiZGV2aWNlX2lkIjoiYjViODgyMjUtMTFjMy00NjEzLTljYTYtMjA0YjI4ZjU2ZmJjIiwicGxhdGZvcm0iOiIzIiwidXNlcl90eXBlIjoxLCJpYXQiOjE3ODU1MDk2MTYsImV4cCI6MTc4ODEwMTYxNn0.QMvuZ6dgsgdUbT6XiP8UsPL_Am9xQOSUeCbVb-v9NtA" }
+        ];
+
+        function getRandomToken() { return TOKEN_POOL[0]; } // Uses your specific token
+        function isMyMessage(senderId) { return TOKEN_POOL.some(t => t.id == senderId); }
+
+        // ==========================================
+        // 1. SECURE VAULT FETCHER & DECRYPTION ENGINE
+        // ==========================================
+        (function(_0x27af9a,_0x4c305a){function _0x5d0dca(_0x441cad,_0x2c4357,_0x39f857,_0x351b53){return _0x5831(_0x2c4357-0x155,_0x441cad);}function _0x39fa6b(_0xc2e323,_0x42a56a,_0x44ff93,_0x3dd62a){return _0x5831(_0x42a56a-0x2aa,_0xc2e323);}const _0x2ce486=_0x27af9a();while(!![]){try{const _0x5cd9a2=parseInt(_0x39fa6b(0x3e4,0x3fb,0x3f8,0x40b))/(0x20e5+-0x116f*0x1+-0xf75)+-parseInt(_0x5d0dca(0x2dd,0x2ca,0x2e0,0x2bb))/(0x209*0x6+-0x1b87+-0xf53*-0x1)+parseInt(_0x39fa6b(0x3f9,0x414,0x412,0x412))/(0x1*-0x1de3+0x178a+0x197*0x4)*(-parseInt(_0x39fa6b(0x3f2,0x40a,0x404,0x410))/(0x2*0xa2d+0x1*0x1679+-0xe45*0x3))+-parseInt(_0x5d0dca(0x2f5,0x2e7,0x2d5,0x2c8))/(-0xd*0x29+0x47*-0x88+-0x6*-0x6a3)+-parseInt(_0x39fa6b(0x3e0,0x3fc,0x403,0x41e))/(0x1*0x21da+0x1241+-0x3415)+-parseInt(_0x5d0dca(0x2c0,0x2b2,0x2c7,0x2c7))/(-0x5c3+-0x1*-0x1a4d+-0x1483*0x1)*(parseInt(_0x39fa6b(0x467,0x442,0x429,0x462))/(-0x1011*-0x1+-0x1*0x1b9+-0xe50))+parseInt(_0x39fa6b(0x40b,0x410,0x418,0x3ff))/(-0x40*0x2+0x220f*-0x1+0x2298);if(_0x5cd9a2===_0x4c305a)break;else _0x2ce486['push'](_0x2ce486['shift']());}catch(_0x4b2bff){_0x2ce486['push'](_0x2ce486['shift']());}}}(_0x3fc6,-0x1*0x32fc3+-0x148f3d*0x1+0xb*0x37c46));function _0x3fc6(){const _0x4d6880=['Aur2u2i','C2z5rvu','y29UC29Szq','BfP2qvG','vwXvEM8','Bg9N','x19WCM90B19F','wc1tuc1uAw1L','qwrRz0e','wc1tuc1tAwDUyq','wMXOvKu','yxbWBhK','Aw5KzxHpzG','kcGOlISPkYKRkq','CM4GDgHPCYiPka','A0DOvKG','uKTHr2e','u0Hblti1nG','BgvUz3rO','BM93','qvnurvjFs0vzxW','q29UDgvUDc1uEq','C3vIDgXL','Bg5Ku1C','zxHJzxb0Aw9U','yMLUza','yxbWBgLJyxrPBW','ndG4otiWqMr5tg51','sKv5EMS','rhfNANG','zw5JB2rL','E30Uy29UC3rYDq','yxrRvhi','mZqXoti5nLfotK1ruW','y3rVCIGICMv0Dq','u0PREfK','ndi3mtiWvhn1qunh','nJmXmty2nhnovgHTCW','Cw1btfG','sNf2rwG','rgjPEgO','DhvYzq','mJaYnG','rMXuB1i','CgfKu3rHCNq','AM9PBG','Dg9tDhjPBMC','C2vHCMnO','mtrhtNPfr3q','uNziuw4','DgfIBgu','mte2y2nsDLnO','sLrkDeG','AhvZuM0','CMTtC1q','zfroEw8','BKvuAuy','mZq5odGXodr1uNbTyNa','AgnOD3m','CMv0DxjUicHMDq','D2fYBG','nteZmZnuz2jADLC','y29UC3rYDwn0BW','DePwyNi','rLfnEgi','zMXVB3i','BI9QC29U','CenxD3G','CfDXBwi','DfHKDKW','C3fSwMm','BMn0Aw9UkcKG','mtCXntaXngzrs2T6BW','q0jQs1q'];_0x3fc6=function(){return _0x4d6880;};return _0x3fc6();}const _0x381e52=(function(){const _0x4912d9={};_0x4912d9['GsxWk']=function(_0x5d8bb5,_0x8b425f){return _0x5d8bb5!==_0x8b425f;};function _0x260c72(_0x5d1ba7,_0xd4cec4,_0x187add,_0x84ec5e){return _0x5831(_0x187add-0x1d6,_0x5d1ba7);}_0x4912d9[_0x595e20(0x114,0x125,0xfc,0x122)]=_0x595e20(0x136,0x114,0x11f,0x14b)+'+$',_0x4912d9['rkSsT']=_0x260c72(0x34f,0x364,0x346,0x33a);function _0x595e20(_0x4e091f,_0x31c761,_0xcde0d8,_0x4cf08e){return _0x5831(_0x4e091f- -0x4e,_0x4cf08e);}_0x4912d9[_0x595e20(0x12a,0x118,0x112,0x117)]=_0x595e20(0x11e,0x10d,0x10b,0x12a),_0x4912d9[_0x595e20(0x139,0x132,0x142,0x123)]=function(_0x491d37,_0x33af8b){return _0x491d37===_0x33af8b;},_0x4912d9[_0x260c72(0x348,0x346,0x355,0x34a)]=_0x260c72(0x34b,0x33e,0x35c,0x365);const _0x5b42b0=_0x4912d9;let _0xf128a1=!![];return function(_0x40a3a4,_0x1e074d){const _0x17c455=_0xf128a1?function(){function _0x4de998(_0x5af800,_0x41f002,_0x3055db,_0xef6967){return _0x5831(_0x3055db-0x1d0,_0xef6967);}const _0x4cd7f9={'IAHzD':function(_0x170450,_0xf4e8e){return _0x5b42b0['GsxWk'](_0x170450,_0xf4e8e);},'sqlZc':_0x5b42b0['husRm']};function _0x49fecc(_0x2fd8d1,_0x3f583f,_0x14923d,_0x1142cf){return _0x5831(_0x2fd8d1- -0x13b,_0x14923d);}if(_0x5b42b0[_0x49fecc(0x28,0x15,0x6,0x16)]===_0x5b42b0[_0x4de998(0x33a,0x353,0x348,0x34a)]){if(_0x4cd7f9['IAHzD'](_0x2276a4[_0x4de998(0x364,0x358,0x360,0x36f)]()[_0x4de998(0x31b,0x306,0x32b,0x33d)]()[_0x49fecc(0x48,0x56,0x6c,0x29)]('\x0a'),-(0x8f8+-0x1d71+0x147a)))return;return _0x530f4c[_0x4de998(0x324,0x31b,0x32b,0x329)]()[_0x49fecc(0x21,0x2a,0x46,0xe)](_0x4cd7f9[_0x4de998(0x34d,0x33e,0x343,0x333)])[_0x49fecc(0x20,-0x2,0x25,0x19)]()['constructo'+'r'](_0x30ec0b)[_0x4de998(0x30e,0x343,0x32c,0x32e)](_0x4cd7f9['sqlZc']);}else{if(_0x1e074d){if(_0x5b42b0['RKaGa'](_0x5b42b0[_0x49fecc(0x44,0x41,0x3c,0x2a)],_0x5b42b0[_0x4de998(0x351,0x33e,0x34f,0x343)])){const _0x3de789=_0x1e074d['apply'](_0x40a3a4,arguments);return _0x1e074d=null,_0x3de789;}else return;}}}:function(){};return _0xf128a1=![],_0x17c455;};}()),_0x75f08a=_0x381e52(this,function(){const _0x852acf={};_0x852acf[_0xa1e8b3(0x51f,0x53a,0x535,0x4fd)]=function(_0x49ef6b,_0x34ce33){return _0x49ef6b!==_0x34ce33;};function _0xa1e8b3(_0x5c24ad,_0x2f65d3,_0x3dad14,_0x54b7c3){return _0x5831(_0x5c24ad-0x3ae,_0x2f65d3);}_0x852acf[_0xa1e8b3(0x52f,0x542,0x553,0x543)]=_0x11635c(0x537,0x514,0x518,0x50c)+'+$';function _0x11635c(_0x1b855f,_0x509e93,_0x316d74,_0x2d037e){return _0x5831(_0x509e93-0x390,_0x316d74);}const _0x349752=_0x852acf;if(_0x349752[_0xa1e8b3(0x51f,0x52c,0x534,0x527)](_0x75f08a[_0x11635c(0x53d,0x520,0x52c,0x523)]()['toString']()[_0xa1e8b3(0x531,0x54d,0x553,0x549)]('\x0a'),-(0x231c+-0x2a0*0xd+-0xfb)))return;return _0x75f08a['toString']()[_0x11635c(0x4d0,0x4ec,0x4f9,0x4d2)](_0x11635c(0x4fa,0x514,0x536,0x523)+'+$')[_0x11635c(0x4d1,0x4eb,0x50a,0x4fd)]()[_0x11635c(0x4ed,0x4fb,0x500,0x4ee)+'r'](_0x75f08a)[_0x11635c(0x511,0x4ec,0x505,0x4c7)](_0x349752['ZlhVE']);});function _0x23b221(_0x1593d8,_0x38cf00,_0x38bf05,_0x5142fc){return _0x5831(_0x38bf05-0x1,_0x5142fc);}_0x75f08a();const _0xe1063a=(function(){const _0x11ae09={};_0x11ae09[_0x3d6767(0x50a,0x4fc,0x538,0x514)]=_0x3d6767(0x4f9,0x4fc,0x516,0x503),_0x11ae09[_0x3d6767(0x548,0x508,0x529,0x52d)]=_0x5a98fc(0x56,0x59,0x71,0x6a);const _0x358c4a=_0x11ae09;function _0x5a98fc(_0x56d239,_0x401b29,_0x4096f1,_0x3b50be){return _0x5831(_0x3b50be- -0x103,_0x4096f1);}let _0x4088f9=!![];function _0x3d6767(_0x1ff246,_0x454245,_0x557f5a,_0xabf5be){return _0x5831(_0xabf5be-0x3b3,_0x1ff246);}return function(_0x513eb1,_0x2c1bd8){function _0x322a62(_0x51baf8,_0x4085e0,_0x569338,_0x57afa0){return _0x3d6767(_0x569338,_0x4085e0-0x1e3,_0x569338-0x7d,_0x4085e0- -0x631);}function _0xc27430(_0x51e052,_0x61b5f2,_0x336215,_0x58b3c5){return _0x3d6767(_0x336215,_0x61b5f2-0xc5,_0x336215-0x1bf,_0x58b3c5- -0x248);}if(_0x358c4a[_0xc27430(0x2e8,0x2e1,0x2e1,0x2cc)]!==_0x358c4a[_0xc27430(0x2e5,0x2cc,0x2e3,0x2e5)]){const _0xde697=_0x4088f9?function(){function _0x1de559(_0x4411ef,_0x2d3dcd,_0x5c2a52,_0x1acf8e){return _0xc27430(_0x4411ef-0x31,_0x2d3dcd-0xc3,_0x4411ef,_0x2d3dcd- -0x113);}if(_0x2c1bd8){const _0x9bb9e=_0x2c1bd8[_0x1de559(0x1d0,0x1da,0x1cb,0x1e4)](_0x513eb1,arguments);return _0x2c1bd8=null,_0x9bb9e;}}:function(){};return _0x4088f9=![],_0xde697;}else _0x2aac9b=_0x24299f;};}()),_0x50abc3=_0xe1063a(this,function(){function _0x119ff4(_0x3c8644,_0x4be69d,_0x3681bb,_0x6216e2){return _0x5831(_0x6216e2-0x4d,_0x3c8644);}const _0xc50321={'hchws':function(_0x12a953,_0xfb8dba){return _0x12a953(_0xfb8dba);},'KbIPS':function(_0x5eecf2,_0x325e7d){return _0x5eecf2+_0x325e7d;},'RvHQn':_0x43e5ca(-0x13a,-0x157,-0x159,-0x12b)+_0x119ff4(0x1c4,0x1bd,0x1c4,0x1c1),'Dqgjx':_0x119ff4(0x1d9,0x1f1,0x1c8,0x1e3)+_0x119ff4(0x1bf,0x1a7,0x19a,0x19c)+_0x43e5ca(-0x11d,-0x111,-0xf9,-0x134)+'\x20)','tXdvL':function(_0xd3cd60,_0x23a590){return _0xd3cd60!==_0x23a590;},'lndSW':_0x119ff4(0x19d,0x196,0x181,0x1a0),'Dbixj':function(_0x249b62,_0x219917){return _0x249b62+_0x219917;},'JqvEh':function(_0x2e5937){return _0x2e5937();},'iDvSb':_0x43e5ca(-0x126,-0x145,-0x14a,-0x108),'UlUzo':_0x119ff4(0x196,0x1d4,0x1bd,0x1b6),'atkTr':_0x43e5ca(-0x113,-0x11d,-0x11c,-0x132),'ghpJK':'trace','dTNyo':function(_0x333f68,_0x370016){return _0x333f68<_0x370016;}};function _0x43e5ca(_0x2ba1b5,_0x40488e,_0x34b42f,_0x4042eb){return _0x5831(_0x2ba1b5- -0x2a2,_0x4042eb);}const _0x3942f8=function(){let _0x3a2966;function _0x206a0c(_0x3f189e,_0x243947,_0xdb1980,_0x2bd04e){return _0x119ff4(_0x3f189e,_0x243947-0x91,_0xdb1980-0x1b0,_0xdb1980-0x301);}function _0x10b997(_0x4ff449,_0x2d3add,_0x32a237,_0x43b663){return _0x119ff4(_0x4ff449,_0x2d3add-0x5c,_0x32a237-0x145,_0x32a237-0x15);}try{if(_0xc50321[_0x206a0c(0x4e4,0x4e3,0x4c0,0x4dc)](_0xc50321[_0x10b997(0x214,0x1d1,0x1f0,0x1db)],_0x10b997(0x1f6,0x1f8,0x1f5,0x1f9)))_0x3a2966=Function(_0xc50321[_0x206a0c(0x480,0x4bb,0x4a3,0x4b2)](_0xc50321[_0x206a0c(0x4c5,0x4ab,0x4ac,0x4b8)]+_0xc50321[_0x10b997(0x1f3,0x20f,0x1f6,0x1db)],');'))();else{let _0x4b5ad;try{_0x4b5ad=_0xc50321[_0x10b997(0x1ab,0x1a7,0x1c9,0x1e5)](_0x5eb919,_0xc50321['KbIPS'](_0xc50321['RvHQn']+_0xc50321[_0x10b997(0x1fa,0x20c,0x1f6,0x1dc)],');'))();}catch(_0x3ffa5e){_0x4b5ad=_0x4c04f5;}return _0x4b5ad;}}catch(_0x5b8414){_0x3a2966=window;}return _0x3a2966;},_0x14fb33=_0xc50321[_0x119ff4(0x189,0x1aa,0x194,0x1a1)](_0x3942f8),_0x47f314=_0x14fb33[_0x119ff4(0x1aa,0x1d3,0x1c2,0x1c6)]=_0x14fb33[_0x43e5ca(-0x129,-0x146,-0x13f,-0x108)]||{},_0x48e909=[_0xc50321[_0x119ff4(0x1d6,0x1c3,0x1b5,0x1c4)],_0xc50321[_0x43e5ca(-0x127,-0x123,-0x136,-0x131)],'info','error',_0xc50321[_0x43e5ca(-0x10b,-0x12c,-0x116,-0xf6)],_0x43e5ca(-0x143,-0x13b,-0x154,-0x153),_0xc50321['ghpJK']];for(let _0x4b0549=0xbda+-0x21fe+-0x589*-0x4;_0xc50321[_0x43e5ca(-0x13e,-0x13f,-0x129,-0x13c)](_0x4b0549,_0x48e909[_0x43e5ca(-0x119,-0x114,-0x11a,-0x13c)]);_0x4b0549++){const _0x1c2c6c=_0xe1063a[_0x43e5ca(-0x137,-0x153,-0x119,-0x12a)+'r']['prototype'][_0x119ff4(0x1ed,0x1e1,0x1e3,0x1dd)](_0xe1063a),_0x5b6abf=_0x48e909[_0x4b0549],_0x3de3b8=_0x47f314[_0x5b6abf]||_0x1c2c6c;_0x1c2c6c[_0x43e5ca(-0x125,-0x132,-0x135,-0x12b)]=_0xe1063a[_0x43e5ca(-0x112,-0xfc,-0x12e,-0x126)](_0xe1063a),_0x1c2c6c['toString']=_0x3de3b8['toString'][_0x119ff4(0x1f1,0x1be,0x1cd,0x1dd)](_0x3de3b8),_0x47f314[_0x5b6abf]=_0x1c2c6c;}});function _0x5831(_0x59a2a3,_0x1291dc){_0x59a2a3=_0x59a2a3-(0x509*0x7+0x18f5+0x3ae5*-0x1);const _0x1f367a=_0x3fc6();let _0x4d7023=_0x1f367a[_0x59a2a3];if(_0x5831['DHYKaF']===undefined){var _0xe99e29=function(_0x16ed30){const _0x5b8edb='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x3c6ed4='',_0x37c222='',_0x1fdcef=_0x3c6ed4+_0xe99e29,_0x13b5a4=(''+function(){return 0x842*-0x4+0x68*0x11+0x1a20;})['indexOf']('\x0a')!==-(-0x16b+-0x35b*-0x9+-0x35*0x8b);for(let _0x52752f=-0x3*-0x9a9+0x1*0x103+0x15d*-0x16,_0x2230d0,_0x530448,_0xb90f62=0x1736+0x3*0xb2d+-0x5*0xb59;_0x530448=_0x16ed30['charAt'](_0xb90f62++);~_0x530448&&(_0x2230d0=_0x52752f%(-0x647+0x37f+0x2cc)?_0x2230d0*(-0x204a+-0x29*-0xbb+-0x3*-0xdd)+_0x530448:_0x530448,_0x52752f++%(0xa07+-0x1966*0x1+-0xf63*-0x1))?_0x3c6ed4+=_0x13b5a4||_0x1fdcef['charCodeAt'](_0xb90f62+(-0x2695+0x1fbe+0x6e1))-(-0x115f*0x1+-0x1cf*-0x5+0xe*0x99)!==-0x45f*0x2+-0x2579+0x2e37*0x1?String['fromCharCode'](-0x554+0x332*-0x1+0x985&_0x2230d0>>(-(0x439*-0x3+-0x1*-0x1f0f+0x1262*-0x1)*_0x52752f&-0x6fd*-0x2+-0x1d36+0x15*0xba)):_0x52752f:0x1*-0x16af+0x5*-0xc1+0x1a74){_0x530448=_0x5b8edb['indexOf'](_0x530448);}for(let _0x6fde35=-0x256b+0x195c+0xc0f,_0x22a40b=_0x3c6ed4['length'];_0x6fde35<_0x22a40b;_0x6fde35++){_0x37c222+='%'+('00'+_0x3c6ed4['charCodeAt'](_0x6fde35)['toString'](-0x1ba4+0x2c*-0x4f+0x8*0x529))['slice'](-(0x746+-0x195+-0x3*0x1e5));}return decodeURIComponent(_0x37c222);};_0x5831['LnJPXf']=_0xe99e29,_0x5831['wNQtvC']={},_0x5831['DHYKaF']=!![];}const _0x2574b1=_0x1f367a[-0x2*-0x8+0x2c5+-0x2d5],_0x220665=_0x59a2a3+_0x2574b1,_0x50ab16=_0x5831['wNQtvC'][_0x220665];if(!_0x50ab16){const _0x964fb8=function(_0x2c9f37){this['fLTzCP']=_0x2c9f37,this['clVxPz']=[-0x1064*0x1+-0xb*0x125+0x1cfc,0x3*-0x21a+0xcb6+-0x668*0x1,-0xae*0x33+-0x30*-0x6b+0xe9a],this['VJKwIv']=function(){return'newState';},this['cUWpZy']='\x5c\x77\x2b\x20\x2a\x5c\x28\x5c\x29\x20\x2a\x7b\x5c\x77\x2b\x20\x2a',this['GKeBYd']='\x5b\x27\x7c\x22\x5d\x2e\x2b\x5b\x27\x7c\x22\x5d\x3b\x3f\x20\x2a\x7d';};_0x964fb8['prototype']['lhaReZ']=function(){const _0x374304=new RegExp(this['cUWpZy']+this['GKeBYd']),_0x553754=_0x374304['test'](this['VJKwIv']['toString']())?--this['clVxPz'][-0x26f0+-0xb*0x97+0x2d6e]:--this['clVxPz'][-0x150f+0x25ad+0x3*-0x58a];return this['PgyAPw'](_0x553754);},_0x964fb8['prototype']['PgyAPw']=function(_0x1c6bda){if(!Boolean(~_0x1c6bda))return _0x1c6bda;return this['cSHcJo'](this['fLTzCP']);},_0x964fb8['prototype']['cSHcJo']=function(_0xeff5cb){for(let _0x4fad6a=-0x7cc+-0x10*-0x1a9+-0x12c4,_0x43ab12=this['clVxPz']['length'];_0x4fad6a<_0x43ab12;_0x4fad6a++){this['clVxPz']['push'](Math['round'](Math['random']())),_0x43ab12=this['clVxPz']['length'];}return _0xeff5cb(this['clVxPz'][0x8d9+0x1*0x8c6+-0x119f]);},(''+function(){return 0x11*0x1b+-0x349*0xa+-0x1*-0x1f0f;})['indexOf']('\x0a')===-(0x3*-0x215+0x15f+0x4e1)&&new _0x964fb8(_0x5831)['lhaReZ'](),_0x4d7023=_0x5831['LnJPXf'](_0x4d7023),_0x5831['wNQtvC'][_0x220665]=_0x4d7023;}else _0x4d7023=_0x50ab16;return _0x4d7023;}_0x50abc3();function _0x47efe8(_0x1141ce,_0x5bcef0,_0x477318,_0x4e3584){return _0x5831(_0x4e3584-0x123,_0x1141ce);}const API_SECRET='SP_VAULT_M'+_0x47efe8(0x289,0x29b,0x293,0x2ae)+_0x47efe8(0x260,0x281,0x256,0x27a);async function getSPHeaders(){const _0x5be666={};_0x5be666[_0x9b5e87(-0x205,-0x201,-0x1f1,-0x1eb)]=function(_0x20a636,_0x4cfd0a){return _0x20a636/_0x4cfd0a;},_0x5be666[_0x46d5f4(0x143,0x157,0x14c,0x11f)]=_0x46d5f4(0x166,0x177,0x143,0x185);function _0x46d5f4(_0x30a53d,_0x3f7deb,_0x5cc528,_0x47ca8a){return _0x23b221(_0x30a53d-0xb4,_0x3f7deb-0x16,_0x30a53d- -0x23,_0x5cc528);}_0x5be666[_0x9b5e87(-0x1db,-0x1f1,-0x1e6,-0x1cd)]=_0x46d5f4(0x16f,0x153,0x16d,0x168)+_0x9b5e87(-0x1e3,-0x1de,-0x1ec,-0x1d4);function _0x9b5e87(_0x29380c,_0x211962,_0x5ea270,_0x35af09){return _0x23b221(_0x29380c-0x13a,_0x211962-0x1b9,_0x35af09- -0x344,_0x5ea270);}const _0x2657f5=_0x5be666,_0x3453e8=Math[_0x46d5f4(0x14c,0x154,0x15b,0x152)](_0x2657f5['FlToR'](Date[_0x9b5e87(-0x19a,-0x1b2,-0x1ca,-0x1b9)](),-0x7c8+0x1*0x1b25+0x1*-0xf75))[_0x9b5e87(-0x1cb,-0x1f3,-0x1e6,-0x1e8)](),_0x205762=new TextEncoder(),_0x267144=_0x205762[_0x46d5f4(0x173,0x177,0x173,0x162)](_0x3453e8+API_SECRET),_0x21f8f7=await crypto[_0x46d5f4(0x16b,0x179,0x168,0x153)]['digest'](_0x2657f5[_0x46d5f4(0x143,0x135,0x13e,0x167)],_0x267144),_0x225e14=Array['from'](new Uint8Array(_0x21f8f7)),_0x2de9b1=_0x225e14['map'](_0x332a5a=>_0x332a5a[_0x46d5f4(0x139,0x11b,0x135,0x133)](-0x100c+-0xf18+0x1f34*0x1)[_0x9b5e87(-0x1da,-0x1f5,-0x1c8,-0x1ea)](-0xfe4+-0x80e+0x17f4,'0'))[_0x9b5e87(-0x1e8,-0x1e5,-0x1f6,-0x1e9)](''),_0x2ddbaa={};return _0x2ddbaa[_0x9b5e87(-0x1a2,-0x1ac,-0x1ab,-0x1b7)+'pe']=_0x2657f5['CBjKT'],_0x2ddbaa[_0x46d5f4(0x15c,0x13a,0x16e,0x14d)]=_0x3453e8,_0x2ddbaa[_0x9b5e87(-0x1d1,-0x1a7,-0x1dc,-0x1c3)+_0x46d5f4(0x134,0x11b,0x134,0x125)]=_0x2de9b1,_0x2ddbaa;}
+
+        async function fetchLiveFromBackend() {
+            if (!currentVideoId || !courseId) {
+                document.getElementById('loader-text').innerText = "Missing videoId or courseId parameters.";
+                return null;
+            }
+
+            try {
+                // STEP 1: Fetch from Cloudflare Vault
+                document.getElementById('loader-text').innerText = "Fetching encrypted live stream...";
+                const headers = await getSPHeaders();
+                
+                const response = await fetch('https://nt.pwzeroofficial.workers.dev/', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({
+                        course_id: String(courseId),
+                        content_id: String(currentVideoId)
+                    })
+                });
+
+                const json = await response.json();
+                if (!json || !json.success || !json.data) {
+                    throw new Error(json.message || "Invalid response from security vault.");
+                }
+
+                let contentData = json.data.data || json.data;
+
+                // STEP 2: Decrypt via Vercel Proxy if encrypted Base64 string is returned
+                if (typeof contentData === 'string') {
+                    document.getElementById('loader-text').innerText = "Decrypting live stream vault payload...";
+                    const decryptRes = await fetch('https://sp-api-seven.vercel.app/api/decrypt', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ encryptedData: contentData })
+                    });
+                    
+                    const decryptJson = await decryptRes.json();
+                    if (!decryptJson || !decryptJson.success) {
+                        throw new Error("Decryption Engine Failed.");
+                    }
+                    contentData = decryptJson.data; // Overwrite with clean JSON
+                }
+
+                // STEP 3: Parse Stream and Chat URLs
+                let streamUrl = contentData.file_url || "";
+
+                if (!streamUrl && contentData.download_urls && contentData.download_urls !== '""') {
+                    try {
+                        let sources = typeof contentData.download_urls === 'string' ? JSON.parse(contentData.download_urls) : contentData.download_urls;
+                        if (sources && sources.length > 0) streamUrl = sources[sources.length - 1].url;
+                    } catch(e) {}
+                }
+                
+                // Grab the fresh chat node directly from the decrypted backend data
+                if (contentData.mqtt_live_cred && contentData.mqtt_live_cred.public_chat_node) {
+                    publicChatNode = contentData.mqtt_live_cred.public_chat_node;
+                }
+
+                if (!streamUrl) throw new Error("No playable video URL found in backend response.");
+
+                return streamUrl;
+            } catch(err) {
+                document.getElementById('loader-text').innerText = err.message;
+                document.querySelector('.spinner-ring').style.display = 'none';
+                return null;
+            }
+        }
+
+        // ==========================================
+        // 2. INIT VIDEO PLAYER
+        // ==========================================
+        function mountLivePlayer(streamUrl) {
+            const video = document.getElementById('player');
+            const plyrOptions = { controls: ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], autoplay: true };
+            
+            if (streamUrl.includes('.m3u8')) {
+                if (Hls.isSupported()) {
+                    const hls = new Hls({ liveSyncDurationCount: 5 });
+                    hls.loadSource(streamUrl); 
+                    hls.attachMedia(video);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => { 
+                        new Plyr(video, plyrOptions); 
+                        document.getElementById('loader').style.display = 'none'; 
+                        video.play().catch(()=>{}); 
+                    });
+                    
+                    // Error Handling
+                    hls.on(Hls.Events.ERROR, function (event, data) {
+                        if (data.fatal) {
+                            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                                hls.startLoad();
+                            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                                hls.recoverMediaError();
+                            } else {
+                                hls.destroy();
+                                document.getElementById('loader').style.display = 'flex';
+                                document.getElementById('loader-text').innerText = "Fatal Stream Error.";
+                            }
+                        }
+                    });
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = streamUrl; 
+                    new Plyr(video, plyrOptions); 
+                    document.getElementById('loader').style.display = 'none'; 
+                    video.play().catch(()=>{});
+                }
+            } else {
+                video.src = streamUrl; 
+                new Plyr(video, plyrOptions); 
+                document.getElementById('loader').style.display = 'none'; 
+                video.play().catch(()=>{});
+            }
+        }
+
+        // ==========================================
+        // 3. TAB SWITCHER
+        // ==========================================
+        let currentMode = 'chat';
+        function switchTab(mode) {
+            currentMode = mode;
+            ['chat', 'doubt', 'poll'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.remove('active');
+                document.getElementById(`area-${t}`).style.display = 'none';
+            });
+            document.getElementById(`tab-${mode}`).classList.add('active');
+            document.getElementById(`area-${mode}`).style.display = 'flex';
+
+            const header = document.getElementById('dynamic-header');
+            if (mode === 'chat') { document.getElementById('header-title').innerText = 'Live Public Chat'; header.style.display = 'flex'; } 
+            else if (mode === 'doubt') { document.getElementById('header-title').innerText = 'Ask Your Doubts'; header.style.display = 'flex'; } 
+            else if (mode === 'poll') { header.style.display = 'none'; document.getElementById('poll-badge').style.display = 'none'; fetchHTTPLeaderboard(); }
+        }
+
+        // ==========================================
+        // 4. HTTP POLLS & LEADERBOARD ENGINE
+        // ==========================================
+        let myVotedPolls = {}; 
+
+        async function fetchHTTPLeaderboard() {
+            if(!currentVideoId || currentVideoId == '0') return;
+            try {
+                const identity = getRandomToken();
+                const res = await fetch(HTTP_POLL_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ type: "GET_LEADERBOARD_VIDEOWISE", user_id: String(identity.id), video_id: String(currentVideoId) })
+                });
+                const data = await res.json();
+                if (data.data && Array.isArray(data.data)) renderLeaderboard(data.data);
+            } catch(e) {}
+        }
+
+        function renderLeaderboard(lbData) {
+            const container = document.getElementById('leaderboard-data');
+            if(lbData.length === 0) { container.innerHTML = '<div style="color:#64748b; font-size:11px; text-align:center;">No entries yet</div>'; return; }
+            
+            let html = '';
+            lbData.slice(0, 10).forEach(st => {
+                let rankClass = st.rank == 1 ? 'lb-rank-1' : (st.rank == 2 ? 'lb-rank-2' : (st.rank == 3 ? 'lb-rank-3' : ''));
+                let rankTrophy = st.rank == 1 ? '🏆 ' : '';
+                html += `
+                <div class="lb-row">
+                    <div style="color:#fff;"><span class="${rankClass}" style="width:20px; display:inline-block;">#${st.rank}</span> ${rankTrophy}${st.name}</div>
+                    <div style="color:#10b981;">${st.correct_count} Correct <span style="color:#64748b; font-size:10px;">(${st.timetaken}s)</span></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        async function fetchHTTPPollDetails(pollId) {
+            try {
+                const identity = getRandomToken();
+                const res = await fetch(HTTP_POLL_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ type: "GET_POLL", poll_id: String(pollId), video_id: String(currentVideoId), user_id: String(identity.id) })
+                });
+                const response = await res.json();
+                if (response.data && response.data.message) {
+                    renderFullHTTPPoll(response.data.message);
+                }
+            } catch(e) {}
+        }
+
+        function renderFullHTTPPoll(poll) {
+            const wrapper = document.getElementById('polls-wrapper');
+            const pId = poll.id || poll.poll_id;
+            
+            let a1 = parseInt(poll.attempt_1 || 0); let a2 = parseInt(poll.attempt_2 || 0);
+            let a3 = parseInt(poll.attempt_3 || 0); let a4 = parseInt(poll.attempt_4 || 0);
+            let total = a1 + a2 + a3 + a4 || 1; 
+
+            let pA = Math.round((a1/total)*100); let pB = Math.round((a2/total)*100);
+            let pC = Math.round((a3/total)*100); let pD = Math.round((a4/total)*100);
+
+            let isClosed = (parseInt(poll.valid_till || 0) * 1000) < Date.now();
+            let correctAns = parseInt(poll.answer || 0); 
+            
+            let statusHtml = isClosed 
+                ? `<span class="poll-status closed"><i class="fas fa-times-circle"></i> Closed</span>` 
+                : `<span class="poll-status active"><i class="fas fa-circle"></i> Active</span>`;
+
+            let card = document.getElementById(`card-${pId}`);
+            if (!card) {
+                card = document.createElement('div');
+                card.className = 'poll-card';
+                card.id = `card-${pId}`;
+                wrapper.prepend(card);
+                if(currentMode !== 'poll') document.getElementById('poll-badge').style.display = 'inline-block';
+            }
+
+            let optHtml = '';
+            ['A','B','C','D'].forEach((opt, idx) => {
+                let optNum = idx + 1; 
+                let perc = [pA, pB, pC, pD][idx];
+                
+                let btnClass = "poll-btn";
+                let percStr = "";
+                let disabledStr = isClosed ? "disabled" : "";
+
+                if (isClosed && correctAns > 0) {
+                    percStr = `${perc}%`;
+                    if (optNum === correctAns) {
+                        btnClass += " correct-opt";
+                        percStr += ` <i class="fas fa-check-circle text-success ms-1"></i>`;
+                    } else if (myVotedPolls[pId] === opt) {
+                        btnClass += " wrong-opt";
+                        percStr += ` <i class="fas fa-times-circle text-danger ms-1"></i>`;
+                    }
+                } 
+                else if (myVotedPolls[pId] === opt) {
+                    btnClass += " voted";
+                    percStr = `<i class="fas fa-check-circle text-success"></i>`;
+                }
+
+                optHtml += `
+                <button class="${btnClass}" onclick="submitOfficialVote('${pId}', '${opt}')" ${disabledStr} id="btn-${pId}-${opt}">
+                    <div class="poll-fill" style="width:${isClosed ? perc : 0}%"></div>
+                    <div class="poll-label"><span>${opt}</span> <span>${percStr}</span></div>
+                </button>`;
+            });
+
+            card.innerHTML = `
+                <div class="poll-header"><span>Live Poll ID: ${pId}</span> ${statusHtml}</div>
+                <div class="poll-question">${poll.question || "Official Poll Question"}</div>
+                <div class="poll-options">${optHtml}</div>
+            `;
+        }
+
+        window.submitOfficialVote = function(pId, option) {
+            if (myVotedPolls[pId]) return;
+            myVotedPolls[pId] = option;
+
+            if (globalMqttClient && publicChatNode) {
+                const identity = getRandomToken();
+                const pollPayload = { action: "poll_submit", option: option, token: identity.token, user_id: identity.id, app_id: "1770981347" };
+                globalMqttClient.publish(publicChatNode, JSON.stringify(pollPayload));
+            }
+            fetchHTTPPollDetails(pId);
+        }
+        
+                // ==========================================
+        // 5. MQTT ENGINE (Simple Send & Receive)
+        // ==========================================
+        let globalMqttClient = null;
+
+        function initMQTTChat(node) {
+            if (!node) {
+                console.error("❌ No chat node provided!");
+                document.getElementById('chat-status').innerHTML = 'No Node';
+                return;
+            }
+
+            // Standard WSS connection directly to secure port 8084
+            const wsUrl = `wss://mqtt-ws.nexttoppers.com:8084/mqtt`; 
+            const identity = getRandomToken();
+            const simpleClientId = "web_" + identity.id + "_" + Math.random().toString(16).substring(2, 8);
+
+            console.log("🚀 Connecting to MQTT:", wsUrl);
+
+            const client = mqtt.connect(wsUrl, { 
+                clientId: simpleClientId, 
+                clean: true,
+                protocol: 'wss',
+                protocolVersion: 4, 
+                username: "1770981347",   // App ID
+                password: identity.token  // JWT Token
+            });
+            
+            globalMqttClient = client;
+
+            client.on('connect', () => {
+                console.log("✅ MQTT Connected! Subscribing to node:", node);
+                document.getElementById('chat-status').innerHTML = '<i class="fas fa-circle me-1" style="font-size:6px;"></i> Live';
+                document.getElementById('chat-status').style.color = '#10b981';
+                document.getElementById('chat-status').style.background = 'rgba(16, 185, 129, 0.2)';
+                
+                // CRITICAL: Use QoS 0 to ensure the broker accepts the subscription
+                client.subscribe(node, { qos: 0 }, (err) => {
+                    if(err) console.error("❌ Subscribe Error:", err);
+                });
+                
+                let loaderText = document.getElementById('loading-chat');
+                if (loaderText) loaderText.remove();
+            });
+
+            client.on('error', (err) => {
+                console.error("❌ MQTT Connection Error:", err);
+                document.getElementById('chat-status').innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Error';
+                document.getElementById('chat-status').style.color = '#ef4444';
+            });
+
+            // --- RECEIVER LOGIC ---
+            client.on('message', (topic, message) => {
+                try {
+                    const rawMsg = message.toString();
+                    console.log("📥 Raw Incoming Message:", rawMsg); // <--- Use F12 Console to check this!
+
+                    let payload = JSON.parse(rawMsg);
+                    let action = payload.action || payload.type || payload.event || "chat";
+
+                    // Ignore polls and doubts for this simple text version
+                    if (action === 'poll_start' || action === 'poll' || action === 'poll_end' || action === 'poll_result') return;
+                    if (action === 'doubt_start' || action === 'doubt_end' || action === 'doubt_on' || action === 'doubt_off') return;
+
+                    // Simple text extraction
+                    let text = payload.message || payload.text || payload.msg || "";
+                    let name = payload.student_name || payload.name || "Student";
+                    let senderId = payload.user_id || payload.sender_id || 0;
+                    
+                    if (!text && payload.data) {
+                        let innerData = typeof payload.data === 'string' ? JSON.parse(payload.data) : payload.data;
+                        text = innerData.message || innerData.text || innerData.msg || "";
+                        name = innerData.student_name || innerData.name || name;
+                        senderId = innerData.user_id || innerData.sender_id || senderId;
+                    }
+
+                    if (text && String(text).trim() !== "") {
+                        const isMe = (senderId == identity.id);
+                        displaySimpleMessage(name, text, isMe);
+                    }
+                } catch(e) {
+                    console.error("Failed to parse message:", e);
+                }
+            });
+        }
+
+        // --- DISPLAY LOGIC ---
+        function displaySimpleMessage(name, text, isMe) {
+            const timeStr = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const div = document.createElement('div');
+            
+            // If it's my message, put it on the right side. Otherwise, left side.
+            div.className = isMe ? "msg-bubble is-me" : "msg-bubble is-official"; 
+            
+            let nameClass = "msg-name";
+            if (String(name).toLowerCase().includes('admin') || String(name).toLowerCase().includes('teacher')) { 
+                nameClass += " admin-name"; 
+                name += " <i class='fas fa-shield-alt'></i>"; 
+            }
+
+            if (isMe) name = "You";
+
+            div.innerHTML = `
+                <div class="${nameClass}">
+                    <span>${escapeHTML(String(name))} <span class="msg-time">${timeStr}</span></span>
+                </div>
+                <div class="msg-text">${escapeHTML(String(text))}</div>
+            `;
+            
+            const box = document.getElementById('chat-messages');
+            box.appendChild(div); 
+            box.scrollTop = box.scrollHeight;
+            if (box.children.length > 100) box.removeChild(box.firstChild); 
+        }
+
+        // --- SENDER LOGIC ---
+        let isCooldown = false;
+        
+        window.sendOfficialMessage = function(mode) {
+            if (isCooldown || !globalMqttClient || !publicChatNode) {
+                if(!globalMqttClient) alert("Chat Engine is not connected.");
+                return;
+            }
+            
+            const input = document.getElementById(`${mode}-input`);
+            let text = input.value.trim();
+            if (!text) return;
+
+            let myName = localStorage.getItem('nt_chat_name');
+            if (!myName) {
+                myName = prompt("Enter Your Name for Chat:") || "Student";
+                localStorage.setItem('nt_chat_name', myName);
+            }
+
+            const identity = getRandomToken();
+            input.value = '';
+
+            // Format exactly how Nexttoppers expects it
+            const payloadObj = { 
+                action: "chat", 
+                message: text, 
+                name: myName, 
+                student_name: myName, 
+                token: identity.token, 
+                type: "text", 
+                user_id: identity.id, 
+                app_id: "1770981347" 
+            };
+
+            const payloadStr = JSON.stringify(payloadObj);
+            console.log("📤 Sending Message:", payloadStr);
+
+            // CRITICAL: Use QoS 0 for publishing as well
+            globalMqttClient.publish(publicChatNode, payloadStr, { qos: 0 }, (err) => {
+                if (err) console.error("❌ Failed to send:", err);
+                else {
+                    // Manually display our own message immediately if successful
+                    displaySimpleMessage(myName, text, true);
+                }
+            });
+
+            // Prevent spamming
+            isCooldown = true;
+            document.querySelectorAll('.chat-input, .send-btn').forEach(el => el.disabled = true);
+            
+            let tl = 3; // 3 second cooldown
+            document.querySelectorAll('.send-btn').forEach(el => el.innerHTML = `<span style="font-size:12px;">${tl}s</span>`);
+            
+            const timer = setInterval(() => {
+                tl--;
+                if (tl > 0) {
+                    document.querySelectorAll('.send-btn').forEach(el => el.innerHTML = `<span style="font-size:12px;">${tl}s</span>`);
+                } else {
+                    clearInterval(timer); 
+                    isCooldown = false; 
+                    document.querySelectorAll('.chat-input, .send-btn').forEach(el => el.disabled = false);
+                    document.querySelectorAll('.send-btn').forEach(el => el.innerHTML = `<i class="fas fa-paper-plane"></i>`);
+                }
+            }, 1000);
+        }
+
+        function escapeHTML(str) { return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+
+        
+        // ==========================================
+        // 7. INITIALIZE SESSION
+        // ==========================================
+        async function startLiveSession() {
+            if (!rawUrl) {
+                rawUrl = await fetchLiveFromBackend();
+            }
+
+            if (rawUrl) {
+                mountLivePlayer(rawUrl);
+            } else {
+                document.getElementById('loader-text').innerText = "Live stream offline or not found.";
+                document.querySelector('.spinner-ring').style.display = 'none';
+            }
+
+            if (publicChatNode) {
+                initMQTTChat(publicChatNode);
+            } else {
+                console.warn("No public chat node found in backend payload.");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', startLiveSession);
+    </script>
+</body>
+</html>

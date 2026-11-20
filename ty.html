@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studyparcham - Sapno ki Udaan StudyParcham ke sath</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================= VARIABLES & THEMING ================= */
+        :root {
+            --primary: #d4a843; /* Gold */
+            --primary-hover: #b38b34;
+            --bg-color: #ffffff;
+            --text-main: #333333; /* Charcoal */
+            --text-muted: #666666;
+            --section-bg: #f9f9f9;
+            --card-bg: #ffffff;
+            --border-color: #eeeeee;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-main: #f5f5f5;
+            --text-muted: #cccccc;
+            --section-bg: #222222;
+            --card-bg: #2a2a2a;
+            --border-color: #333333;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ================= RESET & TYPOGRAPHY ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--primary);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        section {
+            padding: 5rem 10%;
+        }
+
+        .section-light { background-color: var(--bg-color); }
+        .section-dark { background-color: var(--section-bg); }
+
+        /* ================= NAVIGATION ================= */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--bg-color);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            padding: 1rem 10%;
+            display: flex;
+            flex-direction: column; /* Centered Logo */
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .nav-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle, .mobile-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover { color: var(--primary); }
+
+        .mobile-toggle { display: none; }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .nav-links li a {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links li a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-links li a:hover::after,
+        .nav-links li a.active::after {
+            width: 100%;
+        }
+
+        /* ================= HERO SECTION (VIDEO BG) ================= */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding-top: 100px;
+            overflow: hidden;
+        }
+
+        .video-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translateX(-50%) translateY(-50%);
+            z-index: -2;
+            object-fit: cover;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(51, 51, 51, 0.7); /* Charcoal overlay */
+            z-index: -1;
+        }
+
+        .hero-content {
+            z-index: 1;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero p.tagline {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .hero p.desc {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: var(--transition);
+            border: 2px solid var(--primary);
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* ================= CARD GRID (COURSES) ================= */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            position: relative;
+            top: 0;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(212, 168, 67, 0.15); /* Gold tinted shadow */
+        }
+
+        .card-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 2rem;
+        }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* ================= PARALLAX STATS ================= */
+        .parallax {
+            background-image: url('https://picsum.photos/1920/1080?blur=2');
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: relative;
+            color: #fff;
+        }
+
+        .parallax-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(51, 51, 51, 0.85); /* Dark charcoal */
+        }
+
+        .stats-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .counter {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ================= LIGHTBOX GALLERY ================= */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            cursor: pointer;
+            height: 200px;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(212, 168, 67, 0.3);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .lightbox-close:hover { color: var(--primary); }
+
+        /* ================= TESTIMONIAL CAROUSEL ================= */
+        .carousel {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            padding: 2rem 0;
+        }
+
+        .carousel-inner {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .carousel-item {
+            min-width: 100%;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .carousel-item p {
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .carousel-item h4 {
+            color: var(--primary);
+        }
+
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .carousel-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .carousel-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* ================= PRICING ================= */
+        .pricing-card {
+            background: var(--card-bg);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .pricing-card ul {
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .pricing-card ul li {
+            margin-bottom: 10px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .pricing-card ul li::before {
+            content: '✓';
+            color: var(--primary);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* ================= FAQ ACCORDION ================= */
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .accordion-item {
+            background: var(--card-bg);
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .accordion-header:hover { color: var(--primary); }
+        .accordion-header i { transition: transform 0.3s ease; }
+        .accordion-item.active .accordion-header i { transform: rotate(180deg); color: var(--primary); }
+        
+        .accordion-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            color: var(--text-muted);
+        }
+
+        .accordion-item.active .accordion-content {
+            padding: 0 1.5rem 1.5rem;
+            max-height: 500px; /* Arbitrary large number for animation */
+        }
+
+        /* ================= CONTACT FORM ================= */
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.2);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            font-size: 0.85rem;
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            display: none;
+        }
+
+        .form-group.invalid .form-control { border-color: #ff4d4d; }
+        .form-group.invalid .error-msg { display: block; }
+
+        .submit-btn { width: 100%; }
+
+        /* ================= FOOTER ================= */
+        footer {
+            background: #111; /* Always dark for footer */
+            color: #fff;
+            padding: 1.5rem 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            color: #ccc;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover { color: var(--primary); }
+
+        /* ================= FLOATING BUTTONS ================= */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px; height: 50px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 999;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background: var(--text-main);
+            transform: translateY(-5px);
+        }
+
+        /* ================= ANIMATIONS (Scroll triggered) ================= */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.appear {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: row;
+                justify-content: space-between;
+                padding: 1rem 5%;
+            }
+
+            .nav-top { width: auto; margin-bottom: 0; }
+            .logo { font-size: 1.5rem; text-align: left; }
+            
+            .mobile-toggle { display: block; margin-left: 15px; }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--bg-color);
+                flex-direction: column;
+                gap: 0;
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.4s ease;
+                box-shadow: 0 10px 10px rgba(0,0,0,0.1);
+            }
+
+            .nav-links.open { max-height: 400px; }
+            .nav-links li { text-align: center; border-top: 1px solid var(--border-color); }
+            .nav-links li a { display: block; padding: 15px 0; }
+            .nav-links li a::after { display: none; } /* Remove underline effect on mobile */
+
+            .hero h1 { font-size: 2.5rem; }
+            .stats-container { flex-direction: column; }
+            footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar">
+        <div class="nav-top">
+            <div class="logo">Study<span>Parcham</span></div>
+            <div class="nav-controls">
+                <button class="theme-toggle" id="themeBtn" aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="mobile-toggle" id="mobileBtn" aria-label="Toggle Mobile Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home" class="active">Home</a></li>
+            <li><a href="#courses">Free Batches</a></li>
+            <li><a href="#stats">Impact</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header id="home" class="hero">
+        <!-- Placeholder Video (Replace src with your actual video or keep this high-quality stock) -->
+        <video autoplay muted loop playsinline class="video-bg">
+            <source src="https://cdn.pixabay.com/vimeo/328841797/laptop-22834.mp4?width=1280&hash=850bc216d6a22f36fdf4579d47db8b7baab1f221" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        
+        <div class="hero-content fade-in">
+            <h1>Premium Education, <br><span style="color: var(--primary);">Zero Cost.</span></h1>
+            <p class="tagline">Sapno ki Udaan StudyParcham ke sath</p>
+            <p class="desc">Unlock unrestricted access to exclusive paid batches from PW, NextToppers, MissionJeet, Vibrant, Testbook, Vidyagram, Unacademy, and more—absolutely free.</p>
+            <a href="#courses" class="btn">Explore Free Batches</a>
+        </div>
+    </header>
+
+    <!-- COURSES SECTION -->
+    <section id="courses" class="section-light">
+        <h2 class="fade-in">Top Premium Batches</h2>
+        <div class="grid">
+            <!-- Card 1 -->
+            <div class="card fade-in">
+                <div class="badge">100% Free</div>
+                <img src="https://picsum.photos/id/20/600/400" alt="PW Batches" class="card-img">
+                <div class="card-content">
+                    <h3>Physics Wallah (PW)</h3>
+                    <p>Access complete recorded and live session materials for JEE/NEET foundational and target batches.</p>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="card fade-in" style="transition-delay: 0.1s;">
+                <div class="badge">100% Free</div>
+                <img src="https://picsum.photos/id/3/600/400" alt="Unacademy" class="card-img">
+                <div class="card-content">
+                    <h3>Unacademy Plus</h3>
+                    <p>Top educators' premium course structures, mock tests, and comprehensive PDF study notes.</p>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="card fade-in" style="transition-delay: 0.2s;">
+                <div class="badge">100% Free</div>
+                <img src="https://picsum.photos/id/36/600/400" alt="NextToppers" class="card-img">
+                <div class="card-content">
+                    <h3>NextToppers & MissionJeet</h3>
+                    <p>Rigorous test series, daily practice papers (DPPs), and advanced problem-solving strategies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS (PARALLAX) SECTION -->
+    <section id="stats" class="parallax">
+        <div class="parallax-overlay"></div>
+        <div class="stats-container fade-in">
+            <div class="stat-item">
+                <i class="fas fa-user-graduate"></i>
+                <div class="counter" data-target="50000">0</div>
+                <p>Students Enrolled</p>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-laptop-code"></i>
+                <div class="counter" data-target="150">0</div>
+                <p>Premium Batches</p>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-award"></i>
+                <div class="counter" data-target="98">0</div>
+                <p>Success Rate (%)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY SECTION -->
+    <section id="gallery" class="section-light">
+        <h2 class="fade-in">Study Environment</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item fade-in"><img src="https://picsum.photos/id/119/400/400" alt="Study space 1"></div>
+            <div class="gallery-item fade-in"><img src="https://picsum.photos/id/180/400/400" alt="Study space 2"></div>
+            <div class="gallery-item fade-in"><img src="https://picsum.photos/id/370/400/400" alt="Study space 3"></div>
+            <div class="gallery-item fade-in"><img src="https://picsum.photos/id/453/400/400" alt="Study space 4"></div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section id="testimonials" class="section-dark">
+        <h2 class="fade-in">Student Stories</h2>
+        <div class="carousel fade-in">
+            <div class="carousel-inner" id="carouselInner">
+                <div class="carousel-item">
+                    <p>"Studyparcham gave me access to the exact same PW batch my friends paid thousands for. The video quality and notes are exactly the same. Sapno ki udaan indeed!"</p>
+                    <h4>- Rahul Sharma (JEE Aspirant)</h4>
+                </div>
+                <div class="carousel-item">
+                    <p>"I couldn't afford the Unacademy subscription. Finding this website changed my NEET preparation trajectory completely. Truly a lifesaver."</p>
+                    <h4>- Sneha Patel (NEET Aspirant)</h4>
+                </div>
+                <div class="carousel-item">
+                    <p>"The MissionJeet test series available here helped me gauge my real standing. The UI is elegant and downloading resources is seamless."</p>
+                    <h4>- Amit Kumar (UPSC Aspirant)</h4>
+                </div>
+            </div>
+            <div class="carousel-controls">
+                <button class="carousel-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+                <button class="carousel-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="section-light">
+        <h2 class="fade-in">Our Pricing</h2>
+        <div class="pricing-card fade-in">
+            <h3>Premium Access</h3>
+            <div class="price">₹0</div>
+            <p style="color: var(--text-muted)">Forever Free</p>
+            <ul>
+                <li>Access to PW & Unacademy Batches</li>
+                <li>NextToppers & MissionJeet Materials</li>
+                <li>Vibrant, Testbook & Vidyagram Tests</li>
+                <li>High-Quality PDF Notes & DPPs</li>
+                <li>Zero Ads Distraction</li>
+            </ul>
+            <a href="#courses" class="btn" style="width:100%; margin-top: 1rem;">Start Learning Now</a>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section id="faq" class="section-dark">
+        <h2 class="fade-in">Frequently Asked Questions</h2>
+        <div class="faq-container fade-in">
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    Is this actually 100% free? <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Yes. StudyParcham is dedicated to providing high-quality educational resources to students who cannot afford expensive subscriptions. Every batch listed is entirely free to access.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    Are the video lectures complete? <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Absolutely. We sync complete modules including theory lectures, practice sessions, and doubt-clearing recordings from top educators.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    How often are new batches updated? <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Our database is updated weekly. As soon as a major provider launches a new crash course or test series, our team works to index the materials on StudyParcham.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="section-light">
+        <h2 class="fade-in">Get in Touch</h2>
+        <div class="contact-container fade-in">
+            <form id="contactForm">
+                <div class="form-group">
+                    <input type="text" id="name" class="form-control" placeholder="Your Name">
+                    <span class="error-msg">Please enter your name.</span>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="email" class="form-control" placeholder="Your Email">
+                    <span class="error-msg">Please enter a valid email address.</span>
+                </div>
+                <div class="form-group">
+                    <textarea id="message" class="form-control" rows="5" placeholder="Your Message"></textarea>
+                    <span class="error-msg">Please write a message.</span>
+                </div>
+                <button type="submit" class="btn submit-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="copyright">
+            &copy; 2026 StudyParcham. Sapno ki Udaan StudyParcham ke sath. All Rights Reserved.
+        </div>
+        <div class="social-links">
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+    </footer>
+
+    <!-- LIGHTBOX MODAL -->
+    <div class="lightbox" id="lightbox">
+        <i class="fas fa-times lightbox-close" id="lbClose"></i>
+        <img src="" alt="Enlarged gallery image" id="lbImg">
+    </div>
+
+    <!-- BACK TO TOP BUTTON -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ================= THEME TOGGLE ================= */
+            const themeBtn = document.getElementById('themeBtn');
+            const htmlEl = document.documentElement;
+            const icon = themeBtn.querySelector('i');
+
+            // Check localStorage
+            if(localStorage.getItem('theme') === 'dark') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+            }
+
+            themeBtn.addEventListener('click', () => {
+                if (htmlEl.getAttribute('data-theme') === 'dark') {
+                    htmlEl.removeAttribute('data-theme');
+                    icon.className = 'fas fa-moon';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    htmlEl.setAttribute('data-theme', 'dark');
+                    icon.className = 'fas fa-sun';
+                    localStorage.setItem('theme', 'dark');
+                }
+            });
+
+            /* ================= MOBILE MENU ================= */
+            const mobileBtn = document.getElementById('mobileBtn');
+            const navLinks = document.getElementById('navLinks');
+            const links = navLinks.querySelectorAll('a');
+
+            mobileBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('open');
+            });
+
+            links.forEach(link => {
+                link.addEventListener('click', () => {
+                    if(window.innerWidth <= 768) {
+                        navLinks.classList.remove('open');
+                    }
+                });
+            });
+
+            /* ================= SCROLL SPY & NAVBAR SHADOW ================= */
+            const sections = document.querySelectorAll('section, header');
+            const navItems = document.querySelectorAll('.nav-links a');
+            const navbar = document.getElementById('navbar');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                // Navbar shadow
+                if(window.scrollY > 50) {
+                    navbar.style.boxShadow = '0 5px 20px rgba(0,0,0,0.1)';
+                } else {
+                    navbar.style.boxShadow = '0 2px 15px rgba(0,0,0,0.05)';
+                }
+
+                // Active link
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= (sectionTop - sectionHeight / 3)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navItems.forEach(a => {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href').substring(1) === current) {
+                        a.classList.add('active');
+                    }
+                });
+            });
+
+            /* ================= SCROLL FADE-IN ANIMATION ================= */
+            const fadeElements = document.querySelectorAll('.fade-in');
+            const appearOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+
+            const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('appear');
+                    observer.unobserve(entry.target);
+                });
+            }, appearOptions);
+
+            fadeElements.forEach(el => appearOnScroll.observe(el));
+
+            /* ================= ANIMATED COUNTER ================= */
+            const counters = document.querySelectorAll('.counter');
+            let started = false;
+
+            const counterObserver = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && !started) {
+                    started = true;
+                    counters.forEach(counter => {
+                        const target = +counter.getAttribute('data-target');
+                        const duration = 2000; // 2 seconds
+                        const increment = target / (duration / 16); // 60fps
+                        
+                        let current = 0;
+                        const updateCounter = () => {
+                            current += increment;
+                            if (current < target) {
+                                counter.innerText = Math.ceil(current);
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                counter.innerText = target + (target > 100 ? '+' : '%');
+                            }
+                        };
+                        updateCounter();
+                    });
+                }
+            }, { threshold: 0.5 });
+
+            const statsSection = document.getElementById('stats');
+            if(statsSection) counterObserver.observe(statsSection);
+
+            /* ================= LIGHTBOX GALLERY ================= */
+            const galleryItems = document.querySelectorAll('.gallery-item img');
+            const lightbox = document.getElementById('lightbox');
+            const lbImg = document.getElementById('lbImg');
+            const lbClose = document.getElementById('lbClose');
+
+            galleryItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    lbImg.src = e.target.src;
+                    lightbox.classList.add('active');
+                });
+            });
+
+            lbClose.addEventListener('click', () => lightbox.classList.remove('active'));
+            lightbox.addEventListener('click', (e) => {
+                if(e.target === lightbox) lightbox.classList.remove('active');
+            });
+
+            /* ================= TESTIMONIAL CAROUSEL ================= */
+            const inner = document.getElementById('carouselInner');
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            let index = 0;
+            const items = document.querySelectorAll('.carousel-item');
+            
+            function updateCarousel() {
+                inner.style.transform = `translateX(-${index * 100}%)`;
+            }
+
+            nextBtn.addEventListener('click', () => {
+                index = (index + 1) % items.length;
+                updateCarousel();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                index = (index - 1 + items.length) % items.length;
+                updateCarousel();
+            });
+
+            // Auto-slide
+            setInterval(() => {
+                index = (index + 1) % items.length;
+                updateCarousel();
+            }, 5000);
+
+            /* ================= FAQ ACCORDION ================= */
+            const accordions = document.querySelectorAll('.accordion-header');
+            
+            accordions.forEach(acc => {
+                acc.addEventListener('click', function() {
+                    const item = this.parentElement;
+                    // Close others
+                    document.querySelectorAll('.accordion-item').forEach(i => {
+                        if(i !== item) i.classList.remove('active');
+                    });
+                    // Toggle current
+                    item.classList.toggle('active');
+                });
+            });
+
+            /* ================= CONTACT FORM VALIDATION ================= */
+            const form = document.getElementById('contactForm');
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let valid = true;
+                
+                const name = document.getElementById('name');
+                const email = document.getElementById('email');
+                const msg = document.getElementById('message');
+                
+                // Reset states
+                [name, email, msg].forEach(el => el.parentElement.classList.remove('invalid'));
+
+                if(name.value.trim() === '') {
+                    name.parentElement.classList.add('invalid');
+                    valid = false;
+                }
+                
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if(!emailRegex.test(email.value.trim())) {
+                    email.parentElement.classList.add('invalid');
+                    valid = false;
+                }
+
+                if(msg.value.trim() === '') {
+                    msg.parentElement.classList.add('invalid');
+                    valid = false;
+                }
+
+                if(valid) {
+                    const btn = form.querySelector('.submit-btn');
+                    const originalText = btn.innerText;
+                    btn.innerText = 'Sending...';
+                    btn.style.background = '#28a745';
+                    btn.style.borderColor = '#28a745';
+                    btn.style.color = 'white';
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        btn.innerText = 'Message Sent!';
+                        form.reset();
+                        setTimeout(() => {
+                            btn.innerText = originalText;
+                            btn.style = '';
+                        }, 3000);
+                    }, 1500);
+                }
+            });
+
+            /* ================= BACK TO TOP ================= */
+            const backBtn = document.getElementById('backToTop');
+            
+            window.addEventListener('scroll', () => {
+                if(window.scrollY > 500) {
+                    backBtn.classList.add('show');
+                } else {
+                    backBtn.classList.remove('show');
+                }
+            });
+
+            backBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Feather Atlas — Interactive 3D Bird Field Guide</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --panel: #fbf8f1;
+      --line: #e7e0d1;
+      --ink: #1b1a17;
+      --muted: #6d685d;
+      --sage: #4d5a3d;
+      --sage-ink: #ffffff;
+      --sage-tint: #e9ebdc;
+      --chip: #efeadd;
+      --shadow: 60, 48, 28;
+      --ease: cubic-bezier(.22, .8, .24, 1);
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --sans: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .hero[data-light="dusk"] {
+      --bg: #14170f;
+      --panel: #1b1f15;
+      --line: #2d3324;
+      --ink: #f2ecdf;
+      --muted: #a8a392;
+      --sage: #a9b98a;
+      --sage-ink: #14170f;
+      --sage-tint: #283020;
+      --chip: #262b1d;
+      --shadow: 0, 0, 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.6s var(--ease);
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: 2px;
+    }
+
+    svg.icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .eyebrow {
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* === HERO & CANVAS === */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 196px minmax(0, 1fr) clamp(300px, 27vw, 356px);
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.6s var(--ease), color 0.6s var(--ease);
+    }
+
+    #gl {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* === LEFT SIDEBAR === */
+    aside.sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 22px 12px 18px 24px;
+      border-right: 1px solid var(--line);
+      z-index: 4;
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), border-color 0.6s var(--ease);
+      min-height: 0;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 20px 0 12px;
+      list-style: none;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      text-align: left;
+      transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+
+    .nav-btn:hover {
+      background: var(--chip);
+    }
+
+    .nav-btn[aria-current="page"] {
+      background: var(--sage-tint);
+      font-weight: 600;
+    }
+
+    .nav-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .nav-text small {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    .featured-card {
+      margin-top: auto;
+      background: var(--sage-tint);
+      border-radius: 10px;
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.6s var(--ease);
+    }
+
+    .featured-img-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0 6px;
+    }
+
+    .featured-img {
+      width: 92px;
+      height: 76px;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.25s var(--ease), transform 0.35s var(--ease);
+    }
+
+    .featured-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .featured-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .featured-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      align-self: flex-start;
+    }
+
+    .featured-link svg.icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* === CENTRE COLUMN === */
+    section.main {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      padding: 48px 18px 14px 26px;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 10px;
+      z-index: 6;
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+
+    .tab-btn {
+      width: 130px;
+      padding: 8px 8px 11px;
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      transition: transform 0.25s var(--ease), background-color 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--sage) 45%, transparent);
+    }
+
+    .tab-btn img {
+      width: 58px;
+      height: 52px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 4px;
+      pointer-events: none;
+    }
+
+    .tab-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tab-name {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .tab-latin {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    /* === STAGE === */
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      outline: none;
+    }
+
+    #stage:focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: -2px;
+      border-radius: 8px;
+    }
+
+    #stage.dragging {
+      cursor: grabbing;
+    }
+
+    .ground-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 15%;
+      width: min(62%, 460px);
+      height: 44px;
+      transform: translateX(-50%) scaleX(1);
+      background: radial-gradient(closest-side, rgba(var(--shadow), 0.22), transparent);
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+      z-index: 1;
+    }
+
+    .ground-shadow.switching {
+      opacity: 0;
+      transform: translateX(-50%) scaleX(0.4);
+    }
+
+    .loader {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s var(--ease);
+      z-index: 6;
+    }
+
+    .loader.visible {
+      opacity: 1;
+    }
+
+    .loader-ring {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      border-top-color: var(--sage);
+      animation: spin 1s linear infinite;
+    }
+
+    .loader-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .fallback-img {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 65%;
+      max-height: 60%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s var(--ease);
+      z-index: 4;
+    }
+
+    .fallback-img.visible {
+      opacity: 1;
+    }
+
+    .stage-hint {
+      position: absolute;
+      top: 0;
+      right: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease);
+      z-index: 6;
+    }
+
+    .stage-hint svg.icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .stage-hint.hidden {
+      opacity: 0;
+    }
+
+    .icon-rail {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      display: grid;
+      gap: 9px;
+    }
+
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .rail-btn svg.icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .rail-btn:hover {
+      border-color: var(--sage);
+    }
+
+    .rail-btn:active {
+      transform: scale(0.92);
+    }
+
+    .rail-btn.on,
+    .rail-btn[aria-pressed="true"] {
+      background: var(--sage);
+      color: var(--sage-ink);
+      border-color: var(--sage);
+    }
+
+    .turn-pill {
+      position: absolute;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 6px;
+      font-size: 13px;
+      transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease);
+    }
+
+    .turn-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: background-color 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .turn-btn:hover {
+      background: var(--chip);
+    }
+
+    .turn-btn:active {
+      transform: scale(0.94);
+    }
+
+    .turn-btn svg.icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .stage-caption {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(16px, 1.55vw, 20px);
+      color: var(--ink);
+      text-align: center;
+      white-space: nowrap;
+      max-width: 94%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.25s var(--ease), transform 0.35s var(--ease);
+    }
+
+    /* === RIGHT COLUMN === */
+    section.info {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 16px;
+      padding: 13px 26px 14px 0;
+      z-index: 4;
+      min-height: 0;
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-brand {
+      display: none;
+      font-family: var(--serif);
+      font-size: 21px;
+      letter-spacing: -0.01em;
+      margin-right: auto;
+    }
+
+    .search-field {
+      flex: 1;
+      height: 32px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      color: var(--muted);
+      transition: background-color 0.6s var(--ease), border-color 0.3s var(--ease);
+    }
+
+    .search-field:focus-within {
+      border-color: var(--sage);
+    }
+
+    .search-field svg.icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .search-field input {
+      width: 100%;
+      font-size: 11.5px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-field input::placeholder {
+      color: var(--muted);
+    }
+
+    .icon-btn-32 {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      border: 1px solid transparent;
+      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .icon-btn-32:hover {
+      background: var(--chip);
+    }
+
+    .avatar-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      transition: background-color 0.6s var(--ease), color 0.6s var(--ease);
+    }
+
+    .avatar-circle svg.icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* === DETAIL CARD === */
+    .detail-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 22px 20px 16px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease), transform 0.5s var(--ease), opacity 0.5s var(--ease);
+    }
+
+    .detail-card::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .detail-card::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border-radius: 99px;
+    }
+
+    article.bird-article {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 100%;
+    }
+
+    .bird-article > * {
+      transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+    }
+
+    .bird-article.anim-out > * {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .bird-article.anim-in > * {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeSlideIn 0.6s var(--ease) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bird-title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(40px, 4.2vw, 54px);
+      line-height: 1;
+      letter-spacing: -0.025em;
+      margin-top: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .tag-pill {
+      font-size: 11.5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--ink);
+      line-height: 1;
+      transition: background-color 0.6s var(--ease);
+    }
+
+    .bird-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      text-wrap: pretty;
+      margin-top: 14px;
+      color: var(--ink);
+    }
+
+    .section-heading {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 21px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 18px;
+      margin-bottom: 10px;
+      transition: border-color 0.6s var(--ease);
+    }
+
+    .traits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .trait-row {
+      display: grid;
+      grid-template-columns: 22px 88px 1fr;
+      gap: 16px;
+      align-items: center;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .trait-row svg.icon {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+    }
+
+    .trait-label {
+      color: var(--muted);
+    }
+
+    .trait-val {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .habitat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    .habitat-row svg.icon {
+      width: 19px;
+      height: 19px;
+      color: var(--muted);
+    }
+
+    .closeup-btn {
+      margin-top: auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 76px 1fr 18px;
+      gap: 14px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      text-align: left;
+      background: transparent;
+      transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+    }
+
+    .closeup-btn:hover,
+    .closeup-btn[aria-pressed="true"] {
+      border-color: var(--sage);
+      background: var(--sage-tint);
+    }
+
+    .closeup-lens {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background-color: var(--chip);
+      background-repeat: no-repeat;
+      background-size: 520%;
+      border: 1px solid var(--line);
+      transition: background-position 0.4s var(--ease), background-color 0.6s var(--ease);
+    }
+
+    .closeup-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .closeup-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    .closeup-text {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .closeup-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      transition: transform 0.35s var(--ease), color 0.25s var(--ease);
+    }
+
+    .closeup-btn[aria-pressed="true"] .closeup-chevron {
+      transform: rotate(180deg);
+      color: var(--ink);
+    }
+
+    /* === FOCUS MODE (EXPAND) === */
+    .hero.focus aside.sidebar {
+      opacity: 0;
+      transform: translateX(-24px);
+      pointer-events: none;
+    }
+
+    .hero.focus section.info {
+      opacity: 0;
+      transform: translateX(24px);
+      pointer-events: none;
+    }
+
+    .hero.focus .tabs-row {
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+    }
+
+    /* === SHORT DESKTOP VIEWPORTS === */
+    @media (max-height: 620px) and (min-width: 761px) {
+      aside.sidebar {
+        padding-top: 12px;
+      }
+      section.main {
+        padding-top: 16px;
+      }
+      .featured-img-wrap,
+      .featured-desc {
+        display: none;
+      }
+    }
+
+    /* === TABLET (max-width 1100px) === */
+    @media (max-width: 1100px) {
+      aside.sidebar {
+        display: none;
+      }
+      .hero {
+        grid-template-columns: minmax(0, 1fr) clamp(280px, 36vw, 340px);
+      }
+      section.main {
+        padding-left: 20px;
+      }
+    }
+
+    /* === PHONE (max-width 760px) === */
+    @media (max-width: 760px) {
+      .hero {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+      }
+
+      section.info {
+        display: contents;
+      }
+
+      .top-bar {
+        order: 1;
+        padding: 10px 14px 0;
+        z-index: 6;
+        transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+      }
+
+      .mobile-brand {
+        display: block;
+      }
+
+      .search-field {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        padding: 0;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .search-field input {
+        display: none;
+      }
+
+      section.main {
+        order: 2;
+        flex: 1;
+        padding: 10px 14px 6px;
+        min-height: 0;
+      }
+
+      .tabs-row {
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        width: auto;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 6px 10px;
+        text-align: left;
+      }
+
+      .tab-btn img {
+        width: 44px;
+        height: 40px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .tab-text {
+        align-items: flex-start;
+        min-width: 0;
+      }
+
+      .tab-name {
+        font-size: 15px;
+      }
+
+      .tab-latin {
+        font-size: 12px;
+      }
+
+      .icon-rail {
+        gap: 7px;
+      }
+
+      .rail-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .turn-pill {
+        bottom: 30px;
+      }
+
+      .stage-caption {
+        font-size: 15px;
+      }
+
+      .stage-hint {
+        display: none;
+      }
+
+      .ground-shadow {
+        bottom: 17%;
+        height: 30px;
+      }
+
+      .detail-card {
+        order: 3;
+        z-index: 7;
+        max-height: 40dvh;
+        border-radius: 16px 16px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        border-top: 1px solid var(--line);
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .bird-title {
+        font-size: 34px;
+      }
+
+      .section-heading {
+        font-size: 19px;
+      }
+
+      .hero.focus .top-bar {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .hero.focus .detail-card {
+        transform: translateY(105%);
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    /* === REDUCED MOTION === */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Inline SVG Symbol Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" />
+      <path d="M9.5 21v-6h5v6" />
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <polygon points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.2 17.9 20.9 12 17.7 6.1 20.9 7.3 14.2 2.4 9.5 9.1 8.6 12 2.5" />
+    </symbol>
+    <symbol id="i-bird" viewBox="0 0 24 24">
+      <path d="M16 7a4 4 0 0 1 4 4c0 5-5 9-11 9-3.5 0-6-1.5-7-3.5 3 0 5-1.5 6-3.5-2-1-3-3-3-5.5 2.5 1.5 5 2 7 1.5A4 4 0 0 1 16 7Z" />
+      <path d="M20 9.5L22.5 9" />
+      <circle cx="16.5" cy="9.5" r="0.6" fill="currentColor" />
+    </symbol>
+    <symbol id="i-owl" viewBox="0 0 24 24">
+      <path d="M7 5.5L9 7.5a6.5 6.5 0 0 1 6 0l2-2" />
+      <path d="M6.5 11a5.5 5.5 0 0 1 11 0v5.5a4.5 4.5 0 0 1-9 0V11" />
+      <circle cx="9.75" cy="11" r="1.5" />
+      <circle cx="14.25" cy="11" r="1.5" />
+      <path d="M12 12.5l-1 1.5h2l-1-1.5Z" />
+    </symbol>
+    <symbol id="i-wader" viewBox="0 0 24 24">
+      <path d="M15 5a2.5 2.5 0 0 1 2.5 2.5c0 1.5-1 2.5-2.5 3l-2 3.5c-2.5 1-5.5.5-7.5-1.5 2.5-.5 4.5-1.5 6-3.5L13 6.5A2.3 2.3 0 0 1 15 5Z" />
+      <path d="M17.5 6.5L21.5 6" />
+      <path d="M11 14v6.5" />
+      <path d="M13 13.5l1.5 7" />
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14" />
+      <path d="M13 6l6 6-6 6" />
+    </symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24">
+      <path d="M18 11V7.5a1.5 1.5 0 0 0-3 0V10" />
+      <path d="M15 9V5.5a1.5 1.5 0 0 0-3 0V10" />
+      <path d="M12 9.5V6.5a1.5 1.5 0 0 0-3 0V13" />
+      <path d="M9 12l-1.6-1.6a1.6 1.6 0 0 0-2.3 2.3l4 4.3a6 6 0 0 0 4.4 2h1A5.5 5.5 0 0 0 20 13.5V11a1.5 1.5 0 0 0-3 0" />
+    </symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5" />
+      <path d="M10.5 8v5" />
+      <path d="M8 10.5h5" />
+    </symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5" />
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5" />
+      <path d="M20 9V4h-5" />
+      <path d="M4 15v5h5" />
+      <path d="M20 15v5h-5" />
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" />
+    </symbol>
+    <symbol id="i-ccw" viewBox="0 0 24 24">
+      <path d="M4 9V4h5" />
+      <path d="M4.5 9A8 8 0 1 1 6 17.5" />
+    </symbol>
+    <symbol id="i-cw" viewBox="0 0 24 24">
+      <path d="M20 9V4h-5" />
+      <path d="M19.5 9A8 8 0 1 0 18 17.5" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M6 16.5h12l-1.4-2.2V10a4.6 4.6 0 1 0-9.2 0v4.3L6 16.5Z" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />
+    </symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24">
+      <rect x="3" y="7.5" width="18" height="9" rx="1.5" />
+      <path d="M7 7.5v3.5M11 7.5v2.5M15 7.5v3.5M18 7.5v2.5" />
+    </symbol>
+    <symbol id="i-wing" viewBox="0 0 24 24">
+      <path d="M3.5 16.5C5 9 11 4.5 20.5 4.5c-1 5-4 8.5-8.5 9.5 2 0 4-.5 5.5-1.5-2 3-5.5 4.5-10 4.5L3.5 19" />
+    </symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24">
+      <path d="M4.5 17.5a8.5 8.5 0 1 1 15 0" />
+      <path d="M12 13.5l4-4" />
+      <circle cx="12" cy="13.5" r="1.3" />
+    </symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24">
+      <path d="M3 12c3-4.5 8.5-5.5 13.5-2.5L21 6.5v11l-4.5-3C11.5 17.5 6 16.5 3 12Z" />
+      <circle cx="7.5" cy="11.2" r="0.7" fill="currentColor" />
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.6 12h16.8" />
+      <path d="M12 3.5c2.6 2.5 2.6 14.5 0 17" />
+      <path d="M12 3.5c-2.6 2.5-2.6 14.5 0 17" />
+    </symbol>
+    <symbol id="i-reed" viewBox="0 0 24 24">
+      <path d="M12 3.5v17" />
+      <rect x="10.4" y="6.5" width="3.2" height="5.5" rx="1.6" />
+      <path d="M12 20.5c-2-4-5-6.5-7.5-7.5" />
+      <path d="M12 20.5c2-4.5 4.5-7.5 7.5-9" />
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="M9 6l6 6-6 6" />
+    </symbol>
+  </svg>
+
+  <div class="hero" id="hero" data-light="day">
+    <canvas id="gl"></canvas>
+
+    <!-- 1) LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Atlas Navigation">
+      <div class="brand">Feather Atlas</div>
+
+      <nav aria-label="Bird groups">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-home" /></svg>
+              <span class="nav-text">Home</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" aria-current="page">
+              <svg class="icon"><use href="#i-star" /></svg>
+              <span class="nav-text">Featured</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-bird" /></svg>
+              <span class="nav-text">Songbirds<small>34 species</small></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-bird" /></svg>
+              <span class="nav-text">Kingfishers<small>8 species</small></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-owl" /></svg>
+              <span class="nav-text">Owls<small>11 species</small></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-bird" /></svg>
+              <span class="nav-text">Hummingbirds<small>15 species</small></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-bird" /></svg>
+              <span class="nav-text">Raptors<small>12 species</small></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn">
+              <svg class="icon"><use href="#i-wader" /></svg>
+              <span class="nav-text">Waders<small>9 species</small></span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="featured-card">
+        <span class="eyebrow">FEATURED SPECIES</span>
+        <div class="featured-img-wrap">
+          <img
+            id="featured-img"
+            class="featured-img"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261004_073256_f9e3e60d-acdc-4925-b393-c4ce14b28711.png"
+            alt="Kingfisher illustration"
+          />
+        </div>
+        <h3 id="featured-title" class="featured-title">A flash of river blue.</h3>
+        <p id="featured-desc" class="featured-desc">Extraordinary colours. A remarkable life by the water.</p>
+        <a href="#stage" class="featured-link" id="featured-link">
+          Learn more
+          <svg class="icon"><use href="#i-arrow-right" /></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- 2) CENTRE COLUMN -->
+    <section class="main" aria-label="Specimen Stage">
+      <div class="tabs-row" role="tablist" aria-label="Select Bird Species">
+        <button
+          type="button"
+          role="tab"
+          id="tab-hoopoe"
+          class="tab-btn"
+          aria-selected="false"
+          aria-controls="stage"
+          tabindex="-1"
+          data-index="0"
+        >
+          <img
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261004_073256_21ed095c-d038-4ab5-87b7-b44e527ec449.png"
+            alt=""
+          />
+          <span class="tab-text">
+            <span class="tab-name">Hoopoe</span>
+            <span class="tab-latin">Upupa epops</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-kingfisher"
+          class="tab-btn"
+          aria-selected="true"
+          aria-controls="stage"
+          tabindex="0"
+          data-index="1"
+        >
+          <img
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261004_073256_f9e3e60d-acdc-4925-b393-c4ce14b28711.png"
+            alt=""
+          />
+          <span class="tab-text">
+            <span class="tab-name">Kingfisher</span>
+            <span class="tab-latin">Alcedo atthis</span>
+          </span>
+        </button>
+      </div>
+
+      <div
+        id="stage"
+        tabindex="0"
+        role="region"
+        aria-label="Interactive 3D bird specimen. Drag to rotate in any direction, scroll or pinch to zoom, and double-click or press 0 to reset orientation."
+      >
+        <div class="ground-shadow" id="ground-shadow"></div>
+
+        <div class="loader visible" id="loader" aria-live="polite">
+          <div class="loader-ring"></div>
+          <span class="loader-text">Preparing the specimen…</span>
+        </div>
+
+        <img id="fallback-img" class="fallback-img" alt="Bird specimen fallback" />
+
+        <div class="stage-hint" id="stage-hint">
+          <svg class="icon"><use href="#i-hand" /></svg>
+          <span>Drag to turn · scroll to zoom</span>
+        </div>
+
+        <div class="icon-rail" role="toolbar" aria-label="Stage controls">
+          <button
+            type="button"
+            class="rail-btn on"
+            id="btn-zoom-in"
+            aria-label="Zoom in"
+            aria-pressed="true"
+          >
+            <svg class="icon"><use href="#i-zoom-in" /></svg>
+          </button>
+          <button
+            type="button"
+            class="rail-btn"
+            id="btn-zoom-out"
+            aria-label="Zoom out"
+            aria-pressed="false"
+          >
+            <svg class="icon"><use href="#i-zoom-out" /></svg>
+          </button>
+          <button
+            type="button"
+            class="rail-btn"
+            id="btn-expand"
+            aria-label="Toggle focus view"
+            aria-pressed="false"
+          >
+            <svg class="icon"><use href="#i-expand" /></svg>
+          </button>
+          <button
+            type="button"
+            class="rail-btn"
+            id="btn-light"
+            aria-label="Toggle dusk lighting"
+            aria-pressed="false"
+          >
+            <svg class="icon"><use href="#i-sun" /></svg>
+          </button>
+        </div>
+
+        <div class="turn-pill" role="group" aria-label="Turn specimen">
+          <button type="button" class="turn-btn" id="btn-turn-ccw" aria-label="Rotate 90 degrees counter-clockwise">
+            <svg class="icon"><use href="#i-ccw" /></svg>
+          </button>
+          <button type="button" class="turn-btn" id="btn-turn-360" aria-label="Rotate full 360 degrees">
+            360°
+          </button>
+          <button type="button" class="turn-btn" id="btn-turn-cw" aria-label="Rotate 90 degrees clockwise">
+            <svg class="icon"><use href="#i-cw" /></svg>
+          </button>
+        </div>
+
+        <p class="stage-caption" id="stage-caption">Blink, and the river keeps its secret.</p>
+      </div>
+    </section>
+
+    <!-- 3) RIGHT COLUMN -->
+    <section class="info" aria-label="Species Details">
+      <div class="top-bar">
+        <div class="mobile-brand">Feather Atlas</div>
+
+        <label class="search-field" aria-label="Search species, habitats, or regions">
+          <svg class="icon"><use href="#i-search" /></svg>
+          <input type="search" placeholder="Search species, habitats, or regions…" />
+        </label>
+
+        <button type="button" class="icon-btn-32" aria-label="Notifications">
+          <svg class="icon"><use href="#i-bell" /></svg>
+        </button>
+
+        <button type="button" class="icon-btn-32" aria-label="Account">
+          <span class="avatar-circle">
+            <svg class="icon"><use href="#i-user" /></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="detail-card" id="detail-card">
+        <article class="bird-article" id="bird-article" aria-live="polite">
+          <!-- Populated dynamically -->
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+
+    const BIRDS = [
+      {
+        id: 'hoopoe',
+        name: 'Hoopoe',
+        latin: 'Upupa epops',
+        family: 'UPUPIDAE',
+        tags: ['Ground forager', 'Crested', 'Migrant'],
+        description:
+          'Unmistakable in cinnamon, black and white, the hoopoe walks open ground probing for grubs with its long curved bill. It lifts its crest into a fan when it lands or takes fright, and flies on broad wings with a loose, butterfly-like beat.',
+        traits: [
+          { icon: 'i-ruler', label: 'Length', value: '25–29 cm' },
+          { icon: 'i-wing', label: 'Wingspan', value: '44–48 cm' },
+          { icon: 'i-fish', label: 'Diet', value: 'Insects, larvae and grubs' },
+          { icon: 'i-globe', label: 'Range', value: 'Europe, Asia and Africa' }
+        ],
+        habitat: 'Orchards, vineyards and dry grassland.',
+        caption: 'A crown raised, and the orchard takes notice.',
+        closeupText: 'Every crest feather ends in a black tip, so the raised fan reads like a row of signal flags.',
+        lensPos: '62% 22%',
+        featured: {
+          title: 'A crown of cinnamon.',
+          text: 'Bold bars on broad wings. A call you hear before you see it.'
+        },
+        imageUrl: `${CDN}hf_20261004_073256_21ed095c-d038-4ab5-87b7-b44e527ec449.png`,
+        modelUrl: `${CDN}hf_20261004_073347_06b339a7-70bc-4ecd-9e72-1a4143264da9.glb`
+      },
+      {
+        id: 'kingfisher',
+        name: 'Kingfisher',
+        latin: 'Alcedo atthis',
+        family: 'ALCEDINIDAE',
+        tags: ['River bird', 'Diver', 'Iridescent'],
+        description:
+          'A small, spectacular bird of rivers and lakes, the kingfisher is renowned for its dazzling plumage and astonishing hunting dives. A master of stealth and speed, it links healthy waterways with extraordinary beauty.',
+        traits: [
+          { icon: 'i-ruler', label: 'Length', value: '16–17 cm' },
+          { icon: 'i-gauge', label: 'Dive speed', value: 'Up to 40 km/h' },
+          { icon: 'i-fish', label: 'Diet', value: 'Small fish and insects' },
+          { icon: 'i-globe', label: 'Range', value: 'Europe and Asia' }
+        ],
+        habitat: 'Slow rivers, streams and lakes.',
+        caption: 'Blink, and the river keeps its secret.',
+        closeupText: 'An intricate mosaic of structure and colour gives the kingfisher its unmistakable sheen.',
+        lensPos: '24% 30%',
+        featured: {
+          title: 'A flash of river blue.',
+          text: 'Extraordinary colours. A remarkable life by the water.'
+        },
+        imageUrl: `${CDN}hf_20261004_073256_f9e3e60d-acdc-4925-b393-c4ce14b28711.png`,
+        modelUrl: `${CDN}hf_20261004_073345_12721630-c589-442f-8884-e4a445cd8980.glb`
+      }
+    ];
+
+    // DOM Elements
+    const heroEl = document.getElementById('hero');
+    const canvasEl = document.getElementById('gl');
+    const stageEl = document.getElementById('stage');
+    const shadowEl = document.getElementById('ground-shadow');
+    const loaderEl = document.getElementById('loader');
+    const fallbackImgEl = document.getElementById('fallback-img');
+    const hintEl = document.getElementById('stage-hint');
+    const captionEl = document.getElementById('stage-caption');
+    const articleEl = document.getElementById('bird-article');
+    const featuredImgEl = document.getElementById('featured-img');
+    const featuredTitleEl = document.getElementById('featured-title');
+    const featuredDescEl = document.getElementById('featured-desc');
+    const featuredLinkEl = document.getElementById('featured-link');
+
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+    const btnZoomIn = document.getElementById('btn-zoom-in');
+    const btnZoomOut = document.getElementById('btn-zoom-out');
+    const btnExpand = document.getElementById('btn-expand');
+    const btnLight = document.getElementById('btn-light');
+    const btnTurnCCW = document.getElementById('btn-turn-ccw');
+    const btnTurn360 = document.getElementById('btn-turn-360');
+    const btnTurnCW = document.getElementById('btn-turn-cw');
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = reducedMotionQuery.matches;
+    reducedMotionQuery.addEventListener('change', (e) => {
+      prefersReducedMotion = e.matches;
+    });
+
+    // State
+    let activeIndex = 1; // Kingfisher selected by default
+    let isFocusMode = false;
+    let isDusk = false;
+    let hasInteracted = false;
+    let lastInteractionTime = performance.now() * 0.001;
+
+    // Zoom & rotation state
+    const ZOOM_MIN = 0.55;
+    const ZOOM_MAX = 3.4;
+    let targetZoom = 1;
+    let currentZoom = 1;
+    let yawQueue = 0;
+    let slerpingHome = false;
+
+    const HOME_EULER = new THREE.Euler(0.12, 0.75, 0, 'YXZ');
+    const HOME_QUAT = new THREE.Quaternion().setFromEuler(HOME_EULER);
+    const WORLD_Y = new THREE.Vector3(0, 1, 0);
+    const WORLD_X = new THREE.Vector3(1, 0, 0);
+    const tempQuat = new THREE.Quaternion();
+
+    // Pointer / Drag / Pinch state
+    const activePointers = new Map();
+    let isDragging = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let velX = 0;
+    let velY = 0;
+    let lastDragTime = 0;
+    let prevPinchDist = null;
+
+    // Tab transition state
+    let transition = null; // { oldIndex, newIndex, dir, startTime, duration: 0.78, slide }
+
+    // Framing measurements
+    let heroW = window.innerWidth;
+    let heroH = window.innerHeight;
+    let stageRect = { left: 0, top: 0, width: heroW, height: heroH };
+    let targetCx = heroW * 0.5;
+    let targetCy = heroH * 0.44;
+    let targetPx = 220;
+    let curCx = targetCx;
+    let curCy = targetCy;
+    let curPx = targetPx;
+    let framingInitialized = false;
+
+    // Three.js Setup
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvasEl,
+      alpha: true,
+      antialias: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envTex = pmremGenerator.fromScene(roomEnv, 0.04).texture;
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.95;
+    roomEnv.dispose();
+    pmremGenerator.dispose();
+
+    const FOV = 26;
+    const FOV_RAD = THREE.MathUtils.degToRad(FOV);
+    const TAN_HALF_FOV = Math.tan(FOV_RAD * 0.5);
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+    camera.position.set(0, 0, 10);
+    camera.lookAt(0, 0, 0);
+
+    // Lights
+    const keyLight = new THREE.DirectionalLight(0xfff4e2, 1.6);
+    keyLight.position.set(2.5, 4, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xbfd8ff, 0.5);
+    rimLight.position.set(-4, 2, -3);
+    scene.add(rimLight);
+
+    const lightTargets = {
+      day: {
+        env: 0.95,
+        keyInt: 1.6,
+        keyColor: new THREE.Color(0xfff4e2),
+        rimInt: 0.5,
+        exposure: 1.05
+      },
+      dusk: {
+        env: 0.28,
+        keyInt: 2.6,
+        keyColor: new THREE.Color(0xffc98a),
+        rimInt: 1.9,
+        exposure: 1.0
+      }
+    };
+
+    // Bird Rigs
+    const rigs = BIRDS.map(() => {
+      const pivot = new THREE.Group();
+      const spin = new THREE.Group();
+      const holder = new THREE.Group();
+      spin.quaternion.copy(HOME_QUAT);
+      pivot.add(spin);
+      spin.add(holder);
+      pivot.visible = false;
+      scene.add(pivot);
+      return {
+        pivot,
+        spin,
+        holder,
+        loaded: false,
+        failed: false,
+        loadingPromise: null
+      };
+    });
+
+    // GLTF + DRACO + Meshopt Loader
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    function loadBirdModel(index) {
+      const rig = rigs[index];
+      if (rig.loadingPromise) return rig.loadingPromise;
+
+      rig.loadingPromise = new Promise((resolve) => {
+        gltfLoader.load(
+          BIRDS[index].modelUrl,
+          (gltf) => {
+            const model = gltf.scene;
+            model.updateMatrixWorld(true);
+
+            // Compute accurate bounding sphere across all meshes
+            const box = new THREE.Box3().setFromObject(model);
+            const sphere = new THREE.Sphere();
+            box.getBoundingSphere(sphere);
+
+            model.traverse((node) => {
+              if (node.isMesh) {
+                node.frustumCulled = false;
+                const mats = Array.isArray(node.material) ? node.material : [node.material];
+                mats.forEach((mat) => {
+                  if (mat && mat.map) {
+                    mat.map.anisotropy = maxAnisotropy;
+                    mat.map.needsUpdate = true;
+                  }
+                });
+              }
+            });
+
+            const radius = sphere.radius > 0.0001 ? sphere.radius : 1;
+            const invScale = 1 / radius;
+
+            model.position.sub(sphere.center);
+            rig.holder.scale.setScalar(invScale);
+            rig.holder.add(model);
+
+            rig.loaded = true;
+            syncLoaderAndFallback();
+            resolve(true);
+          },
+          undefined,
+          () => {
+            rig.failed = true;
+            syncLoaderAndFallback();
+            resolve(false);
+          }
+        );
+      });
+
+      return rig.loadingPromise;
+    }
+
+    function syncLoaderAndFallback() {
+      const activeRig = rigs[activeIndex];
+      if (activeRig.loaded) {
+        loaderEl.classList.remove('visible');
+        fallbackImgEl.classList.remove('visible');
+        if (!transition) {
+          activeRig.pivot.visible = true;
+        }
+      } else if (activeRig.failed) {
+        loaderEl.classList.remove('visible');
+        fallbackImgEl.src = BIRDS[activeIndex].imageUrl;
+        fallbackImgEl.alt = `${BIRDS[activeIndex].name} illustration`;
+        fallbackImgEl.classList.add('visible');
+      } else {
+        loaderEl.classList.add('visible');
+        fallbackImgEl.classList.remove('visible');
+      }
+    }
+
+    // Build Detail Article HTML
+    function buildArticleHTML(bird) {
+      const tagsHTML = bird.tags.map((t) => `<span class="tag-pill">${t}</span>`).join('');
+      const traitsHTML = bird.traits
+        .map(
+          (tr) => `
+          <div class="trait-row">
+            <svg class="icon"><use href="#${tr.icon}" /></svg>
+            <span class="trait-label">${tr.label}</span>
+            <span class="trait-val">${tr.value}</span>
+          </div>`
+        )
+        .join('');
+
+      const isCloseupPressed = targetZoom > 2.2 ? 'true' : 'false';
+
+      return `
+        <span class="eyebrow">${bird.family}</span>
+        <h1 class="bird-title">${bird.name}</h1>
+        <div class="tag-row">${tagsHTML}</div>
+        <p class="bird-desc">${bird.description}</p>
+        <h2 class="section-heading">Key Traits</h2>
+        <div class="traits-list">${traitsHTML}</div>
+        <h2 class="section-heading">Habitat</h2>
+        <div class="habitat-row">
+          <svg class="icon"><use href="#i-reed" /></svg>
+          <span>${bird.habitat}</span>
+        </div>
+        <button type="button" class="closeup-btn" id="btn-closeup" aria-pressed="${isCloseupPressed}">
+          <span
+            class="closeup-lens"
+            style="background-image: url('${bird.imageUrl}'); background-position: ${bird.lensPos};"
+          ></span>
+          <span class="closeup-copy">
+            <span class="closeup-title">Close-up Detail</span>
+            <span class="closeup-text">${bird.closeupText}</span>
+          </span>
+          <svg class="icon closeup-chevron"><use href="#i-chevron-right" /></svg>
+        </button>
+      `;
+    }
+
+    function bindCloseupButton() {
+      const btnCloseup = document.getElementById('btn-closeup');
+      if (!btnCloseup) return;
+      btnCloseup.addEventListener('click', () => {
+        markInteracted();
+        if (targetZoom > 2.2) {
+          setZoomTarget(1);
+        } else {
+          setZoomTarget(2.6);
+        }
+      });
+    }
+
+    function renderInitialDetails(index) {
+      const bird = BIRDS[index];
+      articleEl.innerHTML = buildArticleHTML(bird);
+      bindCloseupButton();
+      captionEl.textContent = bird.caption;
+      featuredImgEl.src = bird.imageUrl;
+      featuredImgEl.alt = `${bird.name} illustration`;
+      featuredTitleEl.textContent = bird.featured.title;
+      featuredDescEl.textContent = bird.featured.text;
+    }
+
+    function swapSideInfo(index) {
+      const bird = BIRDS[index];
+      if (prefersReducedMotion) {
+        renderInitialDetails(index);
+        return;
+      }
+
+      articleEl.classList.remove('anim-in');
+      articleEl.classList.add('anim-out');
+
+      setTimeout(() => {
+        articleEl.innerHTML = buildArticleHTML(bird);
+        bindCloseupButton();
+
+        captionEl.textContent = bird.caption;
+        featuredImgEl.src = bird.imageUrl;
+        featuredImgEl.alt = `${bird.name} illustration`;
+        featuredTitleEl.textContent = bird.featured.title;
+        featuredDescEl.textContent = bird.featured.text;
+
+        const children = Array.from(articleEl.children);
+        children.forEach((child, idx) => {
+          child.style.animationDelay = `${idx * 45}ms`;
+        });
+
+        articleEl.classList.remove('anim-out');
+        void articleEl.offsetWidth;
+        articleEl.classList.add('anim-in');
+      }, 200);
+    }
+
+    // Framing and ResizeObserver
+    function updateFramingTargets() {
+      const hRect = heroEl.getBoundingClientRect();
+      const sRect = stageEl.getBoundingClientRect();
+
+      heroW = Math.max(1, hRect.width);
+      heroH = Math.max(1, hRect.height);
+
+      stageRect = {
+        left: sRect.left - hRect.left,
+        top: sRect.top - hRect.top,
+        width: Math.max(1, sRect.width),
+        height: Math.max(1, sRect.height)
+      };
+
+      if (isFocusMode) {
+        targetCx = heroW * 0.5;
+        targetCy = heroH * 0.5;
+        targetPx = Math.min(heroW * 0.5, heroH * 0.6) * 1.16;
+      } else {
+        targetCx = stageRect.left + stageRect.width * 0.5;
+        targetCy = stageRect.top + stageRect.height * 0.44;
+        targetPx = Math.min(stageRect.width * 0.5, stageRect.height * 0.6) * 1.16;
+      }
+
+      if (!framingInitialized) {
+        curCx = targetCx;
+        curCy = targetCy;
+        curPx = targetPx;
+        framingInitialized = true;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(heroW, heroH, false);
+      camera.aspect = heroW / heroH;
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateFramingTargets();
+    });
+    resizeObserver.observe(heroEl);
+    resizeObserver.observe(stageEl);
+
+    // Helper: Mark first user interaction
+    function markInteracted() {
+      lastInteractionTime = performance.now() * 0.001;
+      if (!hasInteracted) {
+        hasInteracted = true;
+        hintEl.classList.add('hidden');
+      }
+    }
+
+    function updateZoomUI() {
+      const isZoomInOn = targetZoom >= 1 - 1e-4;
+      btnZoomIn.classList.toggle('on', isZoomInOn);
+      btnZoomIn.setAttribute('aria-pressed', String(isZoomInOn));
+
+      const isZoomOutOn = targetZoom < 1 - 1e-4;
+      btnZoomOut.classList.toggle('on', isZoomOutOn);
+      btnZoomOut.setAttribute('aria-pressed', String(isZoomOutOn));
+
+      const btnCloseup = document.getElementById('btn-closeup');
+      if (btnCloseup) {
+        const closeupActive = targetZoom > 2.2;
+        btnCloseup.setAttribute('aria-pressed', String(closeupActive));
+      }
+    }
+
+    function setZoomTarget(val) {
+      targetZoom = THREE.MathUtils.clamp(val, ZOOM_MIN, ZOOM_MAX);
+      updateZoomUI();
+    }
+
+    function applyWorldRotation(rig, dYaw, dPitch) {
+      if (dYaw !== 0) {
+        tempQuat.setFromAxisAngle(WORLD_Y, dYaw);
+        rig.spin.quaternion.premultiply(tempQuat);
+      }
+      if (dPitch !== 0) {
+        tempQuat.setFromAxisAngle(WORLD_X, dPitch);
+        rig.spin.quaternion.premultiply(tempQuat);
+      }
+      rig.spin.quaternion.normalize();
+    }
+
+    // Stage Pointer Events (Drag & Two-Finger Pinch)
+    stageEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      stageEl.focus({ preventScroll: true });
+      markInteracted();
+      slerpingHome = false;
+
+      stageEl.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        isDragging = true;
+        stageEl.classList.add('dragging');
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        velX = 0;
+        velY = 0;
+        lastDragTime = performance.now();
+      } else if (activePointers.size === 2) {
+        isDragging = false;
+        velX = 0;
+        velY = 0;
+        const pts = Array.from(activePointers.values());
+        prevPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+    });
+
+    stageEl.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      markInteracted();
+
+      if (activePointers.size === 1 && isDragging) {
+        const now = performance.now();
+        const dtMs = Math.max(1, now - lastDragTime);
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        lastDragTime = now;
+
+        const k = Math.PI / Math.max(260, curPx * 1.6);
+        const dYaw = dx * k;
+        const dPitch = dy * k;
+
+        applyWorldRotation(rigs[activeIndex], dYaw, dPitch);
+
+        const dtSec = dtMs * 0.001;
+        velX = dYaw / dtSec;
+        velY = dPitch / dtSec;
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (prevPinchDist && prevPinchDist > 5 && dist > 5) {
+          const ratio = dist / prevPinchDist;
+          setZoomTarget(targetZoom * ratio);
+        }
+        prevPinchDist = dist;
+      }
+    });
+
+    function handlePointerUp(e) {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
+      if (stageEl.hasPointerCapture(e.pointerId)) {
+        stageEl.releasePointerCapture(e.pointerId);
+      }
+
+      if (activePointers.size === 0) {
+        isDragging = false;
+        prevPinchDist = null;
+        stageEl.classList.remove('dragging');
+        if (performance.now() - lastDragTime > 90) {
+          velX = 0;
+          velY = 0;
+        }
+      } else if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        lastPointerX = remaining.x;
+        lastPointerY = remaining.y;
+        isDragging = true;
+        prevPinchDist = null;
+      }
+    }
+
+    stageEl.addEventListener('pointerup', handlePointerUp);
+    stageEl.addEventListener('pointercancel', handlePointerUp);
+
+    // Wheel Zoom
+    stageEl.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        markInteracted();
+        const factor = e.ctrlKey ? 0.01 : 0.0016;
+        setZoomTarget(targetZoom * Math.exp(-e.deltaY * factor));
+      },
+      { passive: false }
+    );
+
+    // Double-Click Reset
+    stageEl.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button')) return;
+      markInteracted();
+      resetHome();
+    });
+
+    function resetHome() {
+      slerpingHome = true;
+      velX = 0;
+      velY = 0;
+      yawQueue = 0;
+      setZoomTarget(1);
+    }
+
+    // Stage Keyboard Controls
+    stageEl.addEventListener('keydown', (e) => {
+      const step = 0.18;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        markInteracted();
+        slerpingHome = false;
+        applyWorldRotation(rigs[activeIndex], -step, 0);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        markInteracted();
+        slerpingHome = false;
+        applyWorldRotation(rigs[activeIndex], step, 0);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        markInteracted();
+        slerpingHome = false;
+        applyWorldRotation(rigs[activeIndex], 0, -step);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        markInteracted();
+        slerpingHome = false;
+        applyWorldRotation(rigs[activeIndex], 0, step);
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        markInteracted();
+        setZoomTarget(targetZoom * 1.2);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        markInteracted();
+        setZoomTarget(targetZoom / 1.2);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        markInteracted();
+        resetHome();
+      }
+    });
+
+    // Escape closes Focus Mode
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFocusMode) {
+        toggleFocusMode(false);
+      }
+    });
+
+    // Rail & Turn Pill Buttons
+    btnZoomIn.addEventListener('click', () => {
+      markInteracted();
+      setZoomTarget(targetZoom * 1.35);
+    });
+
+    btnZoomOut.addEventListener('click', () => {
+      markInteracted();
+      setZoomTarget(targetZoom / 1.35);
+    });
+
+    function toggleFocusMode(forceState) {
+      isFocusMode = typeof forceState === 'boolean' ? forceState : !isFocusMode;
+      heroEl.classList.toggle('focus', isFocusMode);
+      btnExpand.classList.toggle('on', isFocusMode);
+      btnExpand.setAttribute('aria-pressed', String(isFocusMode));
+      updateFramingTargets();
+    }
+
+    btnExpand.addEventListener('click', () => {
+      markInteracted();
+      toggleFocusMode();
+    });
+
+    btnLight.addEventListener('click', () => {
+      markInteracted();
+      isDusk = !isDusk;
+      heroEl.dataset.light = isDusk ? 'dusk' : 'day';
+      document.body.style.backgroundColor = isDusk ? '#14170f' : '#f6f1e7';
+      btnLight.classList.toggle('on', isDusk);
+      btnLight.setAttribute('aria-pressed', String(isDusk));
+    });
+
+    btnTurnCCW.addEventListener('click', () => {
+      markInteracted();
+      slerpingHome = false;
+      yawQueue -= Math.PI * 0.5;
+    });
+
+    btnTurnCW.addEventListener('click', () => {
+      markInteracted();
+      slerpingHome = false;
+      yawQueue += Math.PI * 0.5;
+    });
+
+    btnTurn360.addEventListener('click', () => {
+      markInteracted();
+      slerpingHome = false;
+      yawQueue += Math.PI * 2;
+    });
+
+    featuredLinkEl.addEventListener('click', (e) => {
+      e.preventDefault();
+      stageEl.focus();
+    });
+
+    // Tabs & Switching
+    function selectBirdTab(newIndex, focusTab = false) {
+      if (newIndex === activeIndex) return;
+      markInteracted();
+
+      const oldIndex = activeIndex;
+      const dir = Math.sign(newIndex - oldIndex);
+      activeIndex = newIndex;
+
+      // Update Tab ARIA states
+      tabBtns.forEach((btn, idx) => {
+        const selected = idx === newIndex;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+        if (selected && focusTab) btn.focus();
+      });
+
+      // Reset zoom and incoming home orientation
+      setZoomTarget(1);
+      velX = 0;
+      velY = 0;
+      yawQueue = 0;
+      slerpingHome = false;
+
+      const oldRig = rigs[oldIndex];
+      const newRig = rigs[newIndex];
+      newRig.spin.quaternion.copy(HOME_QUAT);
+
+      // Load incoming model if not already loaded
+      if (!newRig.loaded && !newRig.failed) {
+        loadBirdModel(newIndex);
+      }
+      syncLoaderAndFallback();
+
+      // Trigger side info swap
+      swapSideInfo(newIndex);
+
+      if (prefersReducedMotion) {
+        oldRig.pivot.visible = false;
+        oldRig.pivot.position.set(0, 0, 0);
+        oldRig.pivot.scale.setScalar(1);
+        oldRig.pivot.rotation.set(0, 0, 0);
+
+        newRig.pivot.visible = newRig.loaded;
+        newRig.pivot.position.set(0, 0, 0);
+        newRig.pivot.scale.setScalar(1);
+        newRig.pivot.rotation.set(0, 0, 0);
+        shadowEl.classList.remove('switching');
+        transition = null;
+        return;
+      }
+
+      const slide = (stageRect.width * 0.95) / Math.max(1, curPx);
+      shadowEl.classList.add('switching');
+
+      oldRig.pivot.visible = oldRig.loaded;
+      newRig.pivot.visible = newRig.loaded;
+
+      transition = {
+        oldIndex,
+        newIndex,
+        dir,
+        startTime: performance.now() * 0.001,
+        duration: 0.78,
+        slide
+      };
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.index);
+        selectBirdTab(idx, false);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const nextIdx = activeIndex === 0 ? 1 : 0;
+          selectBirdTab(nextIdx, true);
+        }
+      });
+    });
+
+    // Easing curves for Tab Switch
+    function easeInCubic(t) {
+      return t * t * t;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function outBack(t) {
+      const t1 = t - 1;
+      return 1 + 2.2 * t1 * t1 * t1 + 1.2 * t1 * t1;
+    }
+
+    // Main Render Loop
+    let prevTime = performance.now() * 0.001;
+
+    function animate(nowMs) {
+      requestAnimationFrame(animate);
+
+      const now = nowMs * 0.001;
+      const dt = Math.min(0.1, Math.max(0.0001, now - prevTime));
+      prevTime = now;
+
+      // 1) Ease Framing (cx, cy, px) & Zoom
+      const frameEase = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 7);
+      curCx += (targetCx - curCx) * frameEase;
+      curCy += (targetCy - curCy) * frameEase;
+      curPx += (targetPx - curPx) * frameEase;
+
+      const zoomEase = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 6);
+      currentZoom += (targetZoom - currentZoom) * zoomEase;
+
+      // Position camera & set view offset so origin maps cleanly to stage centre
+      const dist = heroH / (2 * TAN_HALF_FOV * Math.max(10, curPx) * currentZoom);
+      camera.position.z = dist;
+      camera.setViewOffset(
+        heroW,
+        heroH,
+        heroW * 0.5 - curCx,
+        heroH * 0.5 - curCy,
+        heroW,
+        heroH
+      );
+      camera.updateProjectionMatrix();
+
+      // 2) Ease Lighting (Day / Dusk)
+      const lt = isDusk ? lightTargets.dusk : lightTargets.day;
+      const lightEase = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 4);
+      scene.environmentIntensity += (lt.env - scene.environmentIntensity) * lightEase;
+      keyLight.intensity += (lt.keyInt - keyLight.intensity) * lightEase;
+      keyLight.color.lerp(lt.keyColor, lightEase);
+      rimLight.intensity += (lt.rimInt - rimLight.intensity) * lightEase;
+      renderer.toneMappingExposure += (lt.exposure - renderer.toneMappingExposure) * lightEase;
+
+      const activeRig = rigs[activeIndex];
+
+      // 3) Rotation Inertia (when not dragging)
+      if (!isDragging && (Math.abs(velX) > 1e-4 || Math.abs(velY) > 1e-4)) {
+        applyWorldRotation(activeRig, velX * dt, velY * dt);
+        const decay = Math.exp(-dt * 4.5);
+        velX *= decay;
+        velY *= decay;
+      }
+
+      // 4) Turn Pill Queue
+      if (Math.abs(yawQueue) > 1e-4) {
+        const step = prefersReducedMotion ? yawQueue : yawQueue * (1 - Math.exp(-dt * 4.2));
+        applyWorldRotation(activeRig, step, 0);
+        yawQueue -= step;
+      }
+
+      // 5) Slerp Home
+      if (slerpingHome) {
+        const slerpFactor = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 6);
+        activeRig.spin.quaternion.slerp(HOME_QUAT, slerpFactor);
+        if (activeRig.spin.quaternion.angleTo(HOME_QUAT) < 0.002) {
+          activeRig.spin.quaternion.copy(HOME_QUAT);
+          slerpingHome = false;
+        }
+      }
+
+      // 6) Idle Sway & Hover + Tab Switch Choreography
+      const timeSinceInteract = now - lastInteractionTime;
+      const idleWeight = prefersReducedMotion
+        ? 0
+        : THREE.MathUtils.clamp((timeSinceInteract - 1.8) / 1.5, 0, 1);
+
+      const swayY = Math.sin(now * 0.55) * 0.16 * idleWeight;
+      const swayX = Math.sin(now * 0.9) * 0.03 * idleWeight;
+
+      if (transition) {
+        const elapsed = now - transition.startTime;
+        const p = THREE.MathUtils.clamp(elapsed / transition.duration, 0, 1);
+        const { oldIndex, newIndex, dir, slide } = transition;
+        const oldRig = rigs[oldIndex];
+        const newRig = rigs[newIndex];
+
+        // Outgoing bird over first 60% of duration
+        const pOut = THREE.MathUtils.clamp(p / 0.6, 0, 1);
+        const eOut = easeInCubic(pOut);
+        if (pOut < 1 && oldRig.loaded) {
+          oldRig.pivot.visible = true;
+          oldRig.pivot.scale.setScalar(Math.max(0.001, 1 - eOut));
+          oldRig.pivot.position.x = -dir * eOut * slide;
+          oldRig.pivot.position.y = prefersReducedMotion ? 0 : Math.sin(now * 1.3 + oldIndex) * 0.028;
+          oldRig.pivot.rotation.y = -dir * eOut * 1.4;
+          oldRig.pivot.rotation.x = 0;
+        } else {
+          oldRig.pivot.visible = false;
+        }
+
+        // Incoming bird over full duration
+        const eIn = easeOutCubic(p);
+        const ob = outBack(p);
+        newRig.pivot.visible = newRig.loaded;
+        newRig.pivot.scale.setScalar(ob * (0.25 + 0.75 * eIn));
+        newRig.pivot.position.x = dir * (1 - eIn) * slide;
+        newRig.pivot.position.y = prefersReducedMotion ? 0 : Math.sin(now * 1.3 + newIndex) * 0.028;
+        newRig.pivot.rotation.y = swayY + dir * (1 - eIn) * 1.6;
+        newRig.pivot.rotation.x = swayX;
+
+        if (p >= 1) {
+          oldRig.pivot.visible = false;
+          oldRig.pivot.position.set(0, 0, 0);
+          oldRig.pivot.scale.setScalar(1);
+          oldRig.pivot.rotation.set(0, 0, 0);
+
+          newRig.pivot.position.x = 0;
+          newRig.pivot.scale.setScalar(1);
+          shadowEl.classList.remove('switching');
+          transition = null;
+        }
+      } else {
+        const hoverY = prefersReducedMotion ? 0 : Math.sin(now * 1.3 + activeIndex) * 0.028;
+        activeRig.pivot.position.x = 0;
+        activeRig.pivot.position.y = hoverY;
+        activeRig.pivot.scale.setScalar(1);
+        activeRig.pivot.rotation.y = swayY;
+        activeRig.pivot.rotation.x = swayX;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Initialize Page
+    updateFramingTargets();
+    renderInitialDetails(activeIndex);
+    updateZoomUI();
+
+    // Load active bird first (Kingfisher), then preload Hoopoe in background
+    loadBirdModel(activeIndex).then(() => {
+      const otherIndex = activeIndex === 1 ? 0 : 1;
+      loadBirdModel(otherIndex);
+    });
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

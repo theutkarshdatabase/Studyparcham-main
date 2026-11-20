@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7584987895154215"
+     crossorigin="anonymous"></script>
+     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="description" content="Sapno ki udaan with Studyparcham. 100% free premium resources for Class 9-12, JEE, NEET and government exams." />
+   <meta name="author" content="StudyParcham" />
+   <meta name="robots" content="index, follow" />
+   <meta property="og:title" content="StudyParcham | Sapno Ki Udaan" />
+   <meta property="og:description" content="Shattering paywalls. Premium study batches, free." />
+   <meta property="og:image" content="https://i.ibb.co/rRCw6GWG/IMG-20260326-114528-656.png" />
+   <meta property="og:url" content="https://studyparcham.in/" />
+   <link rel="icon" type="image/png" href="https://i.ibb.co/rRCw6GWG/IMG-20260326-114528-656.png" />
+   <meta name="theme-color" content="#070707" />
+
+    <title>StudyParcham - Sapno ki Udaan</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config for Font Family -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React 18.3.1 -->
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel for in-browser JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body, html { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; background-color: #000; overflow-x: hidden; }
+        
+        /* Scroll Reveal Animations */
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(40px); 
+            transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1); 
+        }
+        .reveal.active { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Diwali Diya Flame Pulsing */
+        @keyframes flameFlicker {
+            0%, 100% {
+                transform: scale(1) rotate(-1deg);
+                filter: drop-shadow(0 0 8px #ff9900) drop-shadow(0 0 20px #ff3300);
+            }
+            50% {
+                transform: scale(1.15, 1.25) rotate(2deg);
+                filter: drop-shadow(0 0 14px #ffcc00) drop-shadow(0 0 32px #ff4500);
+            }
+        }
+
+        .diya-flame {
+            animation: flameFlicker 0.25s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        /* Gold Diwali Heading Glow */
+        .diwali-glow {
+            text-shadow: 0 0 25px rgba(255, 185, 0, 0.65), 0 0 50px rgba(255, 80, 0, 0.45);
+        }
+
+        /* Festive Marigold Garland */
+        .marigold-swag {
+            background-image: radial-gradient(circle, #ff9900 35%, #ff4500 70%, transparent 75%);
+            background-size: 26px 26px;
+            height: 18px;
+            width: 100%;
+            opacity: 0.85;
+            filter: drop-shadow(0 4px 10px rgba(255, 140, 0, 0.5));
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const MenuIcon = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" x2="20" y1="12" y2="12"/>
+                <line x1="4" x2="20" y1="6" y2="6"/>
+                <line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+        );
+
+        const XIcon = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 6 6 18"/>
+                <path d="m6 6 12 12"/>
+            </svg>
+        );
+
+        // Realistic High-Definition SVG Diya
+        const RealisticDiya = ({ className = "" }) => (
+            <div className={`relative inline-flex flex-col items-center select-none ${className}`}>
+                {/* Flickering Flame */}
+                <div className="diya-flame mb-[-4px] z-10">
+                    <svg width="28" height="38" viewBox="0 0 28 38" fill="none">
+                        <path d="M14 0C14 0 26 14 26 25C26 32 20.6 38 14 38C7.4 38 2 32 2 25C2 14 14 0 14 0Z" fill="url(#flameGradOuter)" />
+                        <path d="M14 10C14 10 21 19 21 27C21 31.5 17.8 35 14 35C10.2 35 7 31.5 7 27C7 19 14 10 14 10Z" fill="url(#flameGradInner)" />
+                        <ellipse cx="14" cy="30" rx="3.5" ry="5" fill="#ffffff" opacity="0.9" />
+                        <defs>
+                            <linearGradient id="flameGradOuter" x1="14" y1="0" x2="14" y2="38" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stopColor="#ffff33" />
+                                <stop offset="30%" stopColor="#ff9900" />
+                                <stop offset="80%" stopColor="#ff2200" />
+                                <stop offset="100%" stopColor="#990000" />
+                            </linearGradient>
+                            <linearGradient id="flameGradInner" x1="14" y1="10" x2="14" y2="35" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stopColor="#ffffff" />
+                                <stop offset="50%" stopColor="#ffee55" />
+                                <stop offset="100%" stopColor="#ff8800" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                {/* Traditional Clay Diya Base */}
+                <svg width="68" height="28" viewBox="0 0 68 28" fill="none">
+                    <path d="M4 8C14 4 54 4 64 8C68 18 56 28 34 28C12 28 0 18 4 8Z" fill="url(#diyaClay)" stroke="#521f08" strokeWidth="1.5" />
+                    <ellipse cx="34" cy="8" rx="29" ry="5.5" fill="#3d1405" />
+                    <ellipse cx="34" cy="8" rx="26" ry="4" fill="url(#oilGleam)" />
+                    {/* Gold filigree trim */}
+                    <path d="M12 14C22 18 46 18 56 14" stroke="#d4af37" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
+                    <circle cx="34" cy="18" r="2" fill="#d4af37" />
+                    <circle cx="26" cy="17" r="1.5" fill="#d4af37" />
+                    <circle cx="42" cy="17" r="1.5" fill="#d4af37" />
+                    <defs>
+                        <linearGradient id="diyaClay" x1="34" y1="4" x2="34" y2="28" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stopColor="#a3441a" />
+                            <stop offset="60%" stopColor="#7a2a0a" />
+                            <stop offset="100%" stopColor="#451403" />
+                        </linearGradient>
+                        <linearGradient id="oilGleam" x1="8" y1="8" x2="60" y2="8" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stopColor="#2b0d02" />
+                            <stop offset="50%" stopColor="#c76d16" />
+                            <stop offset="100%" stopColor="#2b0d02" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        );
+
+        // Canvas Rocket & Explosion Engine (Shoots up from bottom & explodes across mid-screen)
+        const FireworksCanvas = () => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let animationFrameId;
+
+                const setCanvasSize = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+                setCanvasSize();
+                window.addEventListener('resize', setCanvasSize);
+
+                const rockets = [];
+                const sparks = [];
+
+                const vibrantColors = [
+                    '#ff0055', '#00e5ff', '#ffea00', '#76ff03', 
+                    '#ff3d00', '#d500f9', '#ffd700', '#ff5722', '#ffffff'
+                ];
+
+                class Rocket {
+                    constructor() {
+                        this.x = canvas.width * 0.15 + Math.random() * (canvas.width * 0.7);
+                        this.y = canvas.height + 10;
+                        // Targets the middle section of the viewport
+                        this.targetY = canvas.height * 0.18 + Math.random() * (canvas.height * 0.38);
+                        this.speed = 10 + Math.random() * 6;
+                        this.angle = (Math.PI / 2) + (Math.random() - 0.5) * 0.22;
+                        this.vx = Math.cos(this.angle) * this.speed * -1;
+                        this.vy = -Math.abs(Math.sin(this.angle) * this.speed);
+                        this.color = vibrantColors[Math.floor(Math.random() * vibrantColors.length)];
+                        this.trail = [];
+                    }
+
+                    update() {
+                        this.trail.push({ x: this.x, y: this.y, alpha: 1 });
+                        if (this.trail.length > 8) this.trail.shift();
+
+                        this.x += this.vx;
+                        this.y += this.vy;
+                        this.vy += 0.08; // slight drag
+
+                        return this.y <= this.targetY || this.vy >= -1;
+                    }
+
+                    draw(ctx) {
+                        ctx.save();
+                        for (let i = 0; i < this.trail.length; i++) {
+                            const point = this.trail[i];
+                            ctx.beginPath();
+                            ctx.arc(point.x, point.y, (i / this.trail.length) * 2.5 + 1, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(255, 200, 100, ${i / this.trail.length})`;
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = '#ffaa00';
+                            ctx.fill();
+                        }
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, 3.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.shadowBlur = 15;
+                        ctx.shadowColor = this.color;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                class Spark {
+                    constructor(x, y, color) {
+                        this.x = x;
+                        this.y = y;
+                        this.color = color;
+                        const angle = Math.random() * Math.PI * 2;
+                        const velocity = 2 + Math.random() * 8.5;
+                        this.vx = Math.cos(angle) * velocity;
+                        this.vy = Math.sin(angle) * velocity;
+                        this.alpha = 1;
+                        this.decay = 0.012 + Math.random() * 0.018;
+                        this.gravity = 0.12;
+                        this.friction = 0.96;
+                        this.size = 2 + Math.random() * 2;
+                    }
+
+                    update() {
+                        this.vx *= this.friction;
+                        this.vy *= this.friction;
+                        this.vy += this.gravity;
+                        this.x += this.vx;
+                        this.y += this.vy;
+                        this.alpha -= this.decay;
+                        return this.alpha <= 0;
+                    }
+
+                    draw(ctx) {
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, this.alpha);
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fillStyle = this.color;
+                        ctx.shadowBlur = 12;
+                        ctx.shadowColor = this.color;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                const createExplosion = (x, y, baseColor) => {
+                    const sparkCount = 75 + Math.floor(Math.random() * 45);
+                    const secondaryColor = vibrantColors[Math.floor(Math.random() * vibrantColors.length)];
+                    for (let i = 0; i < sparkCount; i++) {
+                        const chosenColor = Math.random() > 0.4 ? baseColor : secondaryColor;
+                        sparks.push(new Spark(x, y, chosenColor));
+                    }
+                };
+
+                let lastSpawn = 0;
+                const loop = (timestamp) => {
+                    // Soft clear so rocket and spark trails streak organically
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Launch rockets continuously at a festival pace
+                    if (timestamp - lastSpawn > 650) {
+                        rockets.push(new Rocket());
+                        if (Math.random() > 0.5) rockets.push(new Rocket());
+                        lastSpawn = timestamp;
+                    }
+
+                    // Process Rockets
+                    for (let i = rockets.length - 1; i >= 0; i--) {
+                        const rocket = rockets[i];
+                        const exploded = rocket.update();
+                        rocket.draw(ctx);
+
+                        if (exploded) {
+                            createExplosion(rocket.x, rocket.y, rocket.color);
+                            rockets.splice(i, 1);
+                        }
+                    }
+
+                    // Process Fireworks Sparks
+                    for (let i = sparks.length - 1; i >= 0; i--) {
+                        const spark = sparks[i];
+                        const finished = spark.update();
+                        spark.draw(ctx);
+
+                        if (finished) {
+                            sparks.splice(i, 1);
+                        }
+                    }
+
+                    animationFrameId = requestAnimationFrame(loop);
+                };
+
+                animationFrameId = requestAnimationFrame(loop);
+
+                return () => {
+                    cancelAnimationFrame(animationFrameId);
+                    window.removeEventListener('resize', setCanvasSize);
+                };
+            }, []);
+
+            return (
+                <canvas 
+                    ref={canvasRef} 
+                    className="fixed inset-0 w-full h-full pointer-events-none z-10"
+                />
+            );
+        };
+
+        function StudyParchamHero() {
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [autoRedirect, setAutoRedirect] = useState(false);
+            const videoRef = useRef(null);
+            
+            const navLinks = [
+                { name: 'Contact', url: 'https://studyparcham.in/contact' },
+                { name: 'Privacy Policy', url: 'https://studyparcham.in/privacy-policy' },
+                { name: 'Disclaimer', url: 'https://studyparcham.in/disclaimer' }
+            ];
+
+            // Setup Intersection Observer for Scroll Animations
+            useEffect(() => {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                const elements = document.querySelectorAll('.reveal');
+                elements.forEach(el => observer.observe(el));
+                
+                return () => observer.disconnect();
+            }, []);
+
+            // Ensure video plays on mobile devices
+            useEffect(() => {
+                if (videoRef.current) {
+                    videoRef.current.play().catch(error => {
+                        console.log("Video auto-play prevented by browser:", error);
+                    });
+                }
+            }, []);
+
+            // SMART REDIRECT LOGIC
+            useEffect(() => {
+                const shouldAutoRedirect = localStorage.getItem('sp_auto_redirect') === 'true';
+                setAutoRedirect(shouldAutoRedirect);
+
+                if (shouldAutoRedirect) {
+                    const savedAppearance = localStorage.getItem('sp_preferred_appearance');
+                    if (savedAppearance && savedAppearance.match(/a[0-8]/) && !window.location.href.includes(savedAppearance)) {
+                        window.location.href = savedAppearance;
+                    }
+                }
+            }, []);
+
+            const handleToggle = () => {
+                const newValue = !autoRedirect;
+                setAutoRedirect(newValue);
+                localStorage.setItem('sp_auto_redirect', newValue.toString());
+                
+                if (newValue) {
+                    const savedAppearance = localStorage.getItem('sp_preferred_appearance');
+                    if (savedAppearance && savedAppearance.match(/a[0-8]/) && !window.location.href.includes(savedAppearance)) {
+                        window.location.href = savedAppearance;
+                    }
+                }
+            };
+
+            return (
+                <div className="font-inter relative min-h-screen">
+                    
+                    {/* Fixed Video Background with correct z-index so it shows up */}
+                    <div className="fixed inset-0 w-full h-full z-0 pointer-events-none">
+                        <video
+                            ref={videoRef}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline={true}
+                            className="w-full h-full object-cover"
+                        >
+                            <source src="https://www.image2url.com/r2/default/videos/1789115328152-eff80d22-7edc-49e8-a6c3-3abcc282594d.mp4" type="video/mp4" />
+                        </video>
+                        {/* Dark Overlay for better text readability */}
+                        <div className="absolute inset-0 bg-black/60"></div>
+                    </div>
+
+                    {/* Patakhas Rocket & Burst Particle Canvas */}
+                    <FireworksCanvas />
+
+                    {/* Diwali Toran Hanging Garland at Page Top */}
+                    <div className="fixed top-0 left-0 w-full pointer-events-none z-30 flex flex-col items-center">
+                        <div className="marigold-swag"></div>
+                    </div>
+
+                    {/* Glowing Clay Diyas Positioned Naturally on Page Margins */}
+                    <div className="fixed bottom-6 left-6 z-20 pointer-events-none drop-shadow-2xl">
+                        <RealisticDiya />
+                    </div>
+                    <div className="fixed bottom-6 right-6 z-20 pointer-events-none drop-shadow-2xl">
+                        <RealisticDiya />
+                    </div>
+                    <div className="fixed top-24 left-6 z-20 pointer-events-none hidden lg:block">
+                        <RealisticDiya />
+                    </div>
+                    <div className="fixed top-24 right-6 z-20 pointer-events-none hidden lg:block">
+                        <RealisticDiya />
+                    </div>
+
+                    {/* Main Content Wrapper */}
+                    <div className="relative z-10 flex flex-col">
+                        
+                        {/* Hero Section */}
+                        <section className="min-h-screen flex flex-col">
+                            <nav className="w-full max-w-7xl mx-auto px-8 py-6 relative z-50">
+                                <div className="flex justify-between items-center">
+                                    <div className="flex items-center gap-2 text-2xl font-bold text-white tracking-tight cursor-pointer">
+                                        <span className="text-[#d4af37]">🪔</span>
+                                        <span>StudyParcham</span>
+                                    </div>
+
+                                    {/* Desktop Menu */}
+                                    <div className="hidden md:flex space-x-8 items-center">
+                                        {navLinks.map((link) => (
+                                            <a key={link.name} href={link.url} className="text-white/80 font-semibold hover:text-[#d4af37] transition-colors">
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                        
+                                        {/* Auto-Redirect Toggle in Desktop Nav */}
+                                        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md py-2 px-4 rounded-full border border-white/20">
+                                            <span className="text-sm font-semibold text-white/90">Auto-Redirect</span>
+                                            <button 
+                                                type="button"
+                                                className={`${autoRedirect ? 'bg-[#d4af37]' : 'bg-gray-500'} relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none`}
+                                                onClick={handleToggle}
+                                            >
+                                                <span className={`${autoRedirect ? 'translate-x-4' : 'translate-x-0'} pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`} />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Mobile Menu Button (Hamburger) */}
+                                    <button
+                                        className="md:hidden text-white p-2 focus:outline-none"
+                                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                                        aria-label="Toggle menu"
+                                    >
+                                        {isMobileMenuOpen ? <XIcon size={24} /> : <MenuIcon size={24} />}
+                                    </button>
+                                </div>
+
+                                {/* Mobile Dropdown Menu */}
+                                {isMobileMenuOpen && (
+                                    <div className="absolute top-20 left-8 right-8 bg-black/90 backdrop-blur-xl rounded-2xl shadow-xl md:hidden flex flex-col p-6 space-y-5 border border-white/20 z-50 transition-all">
+                                        {navLinks.map((link) => (
+                                            <a key={link.name} href={link.url} className="text-white font-medium text-lg hover:text-[#d4af37] transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                        
+                                        <div className="w-full h-px bg-white/20 my-2"></div>
+                                        
+                                        {/* Auto-Redirect Toggle in Mobile Nav */}
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-white font-medium text-lg">Auto-Redirect</span>
+                                            <button 
+                                                type="button"
+                                                className={`${autoRedirect ? 'bg-[#d4af37]' : 'bg-gray-500'} relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none`}
+                                                onClick={handleToggle}
+                                            >
+                                                <span className={`${autoRedirect ? 'translate-x-5' : 'translate-x-0'} pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </nav>
+
+                            <main className="flex-1 flex flex-col items-center justify-center -mt-20 px-6 text-center reveal active">
+                                <span className="inline-flex items-center gap-2 text-sm font-bold text-amber-300/90 tracking-[0.25em] mb-4 uppercase drop-shadow">
+                                    ✨ Free Education • Happy Diwali ✨
+                                </span>
+
+                                <div className="flex flex-col items-center mb-6">
+                                    <h1 className="text-6xl md:text-7xl lg:text-8xl font-normal text-white/90 leading-none tracking-tighter drop-shadow-lg diwali-glow">
+                                        Sapno ki
+                                    </h1>
+                                    <h1 className="text-6xl md:text-7xl lg:text-8xl font-normal text-[#fffae8] leading-none tracking-tighter -mt-[12px] drop-shadow-lg diwali-glow">
+                                        Udaan
+                                    </h1>
+                                </div>
+
+                                <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl font-semibold drop-shadow-md">
+                                    Sapno ki Udaan Studyparcham ke sath.
+                                </p>
+
+                                {/* Main Buttons */}
+                                <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 max-w-4xl w-full">
+                                    
+<a 
+    href="#platforms" 
+    onClick={(e) => {
+        e.preventDefault();
+        const target = document.getElementById('platform-cards');
+        if (target) {
+            // Calculates the top of the cards and subtracts 120px to keep the heading visible
+            const scrollPosition = target.getBoundingClientRect().top + window.scrollY - 120;
+            window.scrollTo({
+                top: scrollPosition,
+                behavior: 'smooth'
+            });
+        }
+    }}
+    className="w-full sm:w-auto group flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/30 font-semibold hover:bg-white/30 transition-all cursor-pointer shadow-lg hover:shadow-amber-500/20"
+>
+    🚀 Explore Platforms/Apps
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300">
+        <line x1="5" y1="19" x2="19" y2="5"></line>
+        <polyline points="10 5 19 5 19 14"></polyline>
+    </svg>
+</a>
+
+                                    
+                                    <a href="https://t.me/+KPdefsHsq5VkODBl" className="w-full sm:w-auto group flex items-center justify-center gap-2 px-8 py-3 rounded-full text-gray-900 bg-gradient-to-r from-amber-200 to-white hover:from-white hover:to-amber-100 transition-colors font-semibold shadow-lg">
+                                        Join Telegram
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300">
+                                            <line x1="5" y1="19" x2="19" y2="5"></line>
+                                            <polyline points="10 5 19 5 19 14"></polyline>
+                                        </svg>
+                                    </a>
+                                    
+                                    <a 
+                                        href="appearance"
+                                        onClick={() => localStorage.removeItem('sp_preferred_appearance')}
+                                        className="w-full sm:w-auto px-8 py-3 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/30 font-semibold hover:bg-white/30 transition-all text-center"
+                                    >
+                                        Choose Appearance
+                                    </a>
+
+                                </div>
+                            </main>
+                        </section>
+
+                        {/* Integrated Transparent Platforms Section */}
+                        <section id="platforms" className="py-24 px-6 relative z-10 min-h-screen flex flex-col justify-center">
+                            <div className="max-w-7xl mx-auto w-full">
+                                
+                                <div className="text-center mb-16 reveal">
+                                    <div className="flex justify-center items-center gap-4 mb-2">
+                                        <RealisticDiya className="scale-75 hidden sm:inline-flex" />
+                                        <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight drop-shadow-md">Elite Academic Portals</h2>
+                                        <RealisticDiya className="scale-75 hidden sm:inline-flex" />
+                                    </div>
+                                    <p className="text-lg text-white/80 max-w-2xl mx-auto drop-shadow-sm">Direct access to dedicated, premium-tier academic environments. Fully unlocked and structured for your success.</p>
+                                    <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mx-auto mt-6 rounded shadow-[0_0_15px_rgba(212,175,55,0.8)]"></div>
+                                </div>
+                                
+                                <div id="platform-cards" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                    {/* PW Card */}
+                                    <div className="reveal bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-blue-500 shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/JRm7BVV3/file-00000000e590820b902af6a255a06b59.png" alt="PW Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">PW</h3>
+                                            <p className="text-white/80 text-center mb-8">Advanced physics, chemistry, and high-level science modules for rigorous preparation.</p>
+                                        </div>
+                                        <a href="https://pw.studyparcham.in" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-white hover:text-black transition-colors text-center">Access Portal</a>
+                                    </div>
+                                    
+                                    {/* Pi Card */}
+                                      <div className="reveal bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-blue-500 shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/8g3T1FDM/images-1.png" alt="PW Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">Pi pro (ott)</h3>
+                                            <p className="text-white/80 text-center mb-8">pi ott, get all videos free , animation videos</p>
+                                        </div>
+                                        <a href="https://pi.studyparcham.site" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-white hover:text-black transition-colors text-center">Access Portal</a>
+                                    </div>
+                                    {/* MissionJeet Card */}
+                                    <div className="reveal delay-100 bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-[#d4af37] shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/8np6jb60/mj-final-logo.png" alt="MissionJeet Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">MissionJeet</h3>
+                                            <p className="text-white/80 text-center mb-8">100% Free JEE and NEET batches. The ultimate revolution in competitive exam cracking.</p>
+                                        </div>
+                                        <a href="https://platform.studyparcham.in/missionjeet" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-[#d4af37] hover:border-[#d4af37] hover:text-white transition-colors text-center">Access Missionjeet</a>
+                                    </div>
+
+                                    {/* Nexttoppers Card */}
+                                    <div className="reveal delay-200 bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-indigo-400 shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/dJbZq97B/2671188-1-logo.jpg" alt="Nexttoppers Parcham Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 rounded-full filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">Nexttoppers</h3>
+                                            <p className="text-white/80 text-center mb-8">Premium class batches and elite study materials curated for top board performance.</p>
+                                        </div>
+                                        <a href="https://platform.studyparcham.in/nexttoppers" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-indigo-500 hover:border-indigo-500 hover:text-white transition-colors text-center">Access Nexttoppers</a>
+                                    </div>
+                                    <div className="reveal delay-100 bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-emerald-400 shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/8Lzt5J6s/file-000000008fb082118856c417087482a9.png" alt="Snf Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 rounded filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">Science and fun</h3>
+                                            <p className="text-white/80 text-center mb-8">Boards ki taiyari with fun 😜</p>
+                                        </div>
+                                        <a href="https://platform.studyparcham.in/scienceandfun" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-emerald-500 hover:border-emerald-500 transition-colors text-center">Access Science and fun</a>
+                                    </div>
+
+                                    {/* Vibrant Academy Card */}
+                                    <div className="reveal delay-100 bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-emerald-400 shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/23PVMBKs/images.jpg" alt="Vibrant Academy Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 rounded filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">Vibrant Academy</h3>
+                                            <p className="text-white/80 text-center mb-8">Kota-level coaching resources, modular testing frameworks, and expert guidance.</p>
+                                        </div>
+                                        <a href="https://platform.studyparcham.in/vibrant" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-emerald-500 hover:border-emerald-500 transition-colors text-center">Access Vibrant Academy</a>
+                                    </div>
+
+                                    {/* Selection way Card */}
+                                    <div className="reveal delay-200 bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between border-t-4 border-t-gray-300 shadow-xl group">
+                                        <div>
+                                            <img src="https://i.ibb.co/WvwW685w/unnamed.webp" alt="Selection way Logo" className="h-20 object-contain mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 rounded filter drop-shadow-lg" />
+                                            <h3 className="text-2xl font-bold text-center text-white mb-4">Selection Way</h3>
+                                            <p className="text-white/80 text-center mb-8">Selection way coaching resources, modular testing frameworks, and expert guidance.</p>
+                                        </div>
+                                        <a href="https://platform.studyparcham.in/sway" target="_blank" className="block w-full py-3 rounded-xl text-white border border-white/40 font-semibold hover:bg-white hover:text-black transition-colors text-center">Access Selection Way</a>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<StudyParchamHero />);
+    </script>
+    <script data-cfasync="false" type="text/javascript" id="AdsCoreLoader108543" src="https://sads.adsboosters.xyz/f77c7f4811c93160bd38e953093d6655.js"></script>
+</body>
+</html>

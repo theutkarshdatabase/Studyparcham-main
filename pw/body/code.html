@@ -1,0 +1,271 @@
+<div class="cyber-grid-bg"></div>
+
+<div id="upgrade-overlay" class="upgrade-overlay">
+    <div class="upgrade-box cyber-border">
+        <div class="icon-success glitch-effect"><i class="fas fa-check-circle"></i></div>
+        <h3 class="neon-text">SYSTEM PATCHED</h3>
+        <p class="text-muted">Website fixed 🔧 All systems nominal. Video decryption may take 0-3 minutes. Standby.</p>
+        <button class="btn btn-cyber w-100" onclick="closeUpgradeOverlay()">ACKNOWLEDGE</button>
+    </div>
+</div>
+
+<div class="top-hud">
+    <div class="hud-logo" onclick="nav('home-view')">
+        <span class="glitch-text" data-text="PW ZERO">PW <span class="text-primary">ZERO</span></span>
+    </div>
+    <div class="hud-actions">
+        <div class="xp-pill" onclick="nav('profile-view')">
+            <i class="fas fa-bolt text-warning"></i> <span id="user-xp-display" class="xp-glow">0</span>
+        </div>
+        <button class="cyber-icon-btn" onclick="toggleNotifications()">
+            <i class="fas fa-bell"></i><span class="pulse-dot"></span>
+        </button>
+    </div>
+</div>
+
+<nav class="cyber-dock" id="bottom-nav-dock">
+    <button onclick="nav('home-view')" id="link-courses" class="dock-btn active">
+        <i class="fas fa-compass"></i><span>Explore</span>
+    </button>
+    <button onclick="nav('study-view')" id="link-study" class="dock-btn">
+        <i class="fas fa-satellite-dish"></i><span>Terminal</span>
+    </button>
+    
+    <div class="dock-center-wrapper">
+        <button onclick="nav('timer-view')" id="link-timer" class="dock-btn-center">
+            <i class="fas fa-stopwatch"></i>
+        </button>
+    </div>
+
+    <button onclick="nav('profile-view')" id="link-profile" class="dock-btn">
+        <i class="fas fa-trophy"></i><span>Ranks</span>
+    </button>
+    <button onclick="toggleMenu()" class="dock-btn">
+        <i class="fas fa-th-large"></i><span>Hub</span>
+    </button>
+</nav>
+
+<div class="cyber-menu-overlay" id="sidebar-overlay" onclick="toggleMenu()"></div>
+<div class="cyber-hub-panel" id="sidebar">
+    <div class="hub-header">
+        <h3 class="neon-text m-0">COMMAND HUB</h3>
+        <button class="cyber-icon-btn" onclick="toggleMenu()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="hub-grid">
+        <a href="javascript:void(0)" onclick="nav('auth-view')" id="link-auth" class="hub-card"><i class="fas fa-user-astronaut"></i> Login/Sync</a>
+        <a href="javascript:void(0)" onclick="nav('settings-view')" id="link-settings" class="hub-card"><i class="fas fa-cogs"></i> System Config</a>
+        <a href="javascript:void(0)" onclick="nav('contact-view')" id="link-contact" class="hub-card"><i class="fas fa-headset"></i> Comms Link</a>
+        <a href="javascript:void(0)" onclick="" id="link-pi" class="hub-card disabled"><i class="fas fa-brain"></i> Project Pi</a>
+        <a href="javascript:void(0)" onclick="window.open('Add.html', '_blank')" class="hub-card outline-primary" style="grid-column: span 2;"><i class="fas fa-plus"></i> Initialize New Batch</a>
+    </div>
+</div>
+
+<div id="app-container" class="terminal-container">
+    
+    <div id="home-view" class="view-section active-view">
+        <div class="hero-search-area">
+            <h1 class="hero-title">AWAITING INPUT...</h1>
+            <div class="cyber-search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="batch-search" class="search-bar-hologram" placeholder="Enter batch ID or query..." onkeyup="handleSearchInput()">
+            </div>
+            <span id="load-status" class="status-indicator"></span>
+        </div>
+        
+        <div class="container pb-5">
+            <div class="row g-4" id="all-batch-grid"></div>
+            <div id="load-more-container" class="text-center mt-5" style="display: none;">
+                <button class="btn btn-cyber-outline" onclick="loadNextPage()">MOUNT NEXT SECTOR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="study-view" class="view-section">
+        <div class="active-batch-hud">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="batch-selector-wrap">
+                    <div class="hud-label">ACTIVE PROTOCOL</div>
+                    <select id="enrolled-batch-select" class="cyber-dropdown" onchange="switchEnrolledBatch(this.value)"></select>
+                </div>
+                <button class="cyber-icon-btn outline" onclick="openBatchInfo()"><i class="fas fa-info"></i></button>
+            </div>
+        </div>
+        
+        <div class="offerings-grid mt-4 px-3">
+            <div class="cyber-module" onclick="openAllClasses()">
+                <i class="fas fa-tv module-icon"></i>
+                <span>Data Streams</span>
+            </div>
+            <div class="cyber-module" onclick="openAllTests()">
+                <i class="fas fa-file-signature module-icon"></i>
+                <span>Simulations</span>
+            </div>
+            <div class="cyber-module" onclick="openCommunity()">
+                <i class="fas fa-users module-icon"></i>
+                <span>Network</span>
+            </div>
+        </div>
+
+        <div class="live-section px-3 mt-4" id="live-classes-container" style="display: none;">
+            <div class="hud-label text-danger mb-3"><i class="fas fa-broadcast-tower blink"></i> INCOMING TRANSMISSIONS</div>
+            <div id="live-classes-scroll" class="horizontal-scroll-container"></div>
+            <button class="btn btn-cyber w-100 mt-4" onclick="openWeeklySchedule()">OPEN TIMELINE</button>
+        </div>
+    </div>
+
+    <div id="timer-view" class="view-section">
+        <div class="hud-title-bar">NEURAL FOCUS MODE</div>
+        <div class="container d-flex flex-column justify-content-center align-items-center" style="height: 60vh;">
+            <div class="massive-cyber-timer" id="stopwatch-display">00:00:00</div>
+            <div class="cyber-timer-controls mt-5">
+                <button class="cyber-btn-round text-success" onclick="startTimer()"><i class="fas fa-play"></i></button>
+                <button class="cyber-btn-round text-warning" onclick="pauseTimer()"><i class="fas fa-pause"></i></button>
+                <button class="cyber-btn-round text-danger" onclick="resetTimer()"><i class="fas fa-stop"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-view" class="view-section">
+        <div class="hud-title-bar">GLOBAL SYNDICATE RANKS</div>
+        <div class="container mt-4">
+            <button class="btn btn-cyber w-100 mb-4" onclick="loadLeaderboard()">PING LEADERBOARD SERVER</button>
+            <div id="leaderboard-list">
+                <div class="cyber-empty-state">Awaiting connection to syndicate database...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-view" class="view-section">
+        <div class="container mt-5" style="max-width: 400px;">
+            <div id="auth-form-container" class="cyber-glass-panel p-4 text-center">
+                <h4 class="neon-text mb-4">UPLINK ESTABLISHMENT</h4>
+                <div class="cyber-input-group mb-3">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="auth-username" class="cyber-input" placeholder="Alias (e.g. Neo123)">
+                </div>
+                <div class="cyber-input-group mb-3">
+                    <i class="fas fa-layer-group"></i>
+                    <input type="text" id="auth-class" class="cyber-input" placeholder="Sector/Class (e.g. 10)">
+                </div>
+                <div class="cyber-input-group mb-4">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="auth-password" class="cyber-input" placeholder="Passcode">
+                </div>
+                
+                <button class="btn btn-cyber w-100 mb-3" onclick="handleAuth('login')">INITIALIZE LOGIN</button>
+                <button class="btn btn-cyber-outline w-100" onclick="handleAuth('signup')">FORGE NEW IDENTITY</button>
+                <p id="auth-status" class="mt-3 text-danger fw-bold terminal-font"></p>
+            </div>
+
+            <div id="profile-edit-container" class="cyber-glass-panel p-4 text-center" style="display: none;">
+                <h4 class="neon-text mb-3">IDENTITY MATRIX</h4>
+                
+                <div class="avatar-hexagon mx-auto mb-4" id="edit-avatar-preview">
+                    <i class="fas fa-user-astronaut"></i>
+                </div>
+                
+                <input type="file" id="edit-avatar-file" class="cyber-file-input mb-3" accept="image/*" onchange="compressAndUploadImage(event)">
+                <input type="hidden" id="edit-avatar-url">
+
+                <input type="text" id="edit-username" class="cyber-input mb-3 text-center" placeholder="Alias" oninput="updateAvatarPreview()">
+                <input type="text" id="edit-class" class="cyber-input mb-4 text-center" placeholder="Sector/Class">
+                
+                <button class="btn btn-cyber w-100 mb-3" onclick="updateProfileDetails()">OVERWRITE DATA</button>
+                <button class="btn btn-cyber-danger w-100" onclick="auth.signOut(); nav('home-view');">SEVER CONNECTION</button>
+                <p id="edit-status" class="mt-3 text-success fw-bold terminal-font"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-view" class="view-section">
+        <div class="hud-title-bar"><button class="back-btn" onclick="nav('home-view')"><i class="fas fa-chevron-left"></i></button> SYSTEM CONFIG</div>
+        <div class="container mt-4 pb-5">
+            <div class="cyber-list-card mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold text-primary">Darkroom Protocol</div>
+                        <small class="text-muted">Force absolute black levels</small>
+                    </div>
+                    <input class="cyber-switch" type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)" checked>
+                </div>
+            </div>
+            
+            <div class="cyber-list-card mb-4">
+                <div class="fw-bold text-primary mb-2">HUD Density</div>
+                <input type="range" class="cyber-slider" id="compactModeSlider" min="65" max="100" step="5" value="100" oninput="adjustLayoutScale(this.value)">
+                <div class="text-end text-muted mt-1" id="layoutScaleValue">100%</div>
+            </div>
+            
+            <button class="btn btn-cyber-danger w-100 py-3" onclick="clearAppData()"><i class="fas fa-biohazard me-2"></i> PURGE LOCAL MEMORY</button>
+        </div>
+    </div>
+    
+    <div id="contact-view" class="view-section">...</div>
+    <div id="weekly-schedule-view" class="view-section">...</div>
+    <div id="community-view" class="view-section">...</div>
+    <div id="all-classes-view" class="view-section">...</div>
+    <div id="chapters-view" class="view-section">...</div>
+    <div id="content-view" class="view-section">...</div>
+    <div id="all-tests-view" class="view-section">...</div>
+
+</div> <div class="notif-panel cyber-glass-panel" id="notif-panel">
+    <div class="hub-header">
+        <h3 class="neon-text m-0">ALERTS</h3>
+        <button class="cyber-icon-btn" onclick="toggleNotifications()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-3 border-bottom border-dark">
+        <select class="cyber-dropdown w-100 mb-2" id="notif-batch-select" onchange="switchEnrolledBatch(this.value)"></select>
+        <button class="btn btn-cyber-outline btn-sm w-100" onclick="markAllRead()">PURGE UNREAD</button>
+    </div>
+    <div id="notif-content-area" class="p-2 overflow-auto" style="flex-grow: 1;">
+        <ul class="notif-list" id="notif-list-today"></ul>
+        <ul class="notif-list" id="notif-list-older"></ul>
+    </div>
+</div>
+
+<div class="modal-overlay" id="batch-info-modal" onclick="closeModalOnOutsideClick(event, 'batch-info-modal')">
+    <div class="cyber-bottom-sheet">
+        <button class="sheet-close-btn" onclick="closeModal('batch-info-modal')"><i class="fas fa-times"></i></button>
+        <div id="batch-info-content"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="teacher-details-modal" onclick="closeModalOnOutsideClick(event, 'teacher-details-modal')">
+    <div class="cyber-bottom-sheet">
+        <button class="sheet-close-btn" onclick="closeModal('teacher-details-modal')"><i class="fas fa-times"></i></button>
+        <div id="teacher-details-content"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="notes-modal" onclick="closeModalOnOutsideClick(event, 'notes-modal')">
+    <div class="cyber-bottom-sheet">
+        <button class="sheet-close-btn" onclick="closeModal('notes-modal')"><i class="fas fa-times"></i></button>
+        <h4 class="neon-text mb-4">DATA PACKETS (ATTACHMENTS)</h4>
+        <div id="notes-modal-content"></div>
+    </div>
+</div>
+
+<div class="ai-drone-fab" id="ai-fab-btn">
+    <div class="drone-core"></div>
+    <i class="fas fa-robot text-dark" style="z-index: 2; font-size: 1.5rem;"></i>
+</div>
+
+<div class="ai-window cyber-glass-panel" id="ai-window">
+    <div class="hub-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-microchip text-primary"></i>
+            <div>
+                <div class="fw-bold text-white">PW ZERO CORE</div>
+                <div style="font-size: 0.65rem; color: var(--success); letter-spacing: 1px;">AI UPLINK ACTIVE</div>
+            </div>
+        </div>
+        <button class="cyber-icon-btn" onclick="toggleAIChat()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-chat-box terminal-scroll" id="ai-chat-box">
+        <div class="ai-msg bot">System initialized. Awaiting user query...</div>
+    </div>
+    <div class="ai-input-area border-top border-dark p-3 d-flex gap-2">
+        <input type="text" id="ai-input-field" class="cyber-input flex-grow-1" placeholder="Enter command..." onkeypress="if(event.key === 'Enter') sendToAI()">
+        <button class="btn btn-cyber" id="ai-send-btn" onclick="sendToAI()"><i class="fas fa-terminal"></i></button>
+    </div>
+</div>

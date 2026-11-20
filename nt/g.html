@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Base64 AES Decryptor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        :root { --primary: #3b82f6; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --success: #10b981; --error: #ef4444; }
+        body { background: var(--bg); color: var(--text); font-family: monospace; padding: 20px; margin: 0; font-size: 14px; }
+        h2 { color: var(--primary); text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #94a3b8; }
+        textarea, input { width: 100%; padding: 10px; background: #000; border: 1px solid #334155; color: var(--success); border-radius: 6px; font-family: monospace; box-sizing: border-box; }
+        .btn { background: var(--primary); color: #fff; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        #output { background: var(--card); padding: 15px; border-radius: 8px; border-left: 4px solid var(--primary); margin-top: 20px; white-space: pre-wrap; word-wrap: break-word; min-height: 100px; }
+    </style>
+</head>
+<body>
+
+    <h2>Simple Base64 Decryptor</h2>
+
+    <div class="input-group">
+        <label>Encrypted Payload:</label>
+        <textarea id="payload" rows="4">1w4G9Kb57DBODgdywH7Wal/SU5QXm42Fp+t9qFY7ni7cQ4c8RGqS2mSs15HN4qZpEOcRFJ2IPQeB/vzW7qEDccQFiNCvNlnAAoUD7B7ez8dRARC6NNNJcEfCP2wb/jQgPgowqhMKcQNCrOuVkw92hb9RFaTm+wua20/HWBxnaNzSRaB9wCwHgwAuJvAsikM+X8aL0dOIqGbE4JB1JhGhjpdYMenSeUzAqZ4D/esnSkCzMkcfTV5YHZm6Xg1yaxaDmhWvFow/J1GcAELIpX7rx685gdxK6JC4W5ij/CpPuXYyrzp11qamO6KryXcLntKDrtsjp21hQj1gXwhkuMh0XblXFIGLxCvcyNP4qLkr0tFXoCiKc+L7VyDagyPUGVKkBR903XgAtMYdzILq2+Xh1UK1IdC5y1X4l9svgnxDgY2fmcScAJIpePVQezTTAH1cv2tcRF3wyEKh9XelaU2kFaXuyQHqzDAJUKu8RxQ9bWEHF31dEwvOt2Mu2GpDh896noHFK2wxbS+wlkata5XWt12rN1aiODhKOKAdZc3wUL6I1eVXkLxO0JVu793c2XKOG0USXAXxCwNcH4/aevJmBwqEyjSjpb9rvHnCa0JstIaeJekQ9CPrPUmLEZX/y2TU8p4HmiZBm+cgsVofBb9p2Ew+V8a1D+nEd3BBu3wJT8C0ELQNbZeteZRMxPKZIEXSeJSJ5HWNk//pNK5x5rhEOWkGorZTWmjtlLTxWY89CsvnFRIAgFGWI0t8qcbCoZoIZl17QvtEj90/+pE1o/boccJaYdC7ch6eCCN09o7udyFk+Cmx00by76AxQ2HXbesjBPNBlCeM8iOPFeJx6DfLTCJG+z5bv5yfMvZvfbxthT/5YbzqSabB1P8KBDXXZDDGFeoCi3QH61n6QMWrKcNnUP9VsJh+W0cqWHKM9WLgNP9hbUIADsoyD92fZPYbJ1JF5ENIGjnM72ubsroLdKjJ1WysCRgf3tBDvigIHj+tyti0KD/CFTEyY6R3NWh6M6LR2RX8qNinDHaJT7RiC6CLQw==</textarea>
+    </div>
+
+    <div class="input-group">
+        <label>Secret Key (Base64):</label>
+        <input type="text" id="secretKey" value="QVZNditHMENJZDFGYlIvUUt1VG9Zd081WEhqZm44dERQMzdKTnFaNA==">
+    </div>
+
+    <div class="input-group">
+        <label>Access Key / IV (Base64):</label>
+        <input type="text" id="accessKey" value="WEU1QzAxMjZVRzlLUVJKTjNCTDc=">
+    </div>
+
+    <button class="btn" onclick="decrypt()">Decrypt Now</button>
+
+    <div id="output">Waiting for input...</div>
+
+    <script>
+        function decrypt() {
+            const payload = document.getElementById('payload').value.trim();
+            const secretKey = document.getElementById('secretKey').value.trim();
+            const accessKey = document.getElementById('accessKey').value.trim();
+            const output = document.getElementById('output');
+
+            try {
+                output.innerHTML = "<span style='color:#38bdf8'>Processing Base64...</span>";
+
+                // Parse the Base64 keys
+                let rawKey = CryptoJS.enc.Base64.parse(secretKey);
+                let rawIv = CryptoJS.enc.Base64.parse(accessKey);
+
+                // Enforce strict byte lengths (32 bytes for Key, 16 bytes for IV)
+                // This prevents CryptoJS from crashing if the Base64 string contains too much data
+                rawKey.sigBytes = 32; 
+                rawIv.sigBytes = 16;  
+
+                // Decrypt using standard CBC
+                const decrypted = CryptoJS.AES.decrypt(payload, rawKey, {
+                    iv: rawIv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+
+                // Convert bytes to string
+                const resultStr = decrypted.toString(CryptoJS.enc.Utf8);
+
+                if (!resultStr) {
+                    throw new Error("Decryption returned blank. Base64 strings parsed successfully, but the AES algorithm rejected the mathematical combination.");
+                }
+
+                // Check if it's JSON
+                try {
+                    const jsonObj = JSON.parse(resultStr);
+                    output.style.borderLeftColor = 'var(--success)';
+                    output.innerHTML = `<span style="color:var(--success); font-weight:bold;">✅ SUCCESS!</span><br><br>${JSON.stringify(jsonObj, null, 2)}`;
+                } catch(e) {
+                    output.style.borderLeftColor = 'var(--success)';
+                    output.innerHTML = `<span style="color:var(--success); font-weight:bold;">✅ DECRYPTED (Raw String):</span><br><br>${resultStr}`;
+                }
+
+            } catch (err) {
+                output.style.borderLeftColor = 'var(--error)';
+                output.innerHTML = `<span style="color:var(--error); font-weight:bold;">❌ DECRYPTION FAILED</span><br><br>${err.message}`;
+                
+                // Fallback attempt: What if they meant treating the Base64 string as a raw UTF8 password?
+                try {
+                    const fallbackDecrypted = CryptoJS.AES.decrypt(payload, CryptoJS.enc.Utf8.parse(secretKey.substring(0,32)), {
+                        iv: CryptoJS.enc.Utf8.parse(accessKey.substring(0,16)),
+                        mode: CryptoJS.mode.CBC
+                    });
+                    const fallbackStr = fallbackDecrypted.toString(CryptoJS.enc.Utf8);
+                    if (fallbackStr) {
+                         output.innerHTML += `<br><br><span style="color:#f59e0b">Wait! Fallback successful! They used the raw Base64 string text as the key:</span><br>${fallbackStr}`;
+                    }
+                } catch(e2) {}
+            }
+        }
+    </script>
+</body>
+</html>

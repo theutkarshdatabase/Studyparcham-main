@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/gatekeeper.js?v=8578900937"></script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>StudyParcham | Web Decryptor & Downloader</title>
+    
+    <link rel="icon" href="https://i.ibb.co/0pBxmrvs/60168-removebg-preview-3.png" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background-color: #0f172a; 
+            color: #f8fafc; 
+            font-family: 'Inter', sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh;
+            margin: 0;
+        }
+        .dl-container {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .icon-box {
+            width: 80px; height: 80px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+        .video-title { font-weight: 800; font-size: 1.2rem; margin-bottom: 8px; word-wrap: break-word; color: #fff; line-height: 1.3;}
+        .warning-text { font-size: 0.8rem; color: #94a3b8; margin-bottom: 20px; line-height: 1.5; background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155;}
+        
+        .form-select {
+            background-color: #0f172a;
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .form-select:focus {
+            background-color: #0f172a;
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .btn-browser { 
+            background: #3b82f6; color: #fff; width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; border: none; font-size: 1.1rem; transition: 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .btn-browser:hover:not(:disabled) { background: #2563eb; transform: translateY(-2px); }
+        .btn-browser:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; box-shadow: none; transform: none;}
+
+        .progress-box { display: none; margin-top: 25px; text-align: left; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: #cbd5e1;}
+        .progress { height: 14px; background: #0f172a; border-radius: 8px; overflow: hidden; margin-bottom: 15px; border: 1px solid #334155;}
+        .progress-bar { background: linear-gradient(90deg, #3b82f6, #10b981); width: 0%; transition: width 0.3s ease; }
+        .status-text { font-size: 0.85rem; color: #94a3b8; font-weight: 600; text-align: center; }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;}
+        .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center;}
+        .stat-box .lbl { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin-bottom: 2px;}
+        .stat-box .val { font-size: 1rem; color: #fff; font-weight: 800; font-variant-numeric: tabular-nums;}
+    </style>
+</head>
+<body>
+
+    <div class="dl-container">
+        <div class="icon-box" id="main-icon"><i class="fas fa-unlock-alt"></i></div>
+        <div class="video-title" id="vid-title">Analyzing Stream...</div>
+        
+        <div class="warning-text">
+            <i class="fas fa-shield-alt text-primary"></i> <b>Decrypt Engine:</b> Unlocking AES-128 chunks locally. Keep this tab open.
+        </div>
+
+        <select id="quality-select" class="form-select" style="display:none;"></select>
+
+        <button class="btn-browser" id="start-btn" disabled onclick="startWebDownload()">
+            <i class="fas fa-spinner fa-spin me-2"></i> Loading Qualities...
+        </button>
+
+        <div class="progress-box" id="progress-box">
+            <div class="progress-header">
+                <span id="dl-percentage">0%</span>
+                <span id="dl-count">0 / 0 Chunks</span>
+            </div>
+            <div class="progress"><div class="progress-bar" id="dl-progress"></div></div>
+            
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="lbl">Decrypted & Saved</div>
+                    <div class="val" id="dl-size">0 MB</div>
+                </div>
+                <div class="stat-box">
+                    <div class="lbl">Errors</div>
+                    <div class="val text-danger" id="dl-errors">0</div>
+                </div>
+            </div>
+
+            <div class="status-text" id="dl-status">Initializing Engine...</div>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const streamUrl = urlParams.get('url');
+        const vidName = urlParams.get('name') || 'StudyParcham_Lecture';
+        let safeFileName = vidName.replace(/[^a-zA-Z0-9 \-_]/g, '_') + ".ts"; 
+
+        document.getElementById('vid-title').innerText = vidName.replace(/_/g, ' ');
+
+        const selectBox = document.getElementById('quality-select');
+        const startBtn = document.getElementById('start-btn');
+
+        // Helper to resolve URLs safely
+        function resolveUrl(base, relative) {
+            try { return new URL(relative, base).href; } 
+            catch (e) { return relative; }
+        }
+
+                // --- STEP 1: INITIALIZE AND FETCH QUALITIES ---
+        async function init() {
+            let currentStreamUrl = streamUrl;
+
+            if (!currentStreamUrl) {
+                document.getElementById('vid-title').innerText = "Error: Invalid Stream Link";
+                startBtn.style.display = 'none';
+                return;
+            }
+
+            // 🚀 NEW: Pimaxer Link Conversion Logic
+            if (currentStreamUrl.includes('cloudfront.net')) {
+                try {
+                    let urlParts = currentStreamUrl.split('?')[0].split('/');
+                    let videoGuid = urlParts[3]; 
+                    if (videoGuid && videoGuid.includes('-')) {
+                        currentStreamUrl = `https://stream.pimaxer.in/${videoGuid}/master.m3u8`;
+                        console.log("🔥 Rerouted to Decrypted Pimaxer Stream for Download:", currentStreamUrl);
+                    }
+                } catch (e) {
+                    console.warn("Could not parse GUID for Pimaxer conversion", e);
+                }
+            }
+
+            try {
+                let res = await fetch(currentStreamUrl);
+                if (!res.ok) throw new Error("Failed to reach master URL");
+                let text = await res.text();
+                
+                let streams = [];
+                let lines = text.split('\n');
+
+                for(let i=0; i<lines.length; i++) {
+                    if(lines[i].startsWith('#EXT-X-STREAM-INF')) {
+                        let resMatch = lines[i].match(/RESOLUTION=(\d+x\d+)/);
+                        let qualityLabel = 'Default Quality';
+                        
+                        if (resMatch) {
+                            let parts = resMatch[1].split('x');
+                            qualityLabel = parts[1] + 'p';
+                        }
+                        
+                        let nextLine = lines[i+1].trim();
+                        let absoluteUrl = resolveUrl(currentStreamUrl, nextLine);
+                        streams.push({ res: qualityLabel, url: absoluteUrl });
+                    }
+                }
+
+                if (streams.length === 0) {
+                    selectBox.innerHTML = `<option value="${currentStreamUrl}">Source Stream</option>`;
+                } else {
+                    streams.forEach(s => {
+                        selectBox.innerHTML += `<option value="${s.url}">${s.res}</option>`;
+                    });
+                }
+
+                selectBox.style.display = 'block';
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<i class="fas fa-download me-2"></i> Start Download';
+
+            } catch(e) {
+                document.getElementById('vid-title').innerText = "Network/CORS Error: Cannot read stream.";
+                startBtn.innerHTML = '<i class="fas fa-times me-2"></i> Error';
+                console.error(e);
+            }
+        }
+
+        // --- STEP 2: AES-128 DECRYPTION HELPER ---
+        async function decryptAES128(encryptedBuffer, keyBuffer, ivBuffer) {
+            const cryptoKey = await crypto.subtle.importKey(
+                "raw", keyBuffer, { name: "AES-CBC" }, false, ["decrypt"]
+            );
+            return await crypto.subtle.decrypt(
+                { name: "AES-CBC", iv: ivBuffer }, cryptoKey, encryptedBuffer
+            );
+        }
+
+        // Generates an IV from the sequence number if one isn't provided in the M3U8
+        function getIVFromSequence(sequenceNumber) {
+            const iv = new Uint8Array(16);
+            const dataView = new DataView(iv.buffer);
+            dataView.setUint32(12, sequenceNumber, false);
+            return iv;
+        }
+
+        let isDownloading = false;
+
+        // --- STEP 3: MAIN DOWNLOAD & DECRYPT LOGIC ---
+        async function startWebDownload() {
+            if (isDownloading) return;
+            isDownloading = true;
+
+            const targetPlaylistUrl = selectBox.value;
+            selectBox.disabled = true;
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Processing...';
+            
+            document.getElementById('progress-box').style.display = 'block';
+
+            try {
+                updateUI(5, "Fetching Video Segments...", 0, 0);
+                
+                let plRes = await fetch(targetPlaylistUrl);
+                if (!plRes.ok) throw new Error("Failed to read video segments.");
+                let plText = await plRes.text();
+                
+                // Parse chunks and keys
+                let lines = plText.split('\n');
+                let chunks = [];
+                let currentKeyUrl = null;
+                let currentIV = null;
+                let sequenceNumber = 0;
+
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (!line) continue;
+
+                    if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
+                        sequenceNumber = parseInt(line.split(':')[1]);
+                    } 
+                    else if (line.startsWith('#EXT-X-KEY:')) {
+                        // Extract Key URL and IV
+                        let methodMatch = line.match(/METHOD=([^,]+)/);
+                        if (methodMatch && methodMatch[1] === 'AES-128') {
+                            let uriMatch = line.match(/URI="([^"]+)"/);
+                            if (uriMatch) {
+                                currentKeyUrl = resolveUrl(targetPlaylistUrl, uriMatch[1]);
+                                
+                                // Check for IV. If none, use sequence number later.
+                                let ivMatch = line.match(/IV=(0x[0-9a-fA-F]+)/i);
+                                if (ivMatch) {
+                                    let hexStr = ivMatch[1].substring(2);
+                                    let ivArray = new Uint8Array(16);
+                                    for (let j = 0; j < 16; j++) {
+                                        ivArray[j] = parseInt(hexStr.substring(j * 2, j * 2 + 2), 16);
+                                    }
+                                    currentIV = ivArray;
+                                } else {
+                                    currentIV = null;
+                                }
+                            }
+                        }
+                    } 
+                    else if (!line.startsWith('#')) {
+                        chunks.push({
+                            url: resolveUrl(targetPlaylistUrl, line),
+                            keyUrl: currentKeyUrl,
+                            iv: currentIV ? currentIV : getIVFromSequence(sequenceNumber),
+                            seq: sequenceNumber
+                        });
+                        sequenceNumber++;
+                    }
+                }
+
+                let totalChunks = chunks.length;
+                if (totalChunks === 0) throw new Error("No video segments found.");
+
+                updateUI(10, `Unlocking & Downloading ${totalChunks} chunks...`, 0, totalChunks);
+                
+                // Cache for downloaded decryption keys so we don't spam the server
+                let keyCache = {};
+
+                let downloadedBuffers = new Array(totalChunks);
+                const MAX_CONCURRENT_DOWNLOADS = 10; // Reduced to 4 to prevent overwhelming the browser crypto engine
+                let currentIndex = 0;
+                let completedChunks = 0;
+                let errorCount = 0;
+                let totalBytesDownloaded = 0;
+
+                async function downloadWorker() {
+                    while (currentIndex < totalChunks) {
+                        let idx = currentIndex++;
+                        let chunkData = chunks[idx];
+                        let retries = 3;
+                        let success = false;
+
+                        while (retries > 0 && !success) {
+                            try {
+                                // 1. Fetch the encrypted chunk
+                                let r = await fetch(chunkData.url);
+                                if (!r.ok) throw new Error("Chunk Fetch Error " + r.status);
+                                let encryptedBuffer = await r.arrayBuffer();
+
+                                let finalBuffer = encryptedBuffer;
+
+                                // 2. If it's encrypted, decrypt it
+                                if (chunkData.keyUrl) {
+                                    // Fetch key if not cached
+                                    if (!keyCache[chunkData.keyUrl]) {
+                                        let keyRes = await fetch(chunkData.keyUrl);
+                                        if (!keyRes.ok) throw new Error("Key Fetch Error (CORS or Auth)");
+                                        keyCache[chunkData.keyUrl] = await keyRes.arrayBuffer();
+                                    }
+                                    
+                                    // Decrypt
+                                    finalBuffer = await decryptAES128(encryptedBuffer, keyCache[chunkData.keyUrl], chunkData.iv);
+                                }
+
+                                downloadedBuffers[idx] = finalBuffer;
+                                totalBytesDownloaded += finalBuffer.byteLength;
+                                completedChunks++;
+                                success = true;
+                                
+                                let percent = 10 + Math.floor((completedChunks / totalChunks) * 85);
+                                let mbSize = (totalBytesDownloaded / (1024 * 1024)).toFixed(1);
+                                updateUI(percent, `Decrypting chunks...`, completedChunks, totalChunks, mbSize, errorCount);
+
+                            } catch(e) {
+                                retries--;
+                                if (retries === 0) {
+                                    errorCount++;
+                                    console.error(`Chunk ${idx} failed permanently:`, e);
+                                    updateUI(null, null, null, null, null, errorCount);
+                                    if(e.message.includes("Key Fetch Error")) {
+                                         throw new Error("Cannot fetch decryption key. The server requires specific authorization or is blocking CORS. A pure browser script cannot bypass this.");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                let workers = [];
+                for (let i = 0; i < Math.min(MAX_CONCURRENT_DOWNLOADS, totalChunks); i++) {
+                    workers.push(downloadWorker());
+                }
+                await Promise.all(workers);
+
+                if (completedChunks === 0) throw new Error("All chunks failed. Check your connection or server restrictions.");
+
+                updateUI(98, "Stitching unlocked video... (Browser may freeze)", totalChunks, totalChunks);
+                await new Promise(r => setTimeout(r, 100));
+
+                let validBuffers = downloadedBuffers.filter(b => b !== undefined);
+                let finalBlob = new Blob(validBuffers, { type: 'video/mp2t' });
+                let finalObjectUrl = URL.createObjectURL(finalBlob);
+                
+                updateUI(100, "Download Complete! Saved as .ts");
+                document.getElementById('main-icon').innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+                document.getElementById('main-icon').style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.4)';
+                
+                let downloadAnchor = document.createElement('a');
+                downloadAnchor.href = finalObjectUrl;
+                downloadAnchor.download = safeFileName;
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+
+                startBtn.innerHTML = '<i class="fas fa-check"></i> Downloaded';
+                startBtn.classList.replace('btn-browser', 'btn-success');
+                
+                setTimeout(() => { URL.revokeObjectURL(finalObjectUrl); }, 30000);
+
+            } catch(e) {
+                console.error(e);
+                alert("Download Engine Error: " + e.message);
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<i class="fas fa-redo me-2"></i> Retry Download';
+                document.getElementById('dl-status').innerHTML = `<span class="text-danger"><i class="fas fa-exclamation-triangle"></i> Failed</span>`;
+                isDownloading = false;
+            }
+        }
+
+        function updateUI(percent, text, completed, total, mbSize, errors) {
+            if (percent !== null) {
+                document.getElementById('dl-progress').style.width = percent + '%';
+                document.getElementById('dl-percentage').innerText = percent + '%';
+            }
+            if (text !== null) document.getElementById('dl-status').innerText = text;
+            if (completed !== null && total !== null) document.getElementById('dl-count').innerText = `${completed} / ${total} Chunks`;
+            if (mbSize !== null && mbSize !== undefined) document.getElementById('dl-size').innerText = `${mbSize} MB`;
+            if (errors !== null && errors !== undefined) document.getElementById('dl-errors').innerText = errors;
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

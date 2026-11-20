@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>
+        // Start Eruda immediately before the page even finishes loading
+        eruda.init({
+            defaults: {
+                displaySize: 45,
+                theme: 'dark'
+            }
+        });
+    </script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>pw zero | Player</title>
+    
+    <link rel="icon" href="https://i.ibb.co/svXfcmJr" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.3.6/shaka-player.compiled.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
+    <script src="core.js?v=4"></script>
+    
+    <style>
+        :root { --pw-purple: #3b82f6; --pw-bg: #000000; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent;}
+        body, html { margin: 0; padding: 0; background-color: var(--pw-bg); position: fixed; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden; color: #fff; width: 100%; height: 100%;}
+        
+        .video-wrapper { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; }
+        video { width: 100%; height: 100%; object-fit: contain; outline: none; }
+
+        /* LOADER & ERRORS */
+        .loader-overlay { position: absolute; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 50; }
+        .spinner-ring { width: 45px; height: 45px; border: 4px solid rgba(59, 130, 246, 0.2); border-radius: 50%; border-top-color: var(--pw-purple); animation: spin 1s infinite; margin-bottom: 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .status-text { color: #cbd5e1; font-weight: 600; font-size: 0.95rem; text-align: center; padding: 0 20px;}
+        .error-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); border: 1px solid #ef4444; padding: 20px; border-radius: 12px; text-align: center; color: #ef4444; font-weight: 700; z-index: 40; display: none; width: 80%; max-width: 400px; word-break: break-word;}
+
+        /* CONTROLS OVERLAY */
+        .controls-overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; background: rgba(0,0,0,0.4); opacity: 1; transition: opacity 0.3s ease; }
+        .controls-overlay.hidden { opacity: 0; pointer-events: none; }
+
+        .top-bar { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); }
+        .top-left { display: flex; align-items: center; gap: 20px; width: 70%;}
+        .back-btn { font-size: 1.4rem; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .video-title { font-weight: 600; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,0.8);}
+        .top-icons { display: flex; gap: 25px; font-size: 1.3rem; text-shadow: 0 1px 3px rgba(0,0,0,0.8);}
+        .icon-btn { cursor: pointer; transition: 0.2s;} .icon-btn:hover { color: var(--pw-purple); }
+
+        .center-area { flex-grow: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;}
+        .play-pause-center { width: 65px; height: 65px; background: rgba(0,0,0,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; transition: 0.2s; backdrop-filter: blur(4px); padding-left: 5px;}
+        .play-pause-center.paused { padding-left: 0; }
+
+        .bottom-gradient { padding: 40px 15px 15px 15px; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%); display: flex; flex-direction: column; width: 100%; position: absolute; bottom: 0; }
+        .time-display { font-size: 0.8rem; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-bottom: 8px; font-variant-numeric: tabular-nums; letter-spacing: 0.5px;}
+        
+        .progress-wrapper { position: relative; width: 100%; height: 20px; display: flex; align-items: center; cursor: pointer; margin-bottom: 10px;}
+        .progress-track { width: 100%; height: 4px; background: rgba(255,255,255,0.3); position: relative; border-radius: 2px;}
+        .progress-fill { height: 100%; background: var(--pw-purple); width: 0%; position: relative; border-radius: 2px;}
+        .slide-marker { position: absolute; top: -2px; width: 8px; height: 8px; background: #fef08a; border-radius: 50%; transform: translateX(-50%); z-index: 2; box-shadow: 0 0 4px rgba(0,0,0,0.8);}
+
+        .controls-row { display: flex; justify-content: space-between; align-items: center; }
+        .controls-left { display: flex; align-items: center; gap: 20px; }
+        .controls-right { display: flex; align-items: center; gap: 20px; }
+
+        .play-btn { font-size: 1.4rem; cursor: pointer; width: 20px; text-align: center; }
+        .skip-btn { position: relative; font-size: 1.6rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .skip-text { position: absolute; font-size: 0.55rem; font-weight: 800; top: 50%; left: 50%; transform: translate(-50%, -40%); }
+        .vol-btn, .gear-btn, .chat-btn, .fullscreen-btn { font-size: 1.3rem; cursor: pointer; transition: 0.2s;}
+        .vol-btn:hover, .gear-btn:hover, .chat-btn:hover, .fullscreen-btn:hover { color: var(--pw-purple); }
+
+        /* SETTINGS POPUP */
+        .settings-float { position: absolute; bottom: 65px; right: 15px; background: #18181b; border-radius: 8px; min-width: 200px; display: none; flex-direction: column; z-index: 20; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #27272a;}
+        .settings-float.active { display: flex; }
+        .float-item { padding: 12px 15px; display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 500; cursor: pointer; border-bottom: 1px solid #27272a;}
+        .float-item:hover { background: rgba(255,255,255,0.05); }
+        .float-val { color: #94a3b8; font-size: 0.85rem;}
+
+        /* PW STYLE BOTTOM SHEETS */
+        .sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; flex-direction: column; justify-content: flex-end;}
+        .sheet-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .bottom-sheet { background: #fff; width: 100%; border-radius: 20px 20px 0 0; display: none; flex-direction: column; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); color: #000; max-height: 80vh;}
+        .bottom-sheet.show { display: flex; }
+        .sheet-overlay.active .bottom-sheet.show { transform: translateY(0); }
+        
+        .sheet-handle-wrap { width: 100%; display: flex; justify-content: center; padding: 12px 0 8px 0; background: #fff; border-radius: 20px 20px 0 0;}
+        .sheet-handle { width: 40px; height: 4px; background: #d1d5db; border-radius: 2px; }
+        
+        .menu-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; padding-bottom: 20px;}
+        .menu-item { display: flex; align-items: center; gap: 15px; padding: 16px 20px; border-bottom: 1px solid #f3f4f6; font-size: 1rem; font-weight: 600; color: #1f2937; cursor: pointer;}
+        .menu-item:hover { background: #f9fafb; }
+        .menu-icon { width: 24px; text-align: center; color: var(--pw-purple); font-size: 1.1rem;}
+
+        .sheet-header { padding: 15px 20px; font-weight: 700; font-size: 1.1rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;}
+        .close-sheet { font-size: 1.2rem; color: #6b7280; cursor: pointer;}
+
+        .sheet-content { padding: 20px; overflow-y: auto; flex-grow: 1; background: #f9fafb;}
+        .timeline-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+        .slide-card { background: #fff; border-radius: 12px; overflow: hidden; cursor: pointer; border: 1px solid #e5e7eb; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column;}
+        .slide-img { width: 100%; height: 90px; object-fit: cover; background: #f3f4f6; border-bottom: 1px solid #e5e7eb;}
+        .slide-time { padding: 10px; text-align: center; font-size: 0.85rem; font-weight: 700; color: #1f2937; display: flex; align-items: center; justify-content: center; gap: 6px;}
+
+        .chat-area { flex-grow: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; background: #f3f4f6;}
+        .comment-box { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05);}
+        .c-name { font-weight: 700; font-size: 0.85rem; color: var(--pw-purple); display: flex; justify-content: space-between;}
+        .c-text { font-size: 0.95rem; color: #1f2937; margin-top: 4px; word-break: break-word;}
+    </style>
+</head>
+<body>
+
+    <div class="video-wrapper" id="video-wrapper">
+        <video id="video" playsinline></video>
+        
+        <div class="error-box" id="error-box">
+            <i class="fas fa-video-slash" style="font-size: 2rem; margin-bottom:10px;"></i><br>
+            <span id="error-text">Stream Offline</span>
+        </div>
+
+        <div class="loader-overlay" id="loader">
+            <div class="spinner-ring"></div>
+            <div class="status-text" id="status-text">Checking Database...</div>
+            <div id="loader-sub" class="text-muted mt-2" style="font-size:0.75rem;">Initializing Secure Vault</div>
+        </div>
+
+        <div class="controls-overlay" id="controls">
+            <div class="top-bar">
+                <div class="top-left">
+                    <i class="fas fa-arrow-left back-btn" onclick="window.close()"></i>
+                    <div class="video-title" id="video-title">Class Player</div>
+                </div>
+                 <div class="top-icons">
+                    <i class="fas fa-download icon-btn" id="top-dl-btn" style="display: none;" title="Download Video"></i>
+                    <i class="fas fa-ellipsis-v icon-btn" onclick="openPanel('menu-panel')"></i>
+                </div>
+            </div>
+
+            <div class="center-area" id="center-click-area">
+                <div class="play-pause-center" id="center-play-btn"><i class="fas fa-play"></i></div>
+            </div>
+
+            <div class="bottom-gradient">
+                <div class="time-display"><span id="current-time">00:00</span> / <span id="duration-time">00:00</span></div>
+                
+                <div class="progress-wrapper" id="progress-wrapper">
+                    <div class="progress-track" id="progress-track">
+                        <div class="progress-fill" id="progress-fill"></div>
+                        <div id="slide-markers"></div>
+                    </div>
+                </div>
+                
+                <div class="controls-row">
+                    <div class="controls-left">
+                        <div class="play-btn" id="play-btn" onclick="togglePlay()"><i class="fas fa-play"></i></div>
+                        <div class="skip-btn" onclick="seekVideo(-10)"><i class="fas fa-undo-alt"></i><span class="skip-text">10</span></div>
+                        <div class="skip-btn" onclick="seekVideo(10)"><i class="fas fa-redo-alt"></i><span class="skip-text">10</span></div>
+                        <div class="vol-btn" onclick="toggleMute()"><i class="fas fa-volume-up" id="vol-icon"></i></div>
+                    </div>
+                    <div class="controls-right">
+                        <div class="gear-btn" onclick="toggleSettings()"><i class="fas fa-cog"></i></div>
+                        <div class="chat-btn" onclick="openPanel('chat-panel')"><i class="fas fa-comment-alt"></i></div>
+                        <div class="fullscreen-btn" id="fullscreen-btn"><i class="fas fa-expand"></i></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-float" id="settings-float">
+                <div class="float-item" onclick="cycleSpeed()"><span>Speed</span><span class="float-val"><span id="speed-val">1x</span> <i class="fas fa-chevron-right ms-1"></i></span></div>
+                <div class="float-item" onclick="cycleQuality()"><span>Quality</span><span class="float-val"><span id="quality-val">Auto</span> <i class="fas fa-chevron-right ms-1"></i></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-overlay" onclick="closePanels(event)">
+        <div class="bottom-sheet" id="menu-panel">
+            <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+            <ul class="menu-list mt-2">
+                <li class="menu-item" onclick="openPanel('timeline-panel')"><i class="fas fa-ruler-horizontal menu-icon"></i> Timeline (Slides)</li>
+                <li class="menu-item" id="menu-notes-btn" style="display:none;" onclick="openNotes()"><i class="fas fa-file-signature menu-icon"></i> Class Notes</li>
+                <li class="menu-item" onclick="openPanel('chat-panel')"><i class="far fa-comment-dots menu-icon"></i> Comments</li>
+                <li class="menu-item" id="menu-dl-btn" style="display:none;"><i class="fas fa-download menu-icon"></i> Download Video</li>
+                <li class="menu-item" onclick="copyLink()"><i class="fas fa-link menu-icon"></i> Copy Link</li>
+            </ul>
+        </div>
+        
+        <div class="bottom-sheet" id="chat-panel" style="height: 75vh;">
+            <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+            <div class="sheet-header">Class Comments <i class="fas fa-times close-sheet" onclick="closePanels(null, true)"></i></div>
+            
+            <div class="chat-area" id="chat-messages">
+                <div class="text-center text-muted mt-4" id="chat-status"><i class="fas fa-spinner fa-spin"></i> Loading Comments...</div>
+            </div>
+            
+            <div class="text-center py-3 bg-white border-top" id="load-more-btn" style="display:none;" onclick="loadComments(true)">
+                <span class="text-primary fw-bold" style="font-size:0.9rem; cursor:pointer;"><i class="fas fa-chevron-down"></i> Load More Comments</span>
+            </div>
+        </div>
+
+        <div class="bottom-sheet" id="timeline-panel" style="height: 60vh;">
+            <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+            <div class="sheet-header">Timeline <i class="fas fa-times close-sheet" onclick="closePanels(null, true)"></i></div>
+            <div class="sheet-content">
+                <div id="timeline-grid" class="timeline-grid">
+                    <div class="text-center text-muted w-100 mt-4" id="timeline-status">Loading Slides...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // URL Parameter Extraction (Replaces PHP $_GET)
+        // ==========================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = urlParams.get('videoId') || urlParams.get('vId') || '';
+        const schId = urlParams.get('schId') || videoId;
+        const batchId = urlParams.get('batchId') || '';
+        const subjectId = urlParams.get('subjectId') || '';
+        let title = urlParams.get('title') || 'PW Lecture';
+        let vUrl = urlParams.get('vUrl') || '';
+
+        const video = document.getElementById('video');
+        const controls = document.getElementById('controls');
+        let notesPdfUrl = null;
+        let lastCommentId = '';
+        let finalSignature = ""; 
+        
+        let availableQualities = [];
+        let currentQIdx = 0; 
+        const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 10, 20];
+        let currentSIdx = 2; 
+        let hideTimeout;
+
+        function updateStatus(msg, sub = "") {
+            document.getElementById('status-text').innerText = msg;
+            if(sub) document.getElementById('loader-sub').innerText = sub;
+        }
+
+        function showError(msg) {
+            document.querySelector('.spinner-ring').style.display = 'none';
+            document.getElementById('status-text').style.color = '#ef4444';
+            document.getElementById('status-text').innerText = "Playback Engine Failed";
+            document.getElementById('loader-sub').innerText = msg;
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('error-text').innerText = msg;
+            document.getElementById('error-box').style.display = 'block';
+        }
+
+        async function initApp() {
+            if(!videoId && !vUrl) return showError("Missing URL Parameters.");
+            document.getElementById('video-title').innerText = title;
+            video.addEventListener('playing', () => {
+                document.getElementById('error-box').style.display = 'none';
+                document.getElementById('loader').style.display = 'none';
+            });
+            await loadVideoCore();
+            
+            // Pre-fetch notes availability so the menu button activates early
+            await loadNotesData(); 
+        }
+
+                        // --- SECURE PROXY FETCHER ---
+        async function fetchFromProxy(url) {
+            const params = new URLSearchParams();
+            params.append('target_url', url);
+            params.append('method', 'GET');
+            
+            let res = await fetch(`https://pw-proxy-sp.vercel.app/api/proxy`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params.toString()
+            });
+            let text = await res.text();
+            const start = text.indexOf('{');
+            const end = text.lastIndexOf('}');
+            return JSON.parse(text.substring(start, end + 1));
+        }
+
+        // --- PW CRYPTOGRAPHY ENGINES ---
+        function encodeKidForPW(hexKid) {
+            // 1. Convert 32-char hex string to 16-byte array
+            let bytes = new Uint8Array(16);
+            for (let i = 0; i < 16; i++) bytes[i] = parseInt(hexKid.substr(i * 2, 2), 16);
+            
+            // 2. Convert bytes to Base64
+            let b64 = btoa(String.fromCharCode.apply(null, bytes));
+            
+            // 3. Convert Base64 to PW's specific "00xx" hex format
+            let pwEncoded = "";
+            for(let i = 0; i < b64.length; i++) {
+                let hexChar = b64.charCodeAt(i).toString(16);
+                pwEncoded += (hexChar.length === 1 ? "000" : "00") + hexChar;
+            }
+            return pwEncoded;
+        }
+
+        function decodeOtpFromPW(base64Otp) {
+            // Decode the returned Base64 OTP back into a raw hex string for Shaka
+            let decodedStr = atob(base64Otp);
+            let hexKey = "";
+            for(let i = 0; i < decodedStr.length; i++) {
+                let hex = decodedStr.charCodeAt(i).toString(16);
+                hexKey += (hex.length === 1 ? "0" + hex : hex);
+            }
+            return hexKey.toLowerCase();
+        }
+
+        // --- DIRECT API VIDEO LOGIC ---
+        async function loadVideoCore() {
+            try {
+                updateStatus("Compiling Vault Data...", "Fetching Official Stream");
+
+                // 1. Fetch Official PW Video Data via Proxy
+                let json = await fetchFromProxy(`https://api.penpencil.co/v1/videos/${videoId}`);
+                
+                if (!json || !json.data) throw new Error("Could not extract official Video URL.");
+
+                let rawUrl = json.data.videoUrl || json.data.url;
+                finalSignature = json.data.signedUrl || "";
+
+                // 🎯 THE GOLDEN CLUE: Swap CloudFront for MediaCDN to bypass CORS completely!
+                if (rawUrl) {
+                    rawUrl = rawUrl.replace('d1d34p8vz63oiq.cloudfront.net', 'sec-prod-mediacdn.pw.live');
+                }
+
+                // Setup Downloader Button
+                const topDlBtn = document.getElementById('top-dl-btn');
+                topDlBtn.style.display = 'inline-block';
+                topDlBtn.onclick = () => {
+                    window.open(`downloader.html?url=${encodeURIComponent(rawUrl + finalSignature)}&name=${encodeURIComponent(title)}`, '_blank');
+                };
+
+                let clearKeys = {};
+
+                // 2. OFFICIAL DRM EXTRACTION (No Pwthor!)
+                if (rawUrl.includes('.mpd')) {
+                    updateStatus("Analyzing Stream...", "Extracting DRM KID");
+                    
+                    // Because we use MediaCDN, we can fetch the MPD directly without CORS errors!
+                    let mpdText = await fetch(rawUrl + finalSignature).then(r => r.text());
+                    
+                    // Find the standard CENC Key ID inside the manifest
+                    let kidMatch = mpdText.match(/cenc:default_KID="([^"]+)"/i);
+                    
+                    if (kidMatch && kidMatch[1]) {
+                        let extractedKid = kidMatch[1].replace(/-/g, '').toLowerCase();
+                        
+                        // Mathematically encode the KID just like the PW Web App
+                        let encodedKid = encodeKidForPW(extractedKid);
+
+                        updateStatus("Decrypting Stream...", "Fetching Official ClearKey");
+                        
+                        // Fetch the official OTP via Proxy (so it securely attaches your Auth Bearer token!)
+                        let otpJson = await fetchFromProxy(`https://api.penpencil.co/v1/videos/get-otp?key=${encodedKid}&isEncoded=true`);
+                        
+                        if (otpJson && otpJson.data && otpJson.data.otp) {
+                            // Decode the OTP to Hex and map it to the KID
+                            let decryptedKey = decodeOtpFromPW(otpJson.data.otp);
+                            clearKeys[extractedKid] = decryptedKey;
+                            console.log(`🔑 DRM Unlocked: ${extractedKid}:${decryptedKey}`);
+                        }
+                    }
+                }
+
+                // 3. Start Shaka Player
+                updateStatus("Initializing Player Engine...", "Connecting to CDN");
+                await startShaka(rawUrl, clearKeys);
+
+            } catch(e) {
+                showError(e.message);
+            }
+        }
+
+        // --- SHAKA PLAYER SETUP ---
+        async function startShaka(url, keys) {
+            shaka.polyfill.installAll();
+            shakaPlayer = new shaka.Player(video);
+
+            // 🛡️ THE INTERCEPTOR: Attach CDN Signature to every video segment!
+            shakaPlayer.getNetworkingEngine().registerRequestFilter((type, request) => {
+                if (type === shaka.net.NetworkingEngine.RequestType.SEGMENT && finalSignature) {
+                    if (!request.uris[0].includes('Signature=')) {
+                        let separator = request.uris[0].includes('?') ? '&' : '?';
+                        let queryParams = finalSignature.startsWith('?') ? finalSignature.substring(1) : finalSignature;
+                        request.uris[0] += separator + queryParams;
+                    }
+                }
+            });
+
+            // Feed the extracted Official Keys into Shaka Player's DRM Config
+            let config = { streaming: { bufferingGoal: 10 } };
+            if (Object.keys(keys).length > 0) {
+                config.drm = { clearKeys: keys };
+            }
+            shakaPlayer.configure(config);
+
+            let completeUrl = finalSignature ? (url + finalSignature) : url;
+
+            try {
+                await shakaPlayer.load(completeUrl); 
+                document.getElementById('loader').style.display = 'none';
+                
+                // Setup Quality Control
+                let tracks = shakaPlayer.getVariantTracks();
+                availableQualities = [...new Set(tracks.map(t => t.height))].filter(Boolean).sort((a,b) => b - a);
+                availableQualities.unshift(0); // 0 = Auto
+                
+                video.play().then(_ => togglePlayUI(true)).catch(error => togglePlayUI(false));
+                
+            } catch (e) { 
+                throw new Error("Playback Failed: " + (e.message || e.code));
+            }
+        }
+
+        // --- QUALITY SWITCHER ---
+        function cycleQuality() {
+            if(!window.hlsPlayer || availableQualities.length === 0) return;
+            currentQIdx = (currentQIdx + 1) % availableQualities.length;
+            let q = availableQualities[currentQIdx];
+            
+            if (q === 0) {
+                window.hlsPlayer.currentLevel = -1; // -1 triggers Auto Quality in HLS.js
+                document.getElementById('quality-val').innerText = 'Auto';
+            } else {
+                let levelIndex = window.hlsPlayer.levels.findIndex(l => l.height === q);
+                if(levelIndex !== -1) {
+                    window.hlsPlayer.currentLevel = levelIndex;
+                    document.getElementById('quality-val').innerText = q + 'p';
+                }
+            }
+        }
+
+        function togglePlayUI(isP) {
+            let icon = isP ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play" style="margin-left:4px;"></i>';
+            document.getElementById('play-btn').innerHTML = icon;
+            document.getElementById('center-play-btn').innerHTML = icon;
+            if(isP) document.getElementById('center-play-btn').classList.add('paused');
+            else document.getElementById('center-play-btn').classList.remove('paused');
+        }
+
+        function togglePlay() {
+            if(video.paused) { video.play(); togglePlayUI(true); }
+            else { video.pause(); togglePlayUI(false); }
+        }
+
+        // ==========================================
+        // OVERLAY VISIBILITY & AUTO-HIDE LOGIC
+        // ==========================================
+        
+        function showControls() {
+            controls.classList.remove('hidden');
+            startHideTimer();
+        }
+
+        function hideControls() {
+            if(document.getElementById('sheet-overlay').classList.contains('active')) return;
+            
+            controls.classList.add('hidden');
+            document.getElementById('settings-float').classList.remove('active');
+        }
+
+        function startHideTimer() {
+            clearTimeout(hideTimeout);
+            if (!video.paused) {
+                hideTimeout = setTimeout(hideControls, 3500); 
+            }
+        }
+
+        function toggleControls() {
+            if (controls.classList.contains('hidden')) {
+                showControls();
+            } else {
+                hideControls();
+            }
+        }
+
+        document.getElementById('video-wrapper').addEventListener('mousemove', () => {
+            if (!controls.classList.contains('hidden')) {
+                startHideTimer(); 
+            }
+        });
+
+        document.getElementById('center-click-area').addEventListener('click', (e) => {
+            document.getElementById('settings-float').classList.remove('active');
+            
+            if (e.target.closest('#center-play-btn')) {
+                togglePlay();
+                showControls(); 
+            } else {
+                toggleControls();
+            }
+        });
+
+        video.addEventListener('click', () => {
+            document.getElementById('settings-float').classList.remove('active');
+            toggleControls();
+        });
+
+        video.addEventListener('play', startHideTimer);
+        video.addEventListener('pause', () => {
+            clearTimeout(hideTimeout);
+            controls.classList.remove('hidden');
+        });
+
+        function seekVideo(sec) { video.currentTime += sec; }
+        function toggleMute() {
+            video.muted = !video.muted;
+            document.getElementById('vol-icon').className = video.muted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+        }
+
+        document.getElementById('fullscreen-btn').addEventListener('click', () => {
+            const c = document.getElementById('video-wrapper');
+            if (!document.fullscreenElement) {
+                if (c.requestFullscreen) c.requestFullscreen();
+                else if (c.webkitRequestFullscreen) c.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        });
+
+        function formatTimeNum(sec) {
+            if(isNaN(sec) || !isFinite(sec)) return "00:00";
+            let h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+            return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        }
+
+        video.addEventListener('timeupdate', () => {
+            let curr = video.currentTime, dur = video.duration;
+            document.getElementById('current-time').innerText = formatTimeNum(curr);
+            document.getElementById('duration-time').innerText = formatTimeNum(dur);
+            if(dur > 0) document.getElementById('progress-fill').style.width = ((curr / dur) * 100) + '%';
+        });
+
+        document.getElementById('progress-wrapper').addEventListener('click', (e) => {
+            if(!video.duration) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            video.currentTime = ((e.clientX - rect.left) / rect.width) * video.duration;
+        });
+
+        function closePanels(e, force = false) {
+            if(force || (e && e.target.id === 'sheet-overlay')) {
+                document.getElementById('sheet-overlay').classList.remove('active');
+                document.querySelectorAll('.bottom-sheet').forEach(p => p.classList.remove('show'));
+            }
+        }
+
+        function toggleSettings() { document.getElementById('settings-float').classList.toggle('active'); }
+        function copyLink() { navigator.clipboard.writeText(window.location.href); alert("Video Link Copied!"); closePanels(null, true); }
+        
+        function cycleSpeed() {
+            currentSIdx = (currentSIdx + 1) % speeds.length;
+            video.playbackRate = speeds[currentSIdx];
+            document.getElementById('speed-val').innerText = speeds[currentSIdx] + 'x';
+        }
+
+        // ==========================================
+        // UI DATA FETCHING (SLIDES, COMMENTS & NOTES via CORE ENGINE)
+        // ==========================================
+        
+        async function loadNotesData() {
+            if(!batchId || !schId || !subjectId) return;
+            try {
+                let contentData = await ParchamCore('pw_sch_cntnt', { batchId: batchId, subjectId: subjectId, skip: 0, limit: 100, contentType: 'ALL', tagId: '' });
+                if (contentData && contentData.data) {
+                    let targetItem = contentData.data.find(x => {
+                        let d = x.data || x;
+                        return x._id === schId || d._id === schId || d.videoDetails?._id === schId || d.videoDetails?.id === schId;
+                    });
+                    if (targetItem) {
+                        let d = targetItem.data || targetItem;
+                        if(d.homeworkIds && d.homeworkIds.length > 0 && d.homeworkIds[0].attachmentIds && d.homeworkIds[0].attachmentIds.length > 0) {
+                            let att = d.homeworkIds[0].attachmentIds[0];
+                            notesPdfUrl = (att.baseUrl || "https://static.pw.live/") + (att.key || "");
+                            document.getElementById('menu-notes-btn').style.display = 'flex';
+                            return;
+                        }
+                    }
+                }
+                document.getElementById('menu-notes-btn').style.display = 'none';
+            } catch(e) { 
+                console.warn("Failed to load notes data"); 
+                document.getElementById('menu-notes-btn').style.display = 'none';
+            }
+        }
+
+        function openNotes() {
+            closePanels(null, true);
+            if(notesPdfUrl) {
+                window.open(notesPdfUrl, '_blank');
+            } else {
+                alert("Notes are not available for this class yet.");
+            }
+        }
+
+        let slidesLoaded = false;
+        async function loadSlides() {
+            if (slidesLoaded || !batchId || !schId || !subjectId) return;
+            document.getElementById('timeline-grid').innerHTML = '<div class="text-center text-muted w-100 mt-4" id="timeline-status"><i class="fas fa-spinner fa-spin"></i> Loading Slides...</div>';
+            
+            try {
+                let slideData = await ParchamCore('pw_slides', { batchId: batchId, subjectId: subjectId, scheduleId: schId });
+                if (slideData && slideData.data && slideData.data.slides) {
+                    renderTimelineMarkers(slideData.data.slides);
+                    slidesLoaded = true;
+                } else {
+                    document.getElementById('timeline-status').innerText = "No slides available for this class.";
+                }
+            } catch(e) {
+                document.getElementById('timeline-status').innerText = "Failed to load slides.";
+            }
+        }
+
+        function renderTimelineMarkers(slides) {
+            if(!slides || slides.length === 0) {
+                document.getElementById('timeline-status').innerText = "No slides available for this class.";
+                return;
+            }
+            const container = document.getElementById('slide-markers');
+            const grid = document.getElementById('timeline-grid');
+            
+            const renderLayout = () => {
+                let dur = video.duration;
+                if(dur <= 0 || isNaN(dur)) return;
+                
+                container.innerHTML = '';
+                grid.innerHTML = ''; 
+                
+                slides.forEach((s, idx) => {
+                    let timeVal = parseInt(s.timeStamp);
+                    let percent = (timeVal / dur) * 100;
+                    if(percent > 100) return;
+                    
+                    let m = document.createElement('div');
+                    m.className = 'slide-marker';
+                    m.style.left = percent + '%';
+                    m.onclick = (e) => { 
+                        e.stopPropagation(); 
+                        video.currentTime = timeVal; 
+                        video.play();
+                        togglePlayUI(true);
+                    };
+                    container.appendChild(m);
+                    
+                    let img = s.img?.baseUrl ? (s.img.baseUrl + s.img.key) : 'https://i.ibb.co/svXfcmJr';
+                    
+                    grid.innerHTML += `
+                        <div class="slide-card" onclick="seekAndPlay(${timeVal})">
+                            <img src="${img}" class="slide-img">
+                            <div class="slide-time"><i class="fas fa-play-circle text-danger"></i> Slide ${idx+1} (${formatTimeNum(timeVal)})</div>
+                        </div>
+                    `;
+                });
+            };
+
+            if (video.readyState >= 1) {
+                renderLayout();
+            } else {
+                video.addEventListener('loadedmetadata', renderLayout, { once: true });
+            }
+        }
+
+        let commentsLoaded = false;
+        async function loadComments(loadMore = false) {
+            let btn = document.getElementById('load-more-btn');
+            if(!schId) return;
+            
+            if(!loadMore && commentsLoaded) return; 
+            
+            if(!loadMore) {
+                document.getElementById('chat-messages').innerHTML = '<div class="text-center text-muted mt-4" id="chat-status"><i class="fas fa-spinner fa-spin"></i> Loading Comments...</div>';
+                lastCommentId = '';
+            }
+            
+            let stat = document.getElementById('chat-status');
+            
+            if(loadMore) {
+                btn.innerHTML = '<span class="text-primary fw-bold" style="font-size:0.9rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>';
+                btn.style.pointerEvents = 'none'; 
+            }
+            
+            if(stat && !loadMore) stat.style.display = 'block';
+
+            try {
+                let json = await ParchamCore('pw_vid_cmnts', { schId: schId, lastSeenId: (loadMore && lastCommentId ? lastCommentId : '') });
+                
+                if(stat) stat.style.display = 'none';
+
+                if(json && json.success && json.data && json.data.length > 0) {
+                    let html = '';
+                    json.data.forEach(c => {
+                        let name = c.user?.firstName || c.createdBy?.name || "Student";
+                        let time = new Date(c.createdAt).toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'});
+                        html += `
+                            <div class="comment-box">
+                                <div class="c-name"><span>${name}</span><span style="font-weight:normal; color:#9ca3af; font-size:0.7rem;">${time}</span></div>
+                                <div class="c-text">${c.message || c.text || '💬'}</div>
+                            </div>`;
+                    });
+                    
+                    lastCommentId = json.data[json.data.length - 1]._id;
+                    
+                    if(!loadMore) {
+                        document.getElementById('chat-messages').innerHTML = html;
+                    } else {
+                        document.getElementById('chat-messages').insertAdjacentHTML('beforeend', html);
+                        let chatArea = document.getElementById('chat-messages');
+                        chatArea.scrollTop = chatArea.scrollHeight; 
+                    }
+                    
+                    btn.innerHTML = '<span class="text-primary fw-bold" style="font-size:0.9rem; cursor:pointer;"><i class="fas fa-chevron-down"></i> Load More Comments</span>';
+                    btn.style.pointerEvents = 'auto';
+                    
+                    if(json.data.length >= 20) btn.style.display = 'block';
+                    else btn.style.display = 'none';
+                    
+                    commentsLoaded = true;
+                } else {
+                    if(!lastCommentId) document.getElementById('chat-messages').innerHTML = '<div class="text-center text-muted mt-4">No comments found.</div>';
+                    if(btn) btn.style.display = 'none';
+                }
+            } catch(e) { 
+                if(!loadMore) {
+                    document.getElementById('chat-messages').innerHTML = '<div class="text-center text-muted mt-4"><span class="text-danger">Failed to load chat.</span></div>';
+                }
+                btn.innerHTML = '<span class="text-danger fw-bold" style="font-size:0.9rem; cursor:pointer;">Failed. Try Again</span>';
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+
+        function openPanel(id) {
+            document.getElementById('settings-float').classList.remove('active');
+            document.querySelectorAll('.bottom-sheet').forEach(p => { p.classList.remove('show'); });
+            let target = document.getElementById(id);
+            if(target) target.classList.add('show');
+            document.getElementById('sheet-overlay').classList.add('active');
+            
+            if (id === 'menu-panel') loadNotesData();
+            if (id === 'timeline-panel') loadSlides();
+            if (id === 'chat-panel') loadComments();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (["Space", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+            switch(e.key) { case "ArrowRight": seekVideo(10); break; case "ArrowLeft": seekVideo(-10); break; case " ": togglePlay(); break; }
+        });
+        
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

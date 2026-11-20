@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stream Extractor</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        h2 {
+            color: #38bdf8;
+            margin-top: 0;
+            font-family: sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #10b981;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .output-box {
+            margin-top: 20px;
+            background: #000;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 13px;
+            color: #10b981;
+        }
+        .error-text { color: #ef4444; }
+        .loading { opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <h2><span style="color: #10b981;">⚡</span> Stream Extractor</h2>
+
+    <label>Batch ID</label>
+    <input type="text" id="batchId" value="698ad3519549b300a5e1cc6a">
+
+    <label>Subject ID</label>
+    <input type="text" id="subjectId" value="69b5698ee506a608ee297ed1">
+
+    <label>Schedule ID</label>
+    <input type="text" id="scheduleId" value="69ff18a7ef0d5bb3113d55b1">
+
+    <button id="extractBtn" onclick="runExtractor()">Extract Data</button>
+
+    <div class="output-box" id="outputConsole">Awaiting command...</div>
+
+    <script>
+        async function runExtractor() {
+            const out = document.getElementById('outputConsole');
+            const btn = document.getElementById('extractBtn');
+            
+            out.innerHTML = "Initiating extraction... please wait.";
+            out.className = "output-box loading";
+            btn.innerText = "Extracting...";
+
+            // Grab the values from the inputs
+            let payload = {
+                action: "extract_testuk",
+                params: {
+                    batchId: document.getElementById('batchId').value.trim(),
+                    subjectId: document.getElementById('subjectId').value.trim(),
+                    scheduleId: document.getElementById('scheduleId').value.trim()
+                },
+                method: "GET"
+            };
+
+            try {
+                // Adjust this URL if your vault is on a different domain!
+                // Using relative path assumes this is uploaded to studyparcham.in
+                let res = await fetch('/api/vault', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                let rawText = await res.text();
+                
+                try {
+                    let jsonData = JSON.parse(rawText);
+                    out.innerHTML = JSON.stringify(jsonData, null, 2);
+                    out.className = "output-box";
+                } catch (parseError) {
+                    // If it's not JSON, print the raw response
+                    out.innerHTML = "<span style='color:#f59e0b'>Raw Text Response:</span>\n\n" + rawText;
+                    out.className = "output-box";
+                }
+
+            } catch (err) {
+                out.innerHTML = "<span class='error-text'>FATAL ERROR:\n\n" + err.message + "</span>";
+                out.className = "output-box";
+            } finally {
+                btn.innerText = "Extract Data";
+            }
+        }
+    </script>
+</body>
+</html>

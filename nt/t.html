@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Fetcher</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            font-size: 14px;
+        }
+        h2 {
+            color: var(--primary);
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        #status-box {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            font-weight: bold;
+        }
+        pre {
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: var(--success);
+            border: 1px solid #334155;
+            white-space: pre-wrap; /* Ensures long keys wrap on mobile */
+        }
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .btn:active {
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Fetch Media Headers</h2>
+    
+    <button class="btn" onclick="fetchApi()">Get API Response</button>
+
+    <div id="status-box">Waiting for input...</div>
+    
+    <strong>Raw JSON Output:</strong>
+    <pre id="output">{}</pre>
+
+    <script>
+        async function fetchApi() {
+            const outputEl = document.getElementById('output');
+            const statusBox = document.getElementById('status-box');
+            
+            // Reset UI
+            statusBox.innerHTML = "⏳ Fetching from proxy...";
+            statusBox.style.borderLeftColor = 'var(--primary)';
+            outputEl.innerText = "Loading...";
+
+            // Your specific data
+            const userId = "682065";
+            const token = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyNzg1NDU2LCJhcHBfaWQiOiIxNzcwOTgxMzQ3IiwiZGV2aWNlX2lkIjoiNGJhYjg0M2YtNGIzMi00MzRiLTkxNDAtN2M4MjY2ZTY1NzA0IiwicGxhdGZvcm0iOiIzIiwidXNlcl90eXBlIjoxLCJpYXQiOjE3ODMwMTk1NzQsImV4cCI6MTc4NTYxMTU3NH0.HVnc_3hxsr3l3ObYZDjQXKDmwdy8xiNv0rKlWVsj_6w";
+            const proxyUrl = "https://sp-api-five.vercel.app/api/v1/proxy";
+            
+            // The payload formatted for your SP Proxy
+            const requestPayload = {
+                target_url: `https://nexttoppers.com/api/media-headers?deviceType=1&userId=${userId}`,
+                method: "GET",
+                headers: {
+                    "accept": "application/json, text/plain, */*",
+                    "app_id": "1770981347",
+                    "authorization": token,
+                    "origin": "https://nexttoppers.com",
+                    "referer": "https://nexttoppers.com/",
+                    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+                    "user_id": userId,
+                    "platform": "3",
+                    "version": "1"
+                }
+            };
+
+            try {
+                // Post to the Vercel Proxy
+                const proxyRes = await fetch(proxyUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'app_id': '1770981347',
+                        'authorization': token,
+                        'user_id': userId,
+                        'platform': '3',
+                        'version': '1'
+                    },
+                    body: JSON.stringify(requestPayload)
+                });
+
+                const proxyText = await proxyRes.text();
+                
+                // Safely extract JSON in case the proxy sends extra invisible characters
+                const jsonStart = proxyText.indexOf('{');
+                const jsonEnd = proxyText.lastIndexOf('}');
+                
+                if (jsonStart !== -1 && jsonEnd !== -1) {
+                    const cleanJson = JSON.parse(proxyText.substring(jsonStart, jsonEnd + 1));
+                    statusBox.innerHTML = "<span style='color: var(--success);'>✅ Fetch Successful!</span>";
+                    statusBox.style.borderLeftColor = 'var(--success)';
+                    
+                    // Display the formatted JSON on screen
+                    outputEl.innerText = JSON.stringify(cleanJson, null, 2);
+                } else {
+                    statusBox.innerHTML = "<span style='color: var(--error);'>⚠️ Received non-JSON response</span>";
+                    statusBox.style.borderLeftColor = 'var(--error)';
+                    outputEl.innerText = proxyText;
+                }
+
+            } catch (err) {
+                statusBox.innerHTML = `<span style='color: var(--error);'>❌ Error: ${err.message}</span>`;
+                statusBox.style.borderLeftColor = 'var(--error)';
+                outputEl.innerText = "Check network console.";
+            }
+        }
+    </script>
+</body>
+</html>

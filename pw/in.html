@@ -1,0 +1,3026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <noscript><meta http-equiv="refresh" content="0;url=https://www.google.com"></noscript>
+    <script src="https://cdn.jsdelivr.net/npm/disable-devtool" disable-devtool-auto data-url="https://www.google.com" data-interval="100"></script>
+    <script>if (window.DisableDevtool) { document.documentElement.style.display = 'block'; }</script>
+  
+      <script src="api.js?comments=true&token=verify&auth=false"></script>
+<script src="core.js?v=4"></script>
+
+      <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script src="/next/statics/chunks/firekos.js"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9578075570444857"
+     crossorigin="anonymous"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>pw zero</title>
+    
+    <link rel="icon" href="https://i.ibb.co/CpFkHpGX/IMG-20260510-172851-651.png" type="image/x-icon">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+          <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script src="/next/statics/chunks/onesig.js"></script>
+  
+</head>
+<body>
+                                                     
+            
+ <div class="cyber-grid-bg"></div>
+
+<div id="upgrade-overlay" class="upgrade-overlay">
+    <div class="upgrade-box cyber-border">
+        <div class="icon-success glitch-effect"><i class="fas fa-check-circle"></i></div>
+        <h3 class="neon-text">SYSTEM PATCHED</h3>
+        <p class="text-muted">Website fixed 🔧 All systems nominal. Video decryption may take 0-3 minutes. Standby.</p>
+        <button class="btn btn-cyber w-100" onclick="closeUpgradeOverlay()">ACKNOWLEDGE</button>
+    </div>
+</div>
+
+<div class="top-hud">
+    <div class="hud-logo" onclick="nav('home-view')">
+        <span class="glitch-text" data-text="PW ZERO">PW <span class="text-primary">ZERO</span></span>
+    </div>
+    <div class="hud-actions">
+        <div class="xp-pill" onclick="nav('profile-view')">
+            <i class="fas fa-bolt text-warning"></i> <span id="user-xp-display" class="xp-glow">0</span>
+        </div>
+        <button class="cyber-icon-btn" onclick="toggleNotifications()">
+            <i class="fas fa-bell"></i><span class="pulse-dot"></span>
+        </button>
+    </div>
+</div>
+
+<nav class="cyber-dock" id="bottom-nav-dock">
+    <button onclick="nav('home-view')" id="link-courses" class="dock-btn active">
+        <i class="fas fa-compass"></i><span>Explore</span>
+    </button>
+    <button onclick="nav('study-view')" id="link-study" class="dock-btn">
+        <i class="fas fa-satellite-dish"></i><span>Terminal</span>
+    </button>
+    
+    <div class="dock-center-wrapper">
+        <button onclick="nav('timer-view')" id="link-timer" class="dock-btn-center">
+            <i class="fas fa-stopwatch"></i>
+        </button>
+    </div>
+
+    <button onclick="nav('profile-view')" id="link-profile" class="dock-btn">
+        <i class="fas fa-trophy"></i><span>Ranks</span>
+    </button>
+    <button onclick="toggleMenu()" class="dock-btn">
+        <i class="fas fa-th-large"></i><span>Hub</span>
+    </button>
+</nav>
+
+<div class="cyber-menu-overlay" id="sidebar-overlay" onclick="toggleMenu()"></div>
+<div class="cyber-hub-panel" id="sidebar">
+    <div class="hub-header">
+        <h3 class="neon-text m-0">COMMAND HUB</h3>
+        <button class="cyber-icon-btn" onclick="toggleMenu()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="hub-grid">
+        <a href="javascript:void(0)" onclick="nav('auth-view')" id="link-auth" class="hub-card"><i class="fas fa-user-astronaut"></i> Login/Sync</a>
+        <a href="javascript:void(0)" onclick="nav('settings-view')" id="link-settings" class="hub-card"><i class="fas fa-cogs"></i> System Config</a>
+        <a href="javascript:void(0)" onclick="nav('contact-view')" id="link-contact" class="hub-card"><i class="fas fa-headset"></i> Comms Link</a>
+        <a href="javascript:void(0)" onclick="" id="link-pi" class="hub-card disabled"><i class="fas fa-brain"></i> Project Pi</a>
+        <a href="javascript:void(0)" onclick="window.open('Add.html', '_blank')" class="hub-card outline-primary" style="grid-column: span 2;"><i class="fas fa-plus"></i> Initialize New Batch</a>
+    </div>
+</div>
+
+<div id="app-container" class="terminal-container">
+    
+    <div id="home-view" class="view-section active-view">
+        <div class="hero-search-area">
+            <h1 class="hero-title">AWAITING INPUT...</h1>
+            <div class="cyber-search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="batch-search" class="search-bar-hologram" placeholder="Enter batch ID or query..." onkeyup="handleSearchInput()">
+            </div>
+            <span id="load-status" class="status-indicator"></span>
+        </div>
+        
+        <div class="container pb-5">
+            <div class="row g-4" id="all-batch-grid"></div>
+            <div id="load-more-container" class="text-center mt-5" style="display: none;">
+                <button class="btn btn-cyber-outline" onclick="loadNextPage()">MOUNT NEXT SECTOR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="study-view" class="view-section">
+        <div class="active-batch-hud">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="batch-selector-wrap">
+                    <div class="hud-label">ACTIVE PROTOCOL</div>
+                    <select id="enrolled-batch-select" class="cyber-dropdown" onchange="switchEnrolledBatch(this.value)"></select>
+                </div>
+                <button class="cyber-icon-btn outline" onclick="openBatchInfo()"><i class="fas fa-info"></i></button>
+            </div>
+        </div>
+        
+        <div class="offerings-grid mt-4 px-3">
+            <div class="cyber-module" onclick="openAllClasses()">
+                <i class="fas fa-tv module-icon"></i>
+                <span>Data Streams</span>
+            </div>
+            <div class="cyber-module" onclick="openAllTests()">
+                <i class="fas fa-file-signature module-icon"></i>
+                <span>Simulations</span>
+            </div>
+            <div class="cyber-module" onclick="openCommunity()">
+                <i class="fas fa-users module-icon"></i>
+                <span>Network</span>
+            </div>
+        </div>
+
+        <div class="live-section px-3 mt-4" id="live-classes-container" style="display: none;">
+            <div class="hud-label text-danger mb-3"><i class="fas fa-broadcast-tower blink"></i> INCOMING TRANSMISSIONS</div>
+            <div id="live-classes-scroll" class="horizontal-scroll-container"></div>
+            <button class="btn btn-cyber w-100 mt-4" onclick="openWeeklySchedule()">OPEN TIMELINE</button>
+        </div>
+    </div>
+
+    <div id="timer-view" class="view-section">
+        <div class="hud-title-bar">NEURAL FOCUS MODE</div>
+        <div class="container d-flex flex-column justify-content-center align-items-center" style="height: 60vh;">
+            <div class="massive-cyber-timer" id="stopwatch-display">00:00:00</div>
+            <div class="cyber-timer-controls mt-5">
+                <button class="cyber-btn-round text-success" onclick="startTimer()"><i class="fas fa-play"></i></button>
+                <button class="cyber-btn-round text-warning" onclick="pauseTimer()"><i class="fas fa-pause"></i></button>
+                <button class="cyber-btn-round text-danger" onclick="resetTimer()"><i class="fas fa-stop"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-view" class="view-section">
+        <div class="hud-title-bar">GLOBAL SYNDICATE RANKS</div>
+        <div class="container mt-4">
+            <button class="btn btn-cyber w-100 mb-4" onclick="loadLeaderboard()">PING LEADERBOARD SERVER</button>
+            <div id="leaderboard-list">
+                <div class="cyber-empty-state">Awaiting connection to syndicate database...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-view" class="view-section">
+        <div class="container mt-5" style="max-width: 400px;">
+            <div id="auth-form-container" class="cyber-glass-panel p-4 text-center">
+                <h4 class="neon-text mb-4">UPLINK ESTABLISHMENT</h4>
+                <div class="cyber-input-group mb-3">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="auth-username" class="cyber-input" placeholder="Alias (e.g. Neo123)">
+                </div>
+                <div class="cyber-input-group mb-3">
+                    <i class="fas fa-layer-group"></i>
+                    <input type="text" id="auth-class" class="cyber-input" placeholder="Sector/Class (e.g. 10)">
+                </div>
+                <div class="cyber-input-group mb-4">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="auth-password" class="cyber-input" placeholder="Passcode">
+                </div>
+                
+                <button class="btn btn-cyber w-100 mb-3" onclick="handleAuth('login')">INITIALIZE LOGIN</button>
+                <button class="btn btn-cyber-outline w-100" onclick="handleAuth('signup')">FORGE NEW IDENTITY</button>
+                <p id="auth-status" class="mt-3 text-danger fw-bold terminal-font"></p>
+            </div>
+
+            <div id="profile-edit-container" class="cyber-glass-panel p-4 text-center" style="display: none;">
+                <h4 class="neon-text mb-3">IDENTITY MATRIX</h4>
+                
+                <div class="avatar-hexagon mx-auto mb-4" id="edit-avatar-preview">
+                    <i class="fas fa-user-astronaut"></i>
+                </div>
+                
+                <input type="file" id="edit-avatar-file" class="cyber-file-input mb-3" accept="image/*" onchange="compressAndUploadImage(event)">
+                <input type="hidden" id="edit-avatar-url">
+
+                <input type="text" id="edit-username" class="cyber-input mb-3 text-center" placeholder="Alias" oninput="updateAvatarPreview()">
+                <input type="text" id="edit-class" class="cyber-input mb-4 text-center" placeholder="Sector/Class">
+                
+                <button class="btn btn-cyber w-100 mb-3" onclick="updateProfileDetails()">OVERWRITE DATA</button>
+                <button class="btn btn-cyber-danger w-100" onclick="auth.signOut(); nav('home-view');">SEVER CONNECTION</button>
+                <p id="edit-status" class="mt-3 text-success fw-bold terminal-font"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-view" class="view-section">
+        <div class="hud-title-bar"><button class="back-btn" onclick="nav('home-view')"><i class="fas fa-chevron-left"></i></button> SYSTEM CONFIG</div>
+        <div class="container mt-4 pb-5">
+            <div class="cyber-list-card mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold text-primary">Darkroom Protocol</div>
+                        <small class="text-muted">Force absolute black levels</small>
+                    </div>
+                    <input class="cyber-switch" type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)" checked>
+                </div>
+            </div>
+            
+            <div class="cyber-list-card mb-4">
+                <div class="fw-bold text-primary mb-2">HUD Density</div>
+                <input type="range" class="cyber-slider" id="compactModeSlider" min="65" max="100" step="5" value="100" oninput="adjustLayoutScale(this.value)">
+                <div class="text-end text-muted mt-1" id="layoutScaleValue">100%</div>
+            </div>
+            
+            <button class="btn btn-cyber-danger w-100 py-3" onclick="clearAppData()"><i class="fas fa-biohazard me-2"></i> PURGE LOCAL MEMORY</button>
+        </div>
+    </div>
+    
+    <div id="contact-view" class="view-section">...</div>
+    <div id="weekly-schedule-view" class="view-section">...</div>
+    <div id="community-view" class="view-section">...</div>
+    <div id="all-classes-view" class="view-section">...</div>
+    <div id="chapters-view" class="view-section">...</div>
+    <div id="content-view" class="view-section">...</div>
+    <div id="all-tests-view" class="view-section">...</div>
+
+</div> <div class="notif-panel cyber-glass-panel" id="notif-panel">
+    <div class="hub-header">
+        <h3 class="neon-text m-0">ALERTS</h3>
+        <button class="cyber-icon-btn" onclick="toggleNotifications()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-3 border-bottom border-dark">
+        <select class="cyber-dropdown w-100 mb-2" id="notif-batch-select" onchange="switchEnrolledBatch(this.value)"></select>
+        <button class="btn btn-cyber-outline btn-sm w-100" onclick="markAllRead()">PURGE UNREAD</button>
+    </div>
+    <div id="notif-content-area" class="p-2 overflow-auto" style="flex-grow: 1;">
+        <ul class="notif-list" id="notif-list-today"></ul>
+        <ul class="notif-list" id="notif-list-older"></ul>
+    </div>
+</div>
+
+<div class="modal-overlay" id="batch-info-modal" onclick="closeModalOnOutsideClick(event, 'batch-info-modal')">
+    <div class="cyber-bottom-sheet">
+        <button class="sheet-close-btn" onclick="closeModal('batch-info-modal')"><i class="fas fa-times"></i></button>
+        <div id="batch-info-content"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="teacher-details-modal" onclick="closeModalOnOutsideClick(event, 'teacher-details-modal')">
+    <div class="cyber-bottom-sheet">
+        <button class="sheet-close-btn" onclick="closeModal('teacher-details-modal')"><i class="fas fa-times"></i></button>
+        <div id="teacher-details-content"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="notes-modal" onclick="closeModalOnOutsideClick(event, 'notes-modal')">
+    <div class="cyber-bottom-sheet">
+        <button class="sheet-close-btn" onclick="closeModal('notes-modal')"><i class="fas fa-times"></i></button>
+        <h4 class="neon-text mb-4">DATA PACKETS (ATTACHMENTS)</h4>
+        <div id="notes-modal-content"></div>
+    </div>
+</div>
+
+<div class="ai-drone-fab" id="ai-fab-btn">
+    <div class="drone-core"></div>
+    <i class="fas fa-robot text-dark" style="z-index: 2; font-size: 1.5rem;"></i>
+</div>
+
+<div class="ai-window cyber-glass-panel" id="ai-window">
+    <div class="hub-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-microchip text-primary"></i>
+            <div>
+                <div class="fw-bold text-white">PW ZERO CORE</div>
+                <div style="font-size: 0.65rem; color: var(--success); letter-spacing: 1px;">AI UPLINK ACTIVE</div>
+            </div>
+        </div>
+        <button class="cyber-icon-btn" onclick="toggleAIChat()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-chat-box terminal-scroll" id="ai-chat-box">
+        <div class="ai-msg bot">System initialized. Awaiting user query...</div>
+    </div>
+    <div class="ai-input-area border-top border-dark p-3 d-flex gap-2">
+        <input type="text" id="ai-input-field" class="cyber-input flex-grow-1" placeholder="Enter command..." onkeypress="if(event.key === 'Enter') sendToAI()">
+        <button class="btn btn-cyber" id="ai-send-btn" onclick="sendToAI()"><i class="fas fa-terminal"></i></button>
+    </div>
+</div>
+
+   
+ <script>
+ // --- UPGRADE NOTIFICATION LOGIC ---
+        document.addEventListener("DOMContentLoaded", () => {
+            // Change this ID to "2", "3", etc., whenever you do a major update
+            const UPGRADE_ID = "6"; 
+            const storedId = localStorage.getItem('pw_upgrade_seen');
+
+            if (storedId !== UPGRADE_ID) {
+                const overlay = document.getElementById('upgrade-overlay');
+                if(overlay) {
+                    overlay.style.display = 'flex';
+                    // Small delay to allow CSS to render before applying animation class
+                    setTimeout(() => overlay.classList.add('show'), 50);
+                    
+                    // Save to cache so it never shows again for this ID
+                    localStorage.setItem('pw_upgrade_seen', UPGRADE_ID);
+                }
+            }
+        });
+
+        function closeUpgradeOverlay() {
+            const overlay = document.getElementById('upgrade-overlay');
+            overlay.classList.remove('show');
+            setTimeout(() => overlay.style.display = 'none', 300); // Wait for fade out
+        }
+
+                
+        // --- GLOBAL VARIABLES (Make sure these are here!) ---
+        let fetchedBatchesMap = new Map();
+        let enrolledBatches = JSON.parse(localStorage.getItem('pw_enrolled_batches')) || [];
+        
+        let currentBatch = { id: null, name: null, cohortId: null, channelId: null, facultyChannelId: null };
+        let currentSubject = { id: null, internalId: null, name: null };
+        let currentTopic = { id: null, name: null };
+        let currentDppMeta = {};
+        let notificationsData = [];
+        let currentPostIdForComment = null;
+        let watchedVideos = JSON.parse(localStorage.getItem('pw_watched_videos')) || [];
+
+        let activeWeeklyDate = new Date().toISOString().split('T')[0];
+        let activeWeeklyMonth = activeWeeklyDate.substring(0, 7); 
+
+        let currentPage = 1;
+        let currentSearchTerm = ''; // <--- THIS IS WHAT WAS MISSING!
+        let searchTimeout = null;
+        
+        let communityCurrentPage = 1;
+        let communityIsLoading = false;
+        let communityHasMore = true;
+        let communityObserver = null;
+        let currentCommunityTimestamp = null;
+        // ----------------------------------------------------
+
+        
+
+        // TIME FORMATTER
+        function timeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.round((now - date) / 1000);
+            if(seconds < 60) return `${seconds}s ago`;
+            const minutes = Math.round(seconds / 60);
+            if(minutes < 60) return `${minutes}m ago`;
+            const hours = Math.round(minutes / 60);
+            if(hours < 24) return `${hours}h ago`;
+            const days = Math.round(hours / 24);
+            if(days < 7) return `${days}d ago`;
+            return date.toLocaleDateString('en-GB');
+        }
+         
+                // --- OPTIMIZED LIGHTWEIGHT BATCH LOADING ENGINE ---
+        let globalBatchesCache = [];
+        const blockedBatchNames = ['arjuna jee 2027.', '']; 
+
+        async function fetchBatches(isNewSearch = false) {
+            let statusEl = document.getElementById('load-status');
+            let btn = document.querySelector('#load-more-container button');
+            
+            if (isNewSearch) {
+                currentPage = 1;
+                document.getElementById('all-batch-grid').innerHTML = '';
+                if(statusEl) statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+            } else {
+                if(btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            }
+
+            try {
+                // 1. Fetch both static catalog and custom KV batches simultaneously if cache is empty
+                if (globalBatchesCache.length === 0) {
+                    let mainBatches = [];
+                    let kvBatches = [];
+
+                    try {
+                        let res = await fetch('/data/all_batches.json');
+                        let parsedData = JSON.parse(await res.text());
+                        let rawBatches = Array.isArray(parsedData) ? parsedData : (parsedData.data || []);
+                        mainBatches = rawBatches.map(b => ({
+                            _id: b.id || b._id,
+                            name: b.name,
+                            previewImage: b.imageUrl || b.previewImage
+                        }));
+                    } catch(e) { console.error("Static JSON file fetch failed", e); }
+
+                    try {
+                        let kvRes = await fetch('/api/batches'); // Your backend handles returning KV cache here
+                        let parsedKV = JSON.parse(await kvRes.text());
+                        let rawKV = Array.isArray(parsedKV) ? parsedKV : (parsedKV.data || []);
+                        kvBatches = rawKV.map(b => ({
+                            _id: b.id || b._id,
+                            name: b.name,
+                            previewImage: b.imageUrl || b.previewImage
+                        }));
+                    } catch(e) { console.log("KV additions are empty or uninitialized"); }
+
+                    // Merge databases locally (KV entries take priority)
+                    let uniqueMap = new Map();
+                    [...kvBatches, ...mainBatches].forEach(b => {
+                        if(b && b._id && !uniqueMap.has(b._id)) {
+                            uniqueMap.set(b._id, b);
+                        }
+                    });
+                    globalBatchesCache = Array.from(uniqueMap.values());
+                }
+
+                // 2. High-Speed Local Filter
+                let searchTerm = (currentSearchTerm || '').toLowerCase().trim();
+                let filteredBatches = globalBatchesCache.filter(b => {
+                    let bName = (b.name || '').toLowerCase().trim();
+                    let bId = (b._id || '').toLowerCase();
+                    
+                    if (blockedBatchNames.includes(bName)) return false; 
+                    if (!searchTerm) return true; 
+                    
+                    return bName.includes(searchTerm) || bId === searchTerm;
+                });
+
+                // 3. Local Pagination
+                const limit = 20;
+                const total = filteredBatches.length;
+                const offset = (currentPage - 1) * limit;
+                const paginatedBatches = filteredBatches.slice(offset, offset + limit);
+                
+                // 4. Render
+                if (paginatedBatches.length === 0 && isNewSearch) {
+                    document.getElementById('all-batch-grid').innerHTML = '<div class="col-12 text-center p-5 text-muted"><i class="fas fa-search fa-2x mb-3"></i><br>No batches found.</div>';
+                } else {
+                    paginatedBatches.forEach(b => {
+                        fetchedBatchesMap.set(b._id, b); 
+                        renderSingleBatch(b);
+                    });
+                }
+
+                // 5. Update UI Controls
+                let loadMoreContainer = document.getElementById('load-more-container');
+                if (loadMoreContainer) {
+                    if ((currentPage * limit) >= total) {
+                        loadMoreContainer.style.display = 'none';
+                    } else {
+                        loadMoreContainer.style.display = 'block';
+                        if(btn) btn.innerHTML = '<i class="fas fa-sync-alt me-2"></i> Load More';
+                    }
+                }
+                if(statusEl) statusEl.innerHTML = '';
+
+            } catch(e) {
+                console.error("Search Engine Error:", e);
+                if(statusEl) statusEl.innerHTML = `<i class="fas fa-exclamation-triangle text-danger"></i> Failed`;
+            }
+        }
+
+        function loadNextPage() { currentPage++; fetchBatches(false); }
+
+        function handleSearchInput() {
+            clearTimeout(searchTimeout);
+            currentSearchTerm = document.getElementById('batch-search').value;
+            searchTimeout = setTimeout(() => { fetchBatches(true); }, 500); 
+        }
+        function renderSingleBatch(b) {
+            const grid = document.getElementById('all-batch-grid');
+            
+            // 🛡️ BULLETPROOF IMAGE EXTRACTOR
+            let thumb = "https://store.pw.live/footer-logo.svg";
+            if (b.previewImage) {
+                if (typeof b.previewImage === 'string' && b.previewImage.trim() !== '') {
+                    thumb = b.previewImage;
+                } else if (b.previewImage.baseUrl && b.previewImage.key) {
+                    thumb = b.previewImage.baseUrl + b.previewImage.key;
+                }
+            } else if (b.imageUrl) {
+                thumb = b.imageUrl;
+            }
+
+            let safeName = (b.name || "").replace(/'/g, "\\'");
+            let btnText = enrolledBatches.includes(b._id) ? 'Study' : 'View Details';
+
+            let html = `
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card-custom" onclick="handleEnroll('${b._id}', '${safeName}')">
+                        <img src="${thumb}" class="batch-thumb" loading="lazy">
+                        <div class="card-body-custom">
+                            <div class="title-text mt-2">${b.name}</div>
+                            <button class="btn btn-dark w-100 mt-auto" style="font-weight: 600;">${btnText}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            grid.insertAdjacentHTML('beforeend', html);
+        }
+        
+
+
+        // --- BATCH DETAILS MODAL (Vertical Dots) ---
+        async function openBatchInfo() {
+            if(!currentBatch.id) return;
+            const content = document.getElementById('batch-info-content');
+            content.innerHTML = '<div class="loader-center" style="padding: 100px 0;"><i class="fas fa-spinner fa-spin"></i> Fetching Details...</div>';
+            document.getElementById('batch-info-modal').classList.add('active');
+
+                        try {
+                // 🎯 DIRECT DEEP FETCH VIA CORE ENGINE
+                let res = await ParchamCore('pw_btch_dtl', { batchId: currentBatch.id });
+                let b = res?.data || res;
+
+                if(!b || !b.name) {
+                    content.innerHTML = '<p class="text-center text-muted p-5">Batch details not available.</p>';
+                    return;
+                }
+
+                // 🛡️ BULLETPROOF IMAGE EXTRACTOR
+                let thumb = "https://store.pw.live/footer-logo.svg";
+                if (b.previewImage && typeof b.previewImage === 'string') thumb = b.previewImage;
+                else if (b.previewImage && b.previewImage.baseUrl && b.previewImage.key) thumb = b.previewImage.baseUrl + b.previewImage.key;
+
+                let priceText = (b.price === 0) ? 'Free' : `free----`;
+                if (b.discount > 0 && b.price > 0) priceText = `<del class="text-muted" style="font-size:0.8rem;">竄ｹ${b.price + b.discount}</del> 竄ｹ${b.price}`;
+
+                let sDate = b.startDate ? new Date(b.startDate).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : 'TBA';
+                let eDate = b.endDate ? new Date(b.endDate).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : 'TBA';
+                let validity = b.validity || 'Till Exams';
+
+                let teachersMap = new Map();
+                if(b.subjects && b.subjects.length > 0) {
+                    b.subjects.forEach(sub => {
+                        if(sub.teacherIds && sub.teacherIds.length > 0) {
+                            sub.teacherIds.forEach(t => {
+                                if(!teachersMap.has(t._id)) {
+                                    t.displaySubject = t.subject || sub.subject;
+                                    teachersMap.set(t._id, t);
+                                }
+                            });
+                        }
+                    });
+                }
+                
+                let teachersData = Array.from(teachersMap.values());
+                let teachersHtml = '';
+                
+                if(teachersData.length > 0) {
+                    teachersHtml = '<h6 class="fw-bold mt-4 mb-3" style="font-size: 1.1rem;">Know Your Teachers</h6><div class="teacher-scroll">';
+                    
+                    teachersData.forEach(t => {
+                        let tImg = (t.imageId && t.imageId.baseUrl && t.imageId.key) ? (t.imageId.baseUrl + t.imageId.key) : 'https://ui-avatars.com/api/?name='+encodeURIComponent(t.firstName+' '+(t.lastName||''))+'&background=random';
+                        let fullName = `${t.firstName || ''} ${t.lastName || ''}`.trim();
+                        let expText = t.experience ? `${t.experience} Yrs Exp` : '';
+                        
+                        teachersHtml += `
+                            <div class="teacher-card">
+                                <img src="${tImg}" class="teacher-img">
+                                <div class="fw-bold text-dark text-truncate w-100" style="font-size: 0.85rem;">${fullName}</div>
+                                <div class="text-muted text-truncate w-100" style="font-size: 0.7rem; margin-top:2px;">${t.displaySubject}</div>
+                                <div class="text-muted" style="font-size: 0.7rem;">${expText}</div>
+                                <button class="btn btn-sm btn-outline-primary mt-3" style="font-size: 0.7rem; border-radius: 20px; width: 100%; font-weight:700;" onclick="openTeacherModal('${t._id}')">View Details</button>
+                            </div>
+                        `;
+                    });
+                    teachersHtml += '</div>';
+                }
+
+                let desc = b.description || b.shortDescription || 'No description available for this batch.';
+
+                content.innerHTML = `
+                    <div style="background: url('${thumb}') center/cover; height: 200px; width: 100%; border-radius: 20px 20px 0 0; position: relative;">
+                        <div style="position:absolute; bottom:0; left:0; width:100%; height:50%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);"></div>
+                        <div class="badge bg-danger position-absolute top-0 end-0 m-3 fs-6">${priceText}</div>
+                    </div>
+                    <div class="p-4 pt-3">
+                        <h4 class="fw-bold mb-3">${b.name}</h4>
+                        <div class="batch-grid-info">
+                            <div class="bg-info-box"><span class="lbl">Class</span><span class="val">${b.class?.name || 'General'}</span></div>
+                            <div class="bg-info-box"><span class="lbl">Validity</span><span class="val">${validity}</span></div>
+                            <div class="bg-info-box"><span class="lbl">Start Date</span><span class="val">${sDate}</span></div>
+                            <div class="bg-info-box"><span class="lbl">End Date</span><span class="val">${eDate}</span></div>
+                        </div>
+                        
+                        ${teachersHtml}
+
+                                                <h6 class="fw-bold mt-4 mb-2">About Batch</h6>
+                        <div class="batch-desc-text">${desc}</div>
+                        
+                        <button class="btn btn-outline-danger w-100 mt-4 fw-bold rounded-pill" onclick="unenrollBatch('${b._id}')">
+                            <i class="fas fa-sign-out-alt me-2"></i> Unenroll from Batch
+                        </button>
+                    </div>
+                `;
+
+
+            } catch(e) {
+                console.error(e);
+                content.innerHTML = '<p class="text-center text-danger mt-4">Failed to load batch details.</p>';
+            }
+        }
+
+        async function openTeacherModal(teacherId) {
+            const modal = document.getElementById('teacher-details-modal');
+            const content = document.getElementById('teacher-details-content');
+            
+            content.innerHTML = '<div class="loader-center" style="padding: 100px 0;"><i class="fas fa-spinner fa-spin"></i> Loading Profile...</div>';
+            modal.classList.add('active');
+
+                        try {
+                let data = await ParchamCore('pw_tchr_dtl', { batchId: currentBatch.id, teacherId: teacherId });
+
+                if(data && data.success && data.data) {
+
+                 let t = data.data;
+                    let name = `${t.firstName || ''} ${t.lastName || ''}`.trim();
+                    let img = (t.imageId && t.imageId.baseUrl && t.imageId.key) ? (t.imageId.baseUrl + t.imageId.key) : 'https://ui-avatars.com/api/?name='+encodeURIComponent(name)+'&background=random';
+                    
+                    let coverHtml = '';
+                    if(t.introductionVideoId && t.introductionVideoId.key) {
+                        let vidUrl = (t.introductionVideoId.baseUrl || 'https://static.pw.live/') + t.introductionVideoId.key;
+                        let thumbUrl = (t.introVideoThumbnail && t.introVideoThumbnail.baseUrl && t.introVideoThumbnail.key) ? (t.introVideoThumbnail.baseUrl + t.introVideoThumbnail.key) : img;
+                        
+                        coverHtml = `
+                            <div style="width: 100%; height: 220px; background: #000; position: relative;">
+                                <video style="width: 100%; height: 100%; object-fit: cover;" controls poster="${thumbUrl}">
+                                    <source src="${vidUrl}" type="video/mp4">
+                                </video>
+                            </div>
+                        `;
+                    } else {
+                        coverHtml = `
+                            <div style="width: 100%; height: 120px; background: linear-gradient(135deg, var(--primary), #818cf8); position: relative;"></div>
+                        `;
+                    }
+
+                    let quoteHtml = '';
+                    if(t.featuredLine) {
+                        quoteHtml = `<div style="font-style: italic; color: #4b5563; font-weight: 600; margin-top: 10px; border-left: 3px solid var(--primary); padding-left: 10px;">"${t.featuredLine}"</div>`;
+                    }
+
+                    let tagsHtml = '';
+                    if(t.tags && t.tags.length > 0) {
+                        t.tags.forEach(tag => {
+                            let cleanTag = tag.replace(/"/g, '');
+                            tagsHtml += `<span style="background: #fef3c7; color: #d97706; border: 1px solid #fde68a; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-right: 8px; margin-bottom: 8px;">${cleanTag}</span>`;
+                        });
+                    }
+
+                    let aboutHtml = t.about || '<p class="text-muted">No description provided.</p>';
+                    let expText = t.experience ? `${t.experience} Yrs Exp` : 'Faculty';
+                    let qualText = t.qualification ? ` &bull; ${t.qualification}` : '';
+
+                    content.innerHTML = `
+                        ${coverHtml}
+                        <div style="padding: 0 20px 20px 20px; position: relative; margin-top: -45px; max-height: 60vh; overflow-y: auto;">
+                            <img src="${img}" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; z-index: 10;">
+                            
+                            <div class="mt-2">
+                                <h4 class="fw-bold m-0 text-dark" style="font-size: 1.3rem;">${name}</h4>
+                                <div style="font-weight: 700; color: var(--primary); font-size: 0.95rem; margin-top: 4px;">${t.subject || 'Subject Expert'}</div>
+                                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-top: 4px;">
+                                    <i class="fas fa-briefcase"></i> ${expText}${qualText}
+                                </div>
+                                ${quoteHtml}
+                            </div>
+                            
+                            <div class="mt-3">${tagsHtml}</div>
+                            
+                            <hr style="border-color: var(--border-color); margin: 20px 0;">
+                            
+                            <h6 class="fw-bold mb-3" style="font-size: 1.1rem;">About</h6>
+                            <div style="font-size:0.95rem; color: var(--text-dark); line-height: 1.6; word-wrap: break-word;">${aboutHtml}</div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = '<div style="padding: 40px 20px;"><p class="text-center text-muted">Teacher details not available.</p></div>';
+                }
+            } catch(e) {
+                console.error("Teacher details load failed", e);
+                content.innerHTML = '<div style="padding: 40px 20px;"><p class="text-center text-danger">Failed to load teacher bio.</p></div>';
+            }
+        }
+
+        // --- Core UI Navigation ---
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+
+        function nav(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+            if(document.getElementById(viewId)) {
+                document.getElementById(viewId).classList.add('active-view');
+            } else {
+                document.getElementById('home-view').classList.add('active-view');
+                viewId = 'home-view';
+            }
+            
+                // Remove 'active' class from all sidebar links safely
+    document.querySelectorAll('.sidebar-links a').forEach(a => {
+        if (a) a.classList.remove('active');
+    });
+
+    // Add 'active' class to the correct link safely using optional checks
+    if (viewId === 'study-view') {
+        const linkStudy = document.getElementById('link-study');
+        if (linkStudy) linkStudy.classList.add('active');
+    } else if (viewId === 'home-view') {
+        const linkCourses = document.getElementById('link-courses');
+        if (linkCourses) linkCourses.classList.add('active');
+    } else if (viewId === 'settings-view') {
+        const linkSettings = document.getElementById('link-settings');
+        if (linkSettings) linkSettings.classList.add('active');
+  } else if (viewId === 'contact-view') {
+        const linkContact = document.getElementById('link-contact');
+        if (linkContact) linkContact.classList.add('active');
+          
+    }
+
+           document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebar-overlay').classList.remove('active');
+            window.scrollTo(0,0);
+        } 
+
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function closeModalOnOutsideClick(e, id) { if(e.target.id === id) closeModal(id); }
+
+        function handleEnroll(id, name) {
+            if(!enrolledBatches.includes(id)) {
+                enrolledBatches.push(id);
+                localStorage.setItem('pw_enrolled_batches', JSON.stringify(enrolledBatches));
+            }
+            currentBatch = { id, name };
+            nav('study-view');
+            initStudyDashboard().then(() => {
+                switchEnrolledBatch(id);
+            });
+        }
+
+                async function initStudyDashboard() {
+            const select = document.getElementById('enrolled-batch-select');
+            select.innerHTML = "";
+            
+            for(let id of enrolledBatches) {
+                let b = fetchedBatchesMap.get(id);
+                if(!b) { 
+                    try {
+                        // 🎯 DIRECT FETCH VIA CORE ENGINE
+                        let res = await ParchamCore('pw_btch_dtl', { batchId: id });
+                        if(res && res.data) { b = res.data; fetchedBatchesMap.set(id, b); }
+                    } catch(e) { console.error("Dropdown Init Failed", e); }
+                }
+
+
+                if(b) {
+                    let option = document.createElement('option');
+                    option.value = b._id; option.text = b.name;
+                    if(currentBatch.id === b._id) option.selected = true;
+                    select.appendChild(option);
+                }
+            }
+            
+            if(enrolledBatches.length > 0 && !currentBatch.id) {
+                switchEnrolledBatch(enrolledBatches[0]); 
+            }
+        }
+
+                      // --- VERCEL-POWERED CRON TRIGGER ---
+        async function triggerNotificationSync() {
+            if (enrolledBatches && enrolledBatches.length > 0) {
+                try {
+                    // Extract both ID and the actual Batch Name from the website's memory
+                    let batchDataList = enrolledBatches.map(id => {
+                        let b = fetchedBatchesMap.get(id);
+                        return { 
+                            id: id, 
+                            name: b ? b.name : "PW Batch" 
+                        };
+                    });
+
+                    await fetch('https://pw-proxy-sp.vercel.app/api/notify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ batches: batchDataList })
+                    });
+                } catch(e) {
+                    console.log("Vercel background sync failed", e);
+                }
+            }
+        }
+                 // --- UNENROLL ENGINE ---
+        function unenrollBatch(batchId) {
+            if(confirm("Are you sure you want to unenroll from this batch?")) {
+                // 1. Remove from the local array
+                enrolledBatches = enrolledBatches.filter(id => id !== batchId);
+                
+                // 2. Save the updated list to LocalStorage
+                localStorage.setItem('pw_enrolled_batches', JSON.stringify(enrolledBatches));
+                
+                // 3. Close the modal
+                closeModal('batch-info-modal');
+
+                // 4. Remove notification tag so they stop getting alerts for this batch
+                if (typeof window.OneSignalDeferred !== 'undefined') {
+                    window.OneSignalDeferred.push(function(OneSignal) {
+                        OneSignal.User.removeTags([batchId]);
+                    });
+                }
+
+                // 5. Handle UI Updates based on remaining batches
+                if(currentBatch.id === batchId) {
+                    if(enrolledBatches.length > 0) {
+                        // Switch to the next available batch in their list
+                        initStudyDashboard().then(() => {
+                            switchEnrolledBatch(enrolledBatches[0]);
+                        });
+                    } else {
+                        // If they unenrolled from their ONLY batch, reset everything and kick them to Home
+                        currentBatch = { id: null, name: null, cohortId: null, channelId: null, facultyChannelId: null };
+                        document.getElementById('enrolled-batch-select').innerHTML = "";
+                        document.getElementById('live-classes-scroll').innerHTML = "";
+                        nav('home-view');
+                    }
+                } else {
+                    // They unenrolled from a background batch, just refresh the dropdown
+                    initStudyDashboard();
+                }
+
+                // 6. Refresh the home screen so the button changes back to "View Details"
+                if(document.getElementById('home-view').classList.contains('active-view')) {
+                    fetchBatches(true);
+                }
+            }
+        }
+
+                async function switchEnrolledBatch(id) {
+            let b = fetchedBatchesMap.get(id);
+            if(!b) {
+                try {
+                    // 🎯 DIRECT FETCH VIA CORE ENGINE
+                    let res = await ParchamCore('pw_btch_dtl', { batchId: id });
+                    if(res && res.data) { b = res.data; fetchedBatchesMap.set(id, b); }
+                } catch(e) { console.error("Dashboard Sync Failed", e); }
+            }
+
+
+            if(b) {
+                currentBatch = { id: b._id, name: b.name, cohortId: b.cohortId };
+                
+                let bDetails = await ParchamCore('pw_btch_dtl', { batchId: currentBatch.id });
+
+                if(bDetails && bDetails.data) {
+                    currentBatch.channelId = bDetails.data.channelId;
+                    currentBatch.facultyChannelId = bDetails.data.facultyChannelId;
+                }
+
+                document.getElementById('enrolled-batch-select').value = id;
+                document.getElementById('notif-batch-select').innerHTML = `<option>${b.name}</option>`;
+                loadLiveClasses();
+                fetchNotifications();
+                
+                                                                // 1. Force Prompt & Tag User for ALL Enrolled Batches
+                if (typeof window.OneSignalDeferred !== 'undefined') {
+                    window.OneSignalDeferred.push(async function(OneSignal) {
+                        // Ask for permission if they haven't given it yet
+                        if (OneSignal.Notifications.permission !== "granted") {
+                            await OneSignal.Slidedown.promptPush();
+                        }
+                        
+                        // 🎯 FIX: Create a tag package for EVERY batch you are enrolled in
+                        let multiBatchTags = {};
+                        enrolledBatches.forEach(batchId => {
+                            multiBatchTags[batchId] = "true";
+                        });
+                        
+                        // Apply all tags at once!
+                        OneSignal.User.addTags(multiBatchTags);
+                        console.log("Successfully tagged for multiple batches:", multiBatchTags);
+                        
+                        // 2. WAIT 3 SECONDS for OneSignal to save, THEN broadcast
+                        setTimeout(() => {
+                            triggerNotificationSync(); 
+                        }, 3000);
+                    }); // <-- FIXED: This missing parenthesis was crashing it!
+                } else {
+                    // Fallback if OneSignal fails to load
+                    setTimeout(() => triggerNotificationSync(), 3000);
+                }
+            } // <-- Closes the if(b) statement
+        } // <-- Closes the switchEnrolledBatch function
+
+        
+
+        
+
+
+        
+        async function loadLiveClasses() {
+            const container = document.getElementById('live-classes-container');
+            const scrollBox = document.getElementById('live-classes-scroll');
+            container.style.display = 'block';
+            scrollBox.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+
+            const data = await ParchamCore('pw_tdy_sch', { batchId: currentBatch.id });
+
+            scrollBox.innerHTML = "";
+            let hasValidEvents = false;
+
+            if(data && data.data && Array.isArray(data.data)) {
+                const now = new Date();
+                data.data.forEach(item => {
+                    if(item.type !== 'LECTURE' || !item.data) return;
+                    let d = item.data;
+                    let startTimeObj = new Date(d.startTime);
+                    let endTimeObj = new Date(d.endTime);
+                    let isDone = (endTimeObj < now) && (d.status !== 'LIVE');
+                    if(isDone) return; 
+
+                    hasValidEvents = true;
+                    let thumbId = `thumb-${d._id}`;
+                    let thumb = item.data?.videoDetails?.image || item.videoDetails?.image || "https://pw.studyparcham.qzz.io/logo.png";
+
+                    let time = d.startTime ? startTimeObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                    let isLiveNow = d.status === 'LIVE' || (startTimeObj <= now && endTimeObj >= now);
+                    let tag = isLiveNow ? '<span class="live-tag">🔴LIVE NOW</span>' : '<span class="upcoming-tag">🔔UPCOMING</span>';
+                    
+                    let targetPage = `live.html?videoId=${d._id}&batchId=${currentBatch.id}&subjectId=${d.subjectId?._id}`;
+
+                    let joinBtnHtml = '';
+                    if(isLiveNow) {
+                        joinBtnHtml = `<button class="btn btn-sm btn-danger" onclick="window.open('${targetPage}', '_blank')"><i class="fas fa-play"></i> Join</button>`;
+                    } else if (startTimeObj > now) {
+                        joinBtnHtml = `<span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px;">Scheduled</span>`;
+                    }
+
+                    let attachBtn = '';
+                    if ((d.homeworkIds && d.homeworkIds.length > 0) || (d.exerciseIds && d.exerciseIds.length > 0)) {
+                        fetchedBatchesMap.set(`node_${d._id}`, d); 
+                        attachBtn = `<button class="btn btn-sm btn-outline-secondary ms-2" onclick="openNotesModal('${d._id}')">Notes</button>`;
+                    }
+
+                    scrollBox.innerHTML += `
+                        <div class="live-card-vertical">
+                            <img src="${thumb}" id="${thumbId}" class="live-thumb-sm">
+                            <div class="flex-grow-1">
+                                ${tag}
+                                <div style="font-weight: 700; font-size: 0.95rem; line-height: 1.2; margin-bottom: 5px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${d.topic || d.name}</div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <div style="font-size: 0.8rem; font-weight:600; color: var(--text-muted);"><i class="far fa-clock"></i> ${time}</div>
+                                    <div class="d-flex align-items-center">
+                                        ${joinBtnHtml}
+                                        ${attachBtn}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // Smart Extractor: If generic thumbnail but teacher exists, fetch teacher pic via Proxy
+                    if (thumb.includes('logo.png') && d.teachers && d.teachers.length > 0) {
+                        extractTeacherThumbnail(currentBatch.id, d.teachers[0], thumbId);
+                    }
+                });
+            }
+            if(!hasValidEvents) {
+                scrollBox.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times" style="font-size: 3rem; color: var(--text-muted); opacity: 0.5; margin-bottom: 10px;"></i>
+                        <h6 style="font-weight: 700;">No upcoming events,</h6>
+                        <p class="text-muted" style="font-size: 0.85rem;">Perfect time to catch up on pending work!</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function extractTeacherThumbnail(batchId, teacherId, imgElementId) {
+            let res = await ParchamCore('pw_tchr_dtl', { batchId: currentBatch.id, teacherId: teacherId });
+
+            if (res && res.data && res.data.imageId) {
+                let imgUrl = (res.data.imageId.baseUrl || "https://static.pw.live/") + res.data.imageId.key;
+                let imgEl = document.getElementById(imgElementId);
+                if (imgEl) imgEl.src = imgUrl;
+            }
+        }
+
+        function openWeeklySchedule() {
+            nav('weekly-schedule-view');
+            let d = new Date();
+            activeWeeklyDate = d.toISOString().split('T')[0];
+            activeWeeklyMonth = activeWeeklyDate.substring(0, 7);
+            document.getElementById('month-picker').value = activeWeeklyMonth;
+            renderMonthlyDateStrip(activeWeeklyMonth);
+            handleDatePick(activeWeeklyDate);
+        }
+
+        function handleMonthPick(monthStr) {
+            if(!monthStr) return;
+            activeWeeklyMonth = monthStr;
+            renderMonthlyDateStrip(monthStr);
+            let todayStr = new Date().toISOString().split('T')[0];
+            let dateToPick = todayStr.startsWith(monthStr) ? todayStr : `${monthStr}-01`;
+            handleDatePick(dateToPick);
+        }
+
+        function renderMonthlyDateStrip(monthStr) {
+            const strip = document.getElementById('weekly-date-strip');
+            strip.innerHTML = "";
+            let [year, month] = monthStr.split('-');
+            let daysInMonth = new Date(year, month, 0).getDate();
+            const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            for(let i=1; i<=daysInMonth; i++) {
+                let d = new Date(year, month-1, i);
+                let dateStr = d.toISOString().split('T')[0];
+                let dayName = daysOfWeek[d.getDay()];
+                let dateNum = String(i).padStart(2, '0');
+                let isActive = dateStr === activeWeeklyDate ? 'active' : '';
+                strip.innerHTML += `
+                    <div class="date-item ${isActive}" onclick="handleDatePick('${dateStr}')">
+                        <div class="day">${dayName}</div>
+                        <div class="date-num">${dateNum}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleDatePick(dateStr) {
+            if(!dateStr) return;
+            activeWeeklyDate = dateStr;
+            document.querySelectorAll('.date-item').forEach(el => el.classList.remove('active'));
+            let dateNum = dateStr.split('-')[2];
+            document.querySelectorAll('.date-item').forEach(el => {
+                if(el.querySelector('.date-num').innerText === dateNum) el.classList.add('active');
+            });
+            loadWeeklyData(dateStr);
+        }
+
+        async function loadWeeklyData(dateStr) {
+            const list = document.getElementById('weekly-schedule-list');
+            list.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+            const data = await ParchamCore('pw_wkly_sch', { batchId: currentBatch.id, startDate: dateStr, endDate: dateStr, page: 1 });
+
+            list.innerHTML = "";
+            if(!data || !data.data || data.data.length === 0) {
+                list.innerHTML = "<p class='text-muted text-center p-5'>No schedule found for this date.</p>";
+                return;
+            }
+            let currentHeaderTime = "";
+            let sortedData = data.data.sort((a,b) => {
+                let ta = a.videoDetails?.startTime || a.notesDetails?.startTime || a.dppPDFDetails?.startTime || 0;
+                let tb = b.videoDetails?.startTime || b.notesDetails?.startTime || b.dppPDFDetails?.startTime || 0;
+                return new Date(ta) - new Date(tb);
+            });
+
+            sortedData.forEach(item => {
+                let details = item.videoDetails || item.notesDetails || item.dppPDFDetails;
+                if(!details) return;
+
+                let timeObj = new Date(details.startTime);
+                let timeStr = timeObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                if(timeStr !== currentHeaderTime && details.startTime) {
+                    list.innerHTML += `<div class="time-header">${timeStr}</div>`;
+                    currentHeaderTime = timeStr;
+                }
+
+                let attachBtnHtml = '';
+                if ((details.homeworkIds && details.homeworkIds.length > 0) || (details.exerciseIds && details.exerciseIds.length > 0)) {
+                    fetchedBatchesMap.set(`node_${details._id}`, details); 
+                    attachBtnHtml = `<button class="btn btn-light" style="flex-grow:1; font-weight:600; border:1px solid var(--border-color);" onclick="openNotesModal('${details._id}')">Notes & more</button>`;
+                }
+
+                if(item.type === 'LECTURE') {
+                    let thumb = item.videoDetails?.videoDetails?.image || item.videoDetails?.image || "https://pw.studyparcham.qzz.io/logo.png";
+
+
+                    let dur = details.duration || '1h 30m';
+                    let subj = details.subjectId?.name || "General";
+                    let targetPage = `player.html?videoId=${details._id}&batchId=${currentBatch.id}&subjectId=${details.subjectId?._id}`;
+                    let watchBtnText = details.status === 'COMPLETED' ? 'Resume' : 'Watch';
+
+                    list.innerHTML += `
+                        <div class="content-card mb-3" style="box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                            <div class="d-flex gap-3 mb-3">
+                                <img src="${thumb}" class="live-thumb-sm" style="border-radius:10px; width: 90px; height:90px;">
+                                <div class="flex-grow-1">
+                                    <div style="font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-bottom:3px;">Lecture &bull; ${subj}</div>
+                                    <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-dark); line-height: 1.3;">${details.name || details.topic}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;">${dur}</div>
+                                </div>
+                                <i class="fas fa-check-circle" style="color:var(--text-muted); font-size:1.1rem;"></i>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-dark" style="flex-grow:1; font-weight:600;" onclick="window.open('${targetPage}', '_blank')"><i class="fas fa-play-circle"></i> ${watchBtnText}</button>
+                                ${attachBtnHtml}
+                            </div>
+                        </div>
+                    `;
+                } 
+                else if (item.type === 'NOTES' || item.type === 'DPP_PDF') {
+                    let subj = details.subjectId?.name || "General";
+                    let iconColor = item.type === 'NOTES' ? '#3b82f6' : '#d97706';
+                    let iconBg = item.type === 'NOTES' ? '#eff6ff' : '#fef3c7';
+                    let typeText = item.type === 'NOTES' ? 'Notes' : 'DPP PDF';
+                    let pdfLink = '#';
+                    if(details.homeworkIds && details.homeworkIds[0] && details.homeworkIds[0].attachmentIds && details.homeworkIds[0].attachmentIds[0]) {
+                        let att = details.homeworkIds[0].attachmentIds[0];
+                        pdfLink = (att.baseUrl || "") + (att.key || "");
+                        if(!pdfLink.startsWith('http')) pdfLink = "https://static.pw.live/" + pdfLink;
+                    }
+                    list.innerHTML += `
+                        <div class="content-card mb-3 p-3" style="box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                            <div class="d-flex gap-3 mb-3">
+                                <div style="background: ${iconBg}; color: ${iconColor}; width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink:0;"><i class="fas fa-file-alt"></i></div>
+                                <div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-bottom:3px;">${typeText} &bull; ${subj}</div>
+                                    <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-dark); line-height: 1.3;">${details.topic}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                           <button class="btn btn-light w-100" style="font-weight:600; border:1px solid var(--border-color);" onclick="openDirectPdf('${item._id}', this)"><i class="fas fa-eye"></i> View Note</button>)
+                        </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        async function openAllClasses() {
+            nav('all-classes-view');
+            switchClassesTab('subjects');
+        }
+
+        async function switchClassesTab(tab) {
+            document.getElementById('tab-subjects').classList.remove('active');
+            document.getElementById('tab-resources').classList.remove('active');
+            document.getElementById('subjects-grid').style.display = 'none';
+            document.getElementById('resources-grid').style.display = 'none';
+            if(tab === 'subjects') {
+                document.getElementById('tab-subjects').classList.add('active');
+                document.getElementById('subjects-grid').style.display = 'flex';
+                loadSubjects();
+            } else {
+                document.getElementById('tab-resources').classList.add('active');
+                document.getElementById('resources-grid').style.display = 'block';
+                loadResources();
+            }
+        }
+
+        async function loadSubjects() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+            const data = await ParchamCore('pw_btch_dtl', { batchId: currentBatch.id });
+
+            grid.innerHTML = "";
+            if(data && data.data && data.data.subjects) {
+                data.data.subjects.forEach(sub => {
+                    const internalId = sub.subjectId || sub._id;
+                    grid.innerHTML += `
+                        <div class="col-12 col-md-6">
+                            <div class="list-card" onclick="openSubject('${sub._id}', '${internalId}', '${sub.subject.replace(/'/g, "\\'")}')">
+                                <div class="sub-icon-letter">${sub.subject.substring(0,2).toUpperCase()}</div>
+                                <div style="flex-grow:1; font-weight: 700; font-size: 1.05rem;">${sub.subject}</div>
+                                <i class="fas fa-chevron-right text-muted"></i>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else { grid.innerHTML = "<p class='text-muted text-center w-100'>No subjects mapped.</p>"; }
+        }
+        
+        // --- NOTIFICATIONS SYSTEM ---
+        function toggleNotifications() {
+            document.getElementById('notif-panel').classList.toggle('active');
+            document.getElementById('notif-overlay').classList.toggle('active');
+        }
+
+       
+                                                    
+        let notifCurrentPage = 1;
+        let notifIsLoading = false;
+
+        async function fetchNotifications(isNew = true) {
+            if(!currentBatch.id || notifIsLoading) return;
+            notifIsLoading = true;
+            
+            const listToday = document.getElementById('notif-list-today');
+            const listOlder = document.getElementById('notif-list-older');
+            const contentArea = document.getElementById('notif-content-area');
+            
+            if (isNew) {
+                notifCurrentPage = 1;
+                notificationsData = [];
+                listToday.innerHTML = "<div class='text-center p-4'><i class='fas fa-spinner fa-spin fs-4 text-primary'></i></div>";
+                listOlder.innerHTML = "";
+                let oldBtn = document.getElementById('notif-load-more-btn');
+                if (oldBtn) oldBtn.remove();
+            } else {
+                let btn = document.getElementById('notif-load-more-btn');
+                if(btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            }
+
+            try {
+                let data = await ParchamCore('pw_notifs', { batchId: currentBatch.id, page: notifCurrentPage, limit: 20 });
+
+                if (isNew) listToday.innerHTML = "";
+
+                if (data && data.data && data.data.length > 0) {
+                    const now = new Date();
+                    const todayDateStr = now.toISOString().split('T')[0];
+
+                    data.data.forEach(n => {
+                        notificationsData.push(n);
+                        let dateObj = new Date(n.scheduleTime);
+                        let isToday = dateObj.toISOString().startsWith(todayDateStr);
+                        let iconHtml = '';
+                        
+                        if(n.type === 'LECTURE') iconHtml = `<div class="notif-icon-box bg-primary-subtle text-primary"><i class="fas fa-play-circle"></i></div>`;
+                        else if(n.type === 'DPP' || n.type === 'GENERAL') iconHtml = `<div class="notif-icon-box" style="background:#ffedd5; color:#ea580c;"><i class="fas fa-bullhorn"></i></div>`;
+                        else if(n.type === 'TEST') iconHtml = `<div class="notif-icon-box" style="background:#fef3c7; color:#d97706;"><i class="fas fa-clipboard-list"></i></div>`;
+                        else if(n.type === 'DISCOUNT_OFFERS') iconHtml = `<div class="notif-icon-box bg-success-subtle text-success"><i class="fas fa-percent"></i></div>`;
+                        else iconHtml = `<div class="notif-icon-box bg-secondary-subtle text-secondary"><i class="fas fa-bell"></i></div>`;
+
+                        let dot = n.isRead ? '' : '<span class="notif-dot"></span>';
+                        let timeText = isToday ? calculateTimeAgo(dateObj, now) : dateObj.toLocaleDateString('en-GB', {day: '2-digit', month: 'short'});
+
+                        let html = `
+                            <li class="notif-item" onclick="openNotifPopup('${n._id}')">
+                                ${iconHtml}
+                                <div class="flex-grow-1">
+                                    <div class="notif-title">${dot}${n.heading}</div>
+                                    <div class="notif-desc">${n.announcement}</div>
+                                </div>
+                                <div class="notif-time">${timeText}</div>
+                            </li>
+                        `;
+                        if(isToday) listToday.innerHTML += html;
+                        else listOlder.innerHTML += html;
+                    });
+
+                    notifCurrentPage++;
+                    
+                    let btn = document.getElementById('notif-load-more-btn');
+                    if (!btn) {
+                        contentArea.insertAdjacentHTML('beforeend', `<button id="notif-load-more-btn" class="btn btn-sm btn-outline-secondary w-100 my-3 fw-bold" onclick="fetchNotifications(false)">Load More Notifications</button>`);
+                    } else {
+                        btn.innerHTML = 'Load More Notifications';
+                    }
+                } else {
+                    if (isNew) listToday.innerHTML = "<p class='text-muted text-center p-3'>No notifications yet.</p>";
+                    let btn = document.getElementById('notif-load-more-btn');
+                    if (btn) btn.remove();
+                }
+            } catch(e) {
+                console.error("Failed to fetch announcements:", e);
+                if (isNew) listToday.innerHTML = "<p class='text-danger text-center p-3'>Failed to load notifications.</p>";
+            }
+            notifIsLoading = false;
+        }
+
+
+        function calculateTimeAgo(date, now) {
+            const diffMs = now - date;
+            const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+            if(diffHrs <= 0) return 'Just now';
+            return `${diffHrs}h`;
+        }
+
+        function openNotifPopup(id) {
+            const notif = notificationsData.find(n => n._id === id);
+            if(!notif) return;
+            document.getElementById('popup-title').innerText = notif.heading;
+            document.getElementById('popup-desc').innerText = notif.announcement;
+            const imgEl = document.getElementById('popup-image');
+            if(notif.attachment && notif.attachment.baseUrl && notif.attachment.key) {
+                imgEl.src = notif.attachment.baseUrl + notif.attachment.key;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+            }
+            document.getElementById('notif-detail-modal').classList.add('active');
+        }
+
+        function closeNotifPopup() { document.getElementById('notif-detail-modal').classList.remove('active'); }
+        function markAllRead() { document.querySelectorAll('.notif-dot').forEach(dot => dot.remove()); }
+
+
+                  async function loadResources() {
+            const grid = document.getElementById('resources-grid');
+            grid.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+            
+            try {
+                // 1. Fetch subjects to build the massive ID string
+                const bDetails = await ParchamCore('pw_btch_dtl', { batchId: currentBatch.id });
+
+                let sIds = "";
+                if (bDetails && bDetails.data && bDetails.data.subjects) {
+                    sIds = bDetails.data.subjects.map(s => s._id).join(',');
+                }
+
+                // 2. 🎯 STRICT ENDPOINT FIX: Using the dedicated Resource Action
+                const data = await ParchamCore('pw_res_topics', { 
+                    batchId: currentBatch.id, 
+                    subjectIds: sIds
+                });
+
+                let topics = (data?.data?.data) || (data?.data) || [];
+                grid.innerHTML = "";
+                
+                if(topics.length > 0) {
+                    topics.forEach(t => {
+                        let typeIdForResource = t.typeId || ''; 
+                        grid.innerHTML += `
+                            <div class="list-card" onclick="openResourceTopic('${t._id}', '${t.name.replace(/'/g, "\\'")}', '${typeIdForResource}')">
+                                <div class="sub-icon-letter" style="background:#fefce8; color:#d97706;"><i class="fas fa-folder"></i></div>
+                                <div style="flex-grow:1;">
+                                    <div style="font-weight: 700; font-size: 1rem;">${t.name}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${t.notes || 0} Notes &bull; ${t.videos || 0} Videos</div>
+                                </div>
+                                <i class="fas fa-chevron-right text-muted"></i>
+                            </div>
+                        `;
+                    });
+                } else { 
+                    grid.innerHTML = "<p class='text-muted text-center p-4'>No resources found.</p>"; 
+                }
+            } catch(e) {
+                console.error("Resources Load Error:", e);
+                grid.innerHTML = "<p class='text-danger text-center p-4'>Failed to load resources.</p>"; 
+            }
+                  }
+
+
+
+        function openResourceTopic(tagId, name, typeId) {
+            currentSubject = { id: typeId, internalId: typeId, name: "Resources" };
+            openTopic(tagId, name);
+        }
+
+        function openSubject(id, internalId, name) {
+            currentSubject = { id, internalId, name };
+            document.getElementById('nav-subject-name').innerText = name;
+            nav('chapters-view');
+            loadChapters('UNITS', document.getElementById('tab-ch-chapters'));
+        }
+
+        async function loadChapters(tagType, el) {
+            document.getElementById('tab-ch-chapters').classList.remove('active');
+            document.getElementById('tab-ch-study').classList.remove('active');
+            el.classList.add('active');
+            const list = document.getElementById('chapters-list');
+            list.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+            const data = await ParchamCore('pw_sub_topics', { batchId: currentBatch.id, subjectId: currentSubject.id, page: 1, tagType: tagType, limit: 50 });
+
+            let topics = (data?.data?.data) || (data?.data) || [];
+            list.innerHTML = "";
+            if(topics.length > 0) {
+                topics.forEach((t, i) => {
+                    let code = i < 9 ? `0${i+1}` : i+1;
+                    let tagPre = tagType === 'UNITS' ? 'CH' : 'SM';
+                    list.innerHTML += `
+                        <div class="list-card" onclick="openTopic('${t._id}', '${t.name.replace(/'/g, "\\'")}')">
+                            <div style="flex-grow:1;">
+                                <span style="background: var(--primary-light); color: var(--primary); font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 4px;">${tagPre} - ${code}</span>
+                                <div style="font-weight: 700; font-size: 1.05rem; margin-top: 8px;">${t.name}</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-muted ms-3"></i>
+                        </div>
+                    `;
+                });
+            } else { list.innerHTML = "<p class='text-muted text-center p-4'>Directory empty.</p>"; }
+        }
+
+        async function openTopic(id, name) {
+            currentTopic = { id, name };
+            document.getElementById('nav-chapter-name').innerText = name;
+            nav('content-view');
+            document.querySelectorAll('#content-tabs .nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('#content-tabs .nav-tab').classList.add('active');
+            filterContentTab('ALL', document.querySelector('#content-tabs .nav-tab'));
+        }
+
+        async function filterContentTab(filterType, el) {
+            if(el) {
+                document.querySelectorAll('#content-tabs .nav-tab').forEach(t => t.classList.remove('active'));
+                el.classList.add('active');
+            }
+            const list = document.getElementById('content-list');
+            list.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+
+                        let res;
+            
+            if (filterType === 'DPP_TEST') {
+                // Fetch DPP List via Core Engine
+                res = await ParchamCore('pw_dpp_lst', {
+                    page: 1,
+                    batchId: currentBatch.id,
+                    subjectId: currentSubject.id || '',
+                    chapterId: currentTopic.id,
+                    limit: 50
+                });
+            } else {
+                let apiType = filterType === 'ALL' ? 'ALL' : filterType === 'LECTURES' ? 'LECTURE' : filterType;
+                
+                // Note: If your subjectId ever comes up empty, we ensure it passes gracefully
+                let safeSubjectId = currentSubject.id || currentSubject.internalId || '';
+                
+                // Fetch Lectures/Notes/PDFs via Core Engine
+                res = await ParchamCore('pw_sch_cntnt', {
+                    batchId: currentBatch.id,
+                    subjectId: safeSubjectId,
+                    skip: 0,
+                    limit: 50,
+                    contentType: apiType,
+                    tagId: currentTopic.id
+                });
+            }
+
+            let nodes = filterType === 'DPP_TEST' ? (res?.data?.data || res?.data || []) : (res?.data || []);
+
+            list.innerHTML = "";
+            if(nodes.length === 0) { list.innerHTML = "<p class='text-center text-muted p-4'>No content available.</p>"; return; }
+
+            nodes.forEach(wrapper => {
+                if (wrapper.type === 'DPP_QUIZ' || filterType === 'DPP_TEST') {
+                    let testData = wrapper.dppQuizDetails?.test || wrapper;
+                    let mapData = wrapper.dppQuizDetails?.testStudentMapping || {};
+                    let schedId = wrapper.dppQuizDetails?.scheduleId || wrapper.scheduleId || testData._id;
+                    list.innerHTML += buildDppItem(testData, schedId, mapData);
+                } else if (wrapper.data) {
+                    const item = wrapper.data;
+                    if (wrapper.type === 'LECTURE' || wrapper.type === 'DPP_VIDEOS' || wrapper.type === 'BATCH_SCHEDULE_VIDEO') {
+                        list.innerHTML += buildLectureItem(item, wrapper.type);
+                    } else if (wrapper.type === 'NOTES' || wrapper.type === 'DPP_PDF') {
+                        list.innerHTML += buildPdfItem(item, wrapper.type);
+                    }
+                }
+            });
+        }
+        // --- VIDEO PROGRESS TRACKER ---
+        function toggleWatched(videoId, btnElement) {
+            let index = watchedVideos.indexOf(videoId);
+            if (index === -1) {
+                // Not watched yet -> Mark as watched
+                watchedVideos.push(videoId);
+                btnElement.classList.add('active');
+                addXP(10, "Watched Video");
+            } else {
+                // Already watched -> Remove mark
+                watchedVideos.splice(index, 1);
+                btnElement.classList.remove('active');
+            }
+            // Save to browser storage
+            localStorage.setItem('pw_watched_videos', JSON.stringify(watchedVideos));
+        }
+                function buildLectureItem(item, rawType) {
+            let d = item.data || item; 
+            
+            let title = d.topic || d.name || "Lecture";
+            let rawThumb = d.videoDetails?.videoDetails?.image || d.videoDetails?.image || d.notesDetails?.image || (d.imageIds?.en ? (d.imageIds.en.baseUrl + d.imageIds.en.key) : null) || d.previewImageUrl;
+            let thumb = (rawThumb && rawThumb.trim() !== "") ? rawThumb : "https://pw.studyparcham.qzz.io/logo.png";
+            let date = d.date ? new Date(d.date).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : '';
+            let bName = currentBatch.name || currentBatch.batchName || currentBatch.id || "PW Batch";
+            
+            let vId = d.videoDetails?._id || d.videoDetails?.id || d._id || item._id || "";
+            let vUrl = d.videoDetails?.videoUrl || d.url || d.file_url || "";
+            
+            let targetPage = `player.html?videoId=${vId}&schId=${item._id}&batchId=${currentBatch.id}&subjectId=${currentSubject.id}&title=${encodeURIComponent(title)}&batchName=${encodeURIComponent(bName)}&vUrl=${encodeURIComponent(vUrl)}`;
+            
+            fetchedBatchesMap.set(`node_${d._id}`, d);
+            
+            let attachBtn = '';
+            if ((d.homeworkIds && d.homeworkIds.length > 0) || (d.exerciseIds && d.exerciseIds.length > 0)) {
+                attachBtn = `<button class="btn-notes" onclick="openNotesModal('${d._id}', this)"><i class="fas fa-file-alt"></i></button>`;
+            }
+            
+            // --- NEW: Checkmark Logic ---
+            let isWatched = watchedVideos.includes(vId);
+            let checkClass = isWatched ? 'btn-check-done active' : 'btn-check-done';
+            let checkBtnHtml = `<button class="${checkClass}" onclick="toggleWatched('${vId}', this)" title="Mark as Watched"><i class="fas fa-check"></i></button>`;
+            
+            return `
+                <div class="content-card">
+                    <div class="d-flex gap-3 mb-3">
+                        <img src="${thumb}" class="lecture-thumb">
+                        <div class="flex-grow-1">
+                            <span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; display:inline-block; margin-bottom: 5px;">${rawType === 'DPP_VIDEOS' ? 'DPP VIDEO' : 'VIDEO'}</span>
+                            <div style="font-weight: 700; font-size: 1rem; color: var(--text-dark);">${title}</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><i class="fas fa-clock"></i> ${date} &bull; ${d.videoDetails?.duration || '1h'}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        ${checkBtnHtml}
+                        <button class="btn-play" style="flex-grow: 1;" onclick="window.open('${targetPage}', '_blank')"><i class="fas fa-play"></i> Watch</button>
+                        ${attachBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+
+                        function buildPdfItem(item, type) {
+            let title = item.homeworkIds?.[0]?.topic || item.topic || "Document";
+            let tagColor = type === 'DPP_PDF' ? '#d97706' : '#e11d48';
+            let tagBg = type === 'DPP_PDF' ? '#fef3c7' : '#fee2e2';
+
+            return `
+                <div class="content-card d-flex align-items-center justify-content-between p-3">
+                    <div class="d-flex align-items-center gap-3" style="max-width: 75%;">
+                        <div style="background: ${tagBg}; color: ${tagColor}; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink:0;"><i class="fas fa-file-pdf"></i></div>
+                        <div style="font-weight: 600; font-size: 0.95rem; word-wrap: break-word;">${title}</div>
+                    </div>
+                    <button class="btn btn-dark" onclick="openDirectPdf('${item._id}', this)"><i class="fas fa-eye"></i> View</button>
+                </div>
+            `;
+        }
+
+        // --- SMART DIRECT PDF FETCHER ---
+        // 🎯 FINAL FIX: Securely fetch attachment keys from Schedule Details API
+// 🎯 MASTER ATTACHMENT HANDLER: Decides whether to list or open directly
+
+// 🎯 MASTER ATTACHMENT HANDLER: Decides whether to list or open directly
+async function openDirectPdf(scheduleId, btnElement) {
+    let originalHtml = btnElement.innerHTML;
+    btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btnElement.disabled = true;
+
+    try {
+                // Fetch the full schedule data using the exact schedule details API
+                let subjId = currentSubject.internalId || currentSubject.id || '';
+                
+                // 🎯 FIXED: Passing batchId, subjectId, and scheduleId correctly!
+                let res = await ParchamCore('pw_sch_dtl', { 
+                    batchId: currentBatch.id,
+                    subjectId: subjId,
+                    scheduleId: scheduleId
+                });
+        if (res && res.data) {
+            let item = res.data;
+            let attachments = [];
+
+            // 🎯 1. Collect standalone attachments (Used heavily in Study Material & Resources)
+            if (item.attachmentIds && item.attachmentIds.length > 0) {
+                item.attachmentIds.forEach(att => {
+                    let url = (att.baseUrl || "") + (att.key || "");
+                    attachments.push({ title: item.topic || item.name || 'Document', url: url.startsWith('http') ? url : "https://static.pw.live/" + url });
+                });
+            }
+
+            // 🎯 2. Collect ALL homework attachments (Attached to Lectures)
+            if (item.homeworkIds) {
+                item.homeworkIds.forEach(hw => {
+                    if (hw.attachmentIds) {
+                        hw.attachmentIds.forEach(att => {
+                            let url = (att.baseUrl || "") + (att.key || "");
+                            attachments.push({ title: hw.topic || 'Class Note', url: url.startsWith('http') ? url : "https://static.pw.live/" + url });
+                        });
+                    }
+                });
+            }
+
+            // 🎯 3. Collect ALL exercise/DPP attachments
+            if (item.exerciseIds) {
+                item.exerciseIds.forEach(ex => {
+                    if (ex.attachmentIds) {
+                        ex.attachmentIds.forEach(att => {
+                            let url = (att.baseUrl || "") + (att.key || "");
+                            attachments.push({ title: ex.title || 'DPP', url: url.startsWith('http') ? url : "https://static.pw.live/" + url });
+                        });
+                    }
+                });
+            }
+
+            // Remove any potential duplicates if APIs return overlapping data
+            attachments = attachments.filter((value, index, self) =>
+                index === self.findIndex((t) => (t.url === value.url))
+            );
+
+            if (attachments.length === 0) {
+                alert("No attachments found.");
+                
+            } else if (attachments.length === 1) {
+                window.open(attachments[0].url, '_blank');
+                addXP(5, "Viewed Document");
+            } else {
+                openNotesModalFromData(attachments);
+            }
+        }
+    } catch (e) {
+        console.error(e);
+        alert("Failed to load attachments.");
+    }
+    
+    btnElement.innerHTML = originalHtml;
+    btnElement.disabled = false;
+}
+ // 🎯 NEW: Dynamic Modal Builder for Multiple Attachments
+       
+function openNotesModalFromData(attachments) {
+    const content = document.getElementById('notes-modal-content');
+    content.innerHTML = "";
+    
+    attachments.forEach(att => {
+        content.innerHTML += `
+            <div class="resource-row">
+                <div class="resource-title"><i class="fas fa-file-pdf text-danger"></i> ${att.title}</div>
+                <button class="btn-view-pdf" onclick="window.open('${att.url}', '_blank');">View</button>
+            </div>
+        `;
+    });
+    
+    // Trigger the bottom-sheet modal
+    document.getElementById('notes-modal').classList.add('active');
+}
+
+        function buildDppItem(test, scheduleId, mapData = {}) {
+            if(!test || !test._id) return "";
+            let title = test.name || test.title || "Test / DPP";
+            let qCount = test.totalQuestions || 10;
+            let mks = test.totalMarks || 40;
+            let isAttempted = mapData.testActivityStatus === "Finished" || mapData.testActivityStatus === "COMPLETED";
+            let actionType = isAttempted ? 'Reattempt' : (mapData.testActivityStatus === "Started" ? 'Resume' : 'Start');
+            let testMapId = mapData._id || '';
+            let metaStr = JSON.stringify({ testId: test._id, scheduleId: scheduleId, isAttempted: isAttempted, actionType: actionType, testMapId: testMapId }).replace(/"/g, '&quot;');
+            return `
+                <div class="content-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="background: #fef3c7; color: #d97706; width: 45px; height: 45px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;"><i class="fas fa-tasks"></i></div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 1rem;">${title}</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">${qCount} Qs &bull; ${mks} Marks</div>
+                        </div>
+                    </div>
+                    <button class="btn-dpp" onclick="openDppModal(${metaStr})">${isAttempted ? 'Results / Reattempt' : 'Attempt Now'}</button>
+                </div>
+            `;
+        }
+
+                async function openAllTests() {
+            nav('all-tests-view');
+            const list = document.getElementById('tests-list');
+            list.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+            
+            // Fetch tests using your working API
+            const data = await ParchamCore('pw_test_lst', { batchId: currentBatch.id, limit: 50 });
+
+            list.innerHTML = "";
+            
+            if(data && data.data && data.data.length > 0) {
+                data.data.forEach(t => {
+                    let isAttempted = t.testActivityStatus === "Finished" || t.testActivityStatus === "COMPLETED";
+                    let btnText = isAttempted ? 'Results / Reattempt' : 'Attempt Now';
+
+                    list.innerHTML += `
+                        <div class="content-card">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div style="background: #fef3c7; color: #d97706; width: 45px; height: 45px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;"><i class="fas fa-tasks"></i></div>
+                                <div>
+                                    <div style="font-weight: 700; font-size: 1rem;">${t.name || t.title}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">${t.totalQuestions} Qs &bull; ${t.totalMarks} Marks</div>
+                                </div>
+                            </div>
+                            <!-- Pointing to the new gateway function instead of opening directly -->
+                            <button class="btn-dpp" onclick="launchTestGateway('${t._id}', this)">${btnText}</button>
+                        </div>
+                    `;
+                });
+            } else { 
+                list.innerHTML = "<p class='text-muted text-center p-4'>No tests configured.</p>"; 
+            }
+        }
+
+        // 🎯 NEW: Gateway to fetch mapping ID & exact state dynamically before opening
+        async function launchTestGateway(testId, btnElement) {
+            const originalText = btnElement.innerHTML;
+            btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing...';
+            btnElement.disabled = true;
+
+            try {
+                // Fetch the live mapping data directly from the server
+                                let mapRes = await ParchamCore('pw_test_map', {}, 'POST', { testId: [testId] });
+
+                let actionType = 'Start';
+                let testMapId = '';
+
+                // Extract exact parameters required by test.php
+                if (mapRes && mapRes.data && mapRes.data.length > 0) {
+                    let mapData = mapRes.data[0];
+                    actionType = mapData.tag2 || 'Start'; 
+                    if (mapData.testStudentMapping && mapData.testStudentMapping._id) {
+                        testMapId = mapData.testStudentMapping._id;
+                    }
+                }
+
+                // Launch the test URL with the verified parameters
+                let targetUrl = `https://pwthor.live/test/${currentBatch.id}?testId=${testId}`;
+                window.open(targetUrl, '_blank');
+
+            } catch(e) {
+                console.error("Test Gateway Error:", e);
+                alert("Failed to initialize test. Server might be busy.");
+            }
+
+            // Restore button state
+            btnElement.innerHTML = originalText;
+            btnElement.disabled = false;
+        }
+
+
+
+        // --- SMART PDF EXTRACTOR INTEGRATED HERE ---
+        async function openNotesModal(itemId) {
+    const content = document.getElementById('notes-modal-content');
+    content.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+    document.getElementById('notes-modal').classList.add('active');
+
+    try {
+                // 🎯 ALWAYS fetch fresh data using schedule-details API
+                let subjId = currentSubject.internalId || currentSubject.id || '';
+                
+                // 🎯 FIXED: Passing batchId, subjectId, and scheduleId correctly!
+                let res = await ParchamCore('pw_sch_dtl', { 
+                    batchId: currentBatch.id,
+                    subjectId: subjId,
+                    scheduleId: itemId
+                });
+        if (!res || !res.data) {
+            content.innerHTML = "<p class='text-muted text-center'>Failed to load resources.</p>";
+            return;
+        }
+
+        let item = res.data;
+        content.innerHTML = "";
+        let hasContent = false;
+        
+        // 1. Render Homework (Notes/PDFs)
+        if(item.homeworkIds && item.homeworkIds.length > 0) {
+            item.homeworkIds.forEach(hw => {
+                if(hw.attachmentIds) {
+                    hw.attachmentIds.forEach(att => {
+                        let link = (att.baseUrl || "") + (att.key || "");
+                        if(!link.startsWith('http')) link = "https://static.pw.live/" + link;
+                        content.innerHTML += `
+                            <div class="resource-row">
+                                <div class="resource-title"><i class="fas fa-file-pdf text-danger"></i> ${hw.topic || 'Class Note'}</div>
+                                <button class="btn-view-pdf" onclick="window.open('${link}', '_blank');">View</button>
+                            </div>
+                        `;
+                        hasContent = true;
+                    });
+                }
+            });
+        }
+        
+                    // 🎯 FIXED: Attachments DPP Launcher
+if(item && item.exerciseIds && item.exerciseIds.length > 0) {
+    // 1. Fetch the official Test API data to get the real test IDs
+    let testRes = await ParchamCore('pw_test_lst', { batchId: currentBatch.id, limit: 50 });
+
+    item.exerciseIds.forEach(ex => {
+        // 2. Find the match in the official list using contentId (from API) or _id
+        let dppMatch = testRes?.data?.find(t => t.dppQuizDetails.contentId === (ex.dppId || ex._id));
+        
+        if(dppMatch) {
+            let test = dppMatch.dppQuizDetails.test;
+            let schedId = dppMatch.dppQuizDetails.scheduleId;
+            let status = dppMatch.dppQuizDetails.testStudentMapping.testActivityStatus;
+            
+            // 3. Construct meta exactly like the working main list
+            let meta = { 
+                testId: test._id, 
+                scheduleId: schedId, 
+                batchId: currentBatch.id,
+                subjectId: currentSubject.id,
+                isAttempted: status === "Finished", 
+                actionType: status === "Finished" ? 'Reattempt' : (status === "Started" ? 'Resume' : 'Start')
+            };
+            
+            let metaStr = JSON.stringify(meta).replace(/"/g, '&quot;');
+            
+            content.innerHTML += `
+                <div class="resource-row">
+                    <div class="resource-title"><i class="fas fa-tasks text-warning"></i> ${ex.title || test.name}</div>
+                    <button class="btn-view-pdf" style="background:#fef08a; color:#a16207; font-weight:700;" onclick="openDppModal(${metaStr}); closeModal('notes-modal');">Attempt</button>
+                </div>
+            `;
+            hasContent = true;
+        }
+    });
+}
+
+
+
+
+
+
+        
+        
+      if(!hasContent) content.innerHTML = "<p class='text-muted text-center'>No resources attached.</p>";
+
+    } catch(e) {
+        console.error("Notes Modal Error:", e);
+        content.innerHTML = "<p class='text-danger text-center'>Error loading resources.</p>";
+    }
+}
+
+        function openDppModal(meta) {
+            currentDppMeta = meta;
+            const content = document.getElementById('dpp-modal-content');
+            content.innerHTML = `
+                <div class="resource-row" style="background:#eff6ff; border: 1px solid #2563eb; cursor:pointer;" onclick="launchDpp('BATCH_QUIZ')">
+                    <div>
+                        <div style="font-weight: 800; font-size: 1.1rem; color:#2563eb;">Practice Mode</div>
+                        <div style="font-size: 0.8rem; color:var(--text-dark); margin-top: 4px;">Learn without time pressure</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color:#2563eb;"></i>
+                </div>
+                <div class="resource-row" style="background:#fef2f2; border: 1px solid #e11d48; cursor:pointer;" onclick="launchDpp('DPP_QUIZ_MODE')">
+                    <div>
+                        <div style="font-weight: 800; font-size: 1.1rem; color:#e11d48;">Quiz Mode</div>
+                        <div style="font-size: 0.8rem; color:var(--text-dark); margin-top: 4px;">Attempt with standard timing</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color:#e11d48;"></i>
+                </div>
+            `;
+            document.getElementById('dpp-modal').classList.add('active');
+        }
+
+                         
+                                   function launchDpp(mode) {
+            let actionType = currentDppMeta.actionType || 'Start';
+            let testId = currentDppMeta.testId;
+            let schedId = currentDppMeta.scheduleId;
+            let subjectId = currentSubject.internalId || currentSubject.id || ''; 
+            
+            // Redirect to YOUR custom DPP player and pass ALL required API params!
+            let url = `dpp.html?testId=${testId}&batchId=${currentBatch.id}&mode=${mode}&scheduleId=${schedId}&subjectId=${subjectId}&type=${actionType}`;
+            addXP(10, "Attempted Test/DPP");
+            window.open(url, '_blank');
+            closeModal('dpp-modal');
+        }
+        
+
+
+
+
+        // --- COMMUNITY MODULE ---
+                async function openCommunity() {
+            try {
+                // Using your fetchAPI wrapper ensures this goes through pw-proxy-sp.vercel.app
+                                // Fetch the channel ID securely
+                const channelRes = await ParchamCore('pw_com_chnl', { batchId: currentBatch.id });
+
+                // Safely extract the channel _id from the proxied response
+                let fetchedChannelId = channelRes?.data?.[0]?._id || channelRes?.data?._id || channelRes?._id;
+
+                if (fetchedChannelId) {
+                    currentBatch.channelId = fetchedChannelId;
+                }
+            } catch (error) {
+                console.error("Error fetching community channel ID via proxy:", error);
+            }
+
+            // Fallback if the proxy fails or the batch has no community
+            if(!currentBatch.channelId) {
+                alert("Community features are turned off by admin. complete 1000 subscribers on telegram");
+                return;
+            }
+            document.getElementById('community-feed-type').value = 'student';
+            nav('community-view');
+            loadCommunityFeeds();
+        }
+
+        
+                                                  
+                     async function loadCommunityFeeds() {
+            const list = document.getElementById('community-list');
+            const feedType = document.getElementById('community-feed-type').value;
+            let targetChannel = feedType === 'teacher' ? currentBatch.facultyChannelId : currentBatch.channelId;
+            
+            if (!targetChannel) {
+                list.innerHTML = `<p class='text-center text-muted mt-5'>No ${feedType} community available for this batch.</p>`;
+                return;
+            }
+
+            // Reset state for new feed load
+            communityCurrentPage = 1;
+            communityHasMore = true;
+            communityIsLoading = false;
+            currentCommunityTimestamp = Math.floor(Date.now() / 1000);
+            
+            // Disconnect old observer if it exists
+            if (communityObserver) {
+                communityObserver.disconnect();
+            }
+
+            list.innerHTML = "<div class='loader-center w-100'><i class='fas fa-spinner fa-spin'></i></div>";
+            
+            // Fetch page 1
+            await fetchAndAppendCommunityFeeds(targetChannel, list, feedType, true);
+        }
+
+        async function fetchAndAppendCommunityFeeds(targetChannel, listContainer, feedType, isFirstLoad = false) {
+            if (communityIsLoading || !communityHasMore) return;
+            
+            communityIsLoading = true;
+
+            let loadingIndicator = null;
+            if (!isFirstLoad) {
+                // Add a small loading spinner at the bottom while fetching page 2, 3, etc.
+                loadingIndicator = document.createElement('div');
+                loadingIndicator.className = 'text-center py-3 w-100 text-muted fw-bold';
+                loadingIndicator.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading more posts...';
+                listContainer.appendChild(loadingIndicator);
+            }
+
+            try {
+                const data = await ParchamCore('pw_com_posts', { 
+    channelId: targetChannel, 
+    page: communityCurrentPage, 
+    timestamp: currentCommunityTimestamp 
+});
+
+                if (isFirstLoad) {
+                    listContainer.innerHTML = ""; // Clear initial full-screen loader
+                } else if (loadingIndicator) {
+                    loadingIndicator.remove(); // Remove bottom loader
+                }
+
+                 if (data && data.success && data.data && data.data.posts && data.data.posts.length > 0) {
+    let postsHtml = "";
+    data.data.posts.forEach(p => {
+        let name = p.user?.name || "Unknown User";
+        let isTeacher = p.user?.roles?.includes('teacher');
+        let avatarHtml = '';
+        
+        // Dynamic click target based on role: triggers custom student modal or existing teacher modal
+        let profileClickAction = isTeacher 
+            ? `openCommunityTeacherProfile('${p.user?._id}')` 
+            : `openStudentProfile('${p.user?._id}', '${name.replace(/'/g, "\\'")}')`;
+        
+        if(p.user?.profileImage && p.user.profileImage !== "undefined") {
+            avatarHtml = `<img src="${p.user.profileImage}" class="avatar-circle" onclick="${profileClickAction}">`;
+        } else {
+            avatarHtml = `<div class="avatar-circle" onclick="${profileClickAction}">${name.charAt(0).toUpperCase()}</div>`;
+        }
+
+                         
+
+                         
+
+                        
+                        let blueTick = isTeacher ? '<i class="fas fa-check-circle text-primary" style="font-size: 0.8rem; margin-left: 5px;"></i>' : '';
+                        let decodedText = decodeURIComponent(p.description);
+                        
+                        let attachmentsHtml = '';
+                        if(p.attachmentUrls && p.attachmentUrls.length > 0) {
+                            p.attachmentUrls.forEach(att => {
+                                if(att.type === 'images') attachmentsHtml += `<img src="${att.url}">`;
+                            });
+                        }
+
+                        postsHtml += `
+                            <div class="post-card">
+                                <div class="post-header">
+                                    ${avatarHtml}
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-dark);">${name}${blueTick}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">${timeAgo(p.createdAt)}</div>
+                                    </div>
+                                </div>
+                                <div class="post-body">${decodedText}${attachmentsHtml}</div>
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid #f3f4f6;">
+                                    <div class="d-flex gap-2">
+                                        <div class="reaction-btn" onclick="reactToPost('${p._id}', 'fire')">🔥 ${p.reactions?.fire || 0}</div>
+                                        <div class="reaction-btn" onclick="reactToPost('${p._id}', 'heart')">❤️ ${p.reactions?.heart || 0}</div>
+                                        <div class="reaction-btn" onclick="reactToPost('${p._id}', 'like')">👍 ${p.reactions?.like || 0}</div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted); cursor:pointer;" onclick="openCommentsModal('${p._id}')">
+                                        <i class="far fa-comment"></i> ${p.total_comments || 0} &nbsp;&bull;&nbsp; <i class="far fa-eye"></i> ${p.totalUniqueViews || 0}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    // Append the new HTML to the list
+                    listContainer.insertAdjacentHTML('beforeend', postsHtml);
+                    communityCurrentPage++;
+
+                    // Setup the scroll sensor on the LAST appended post card
+                    setupCommunityObserver(targetChannel, listContainer, feedType);
+
+                } else {
+                    communityHasMore = false;
+                    if (isFirstLoad) {
+                        listContainer.innerHTML = `<p class='text-center text-muted mt-5'>No posts available in the ${feedType} community.</p>`;
+                    } else {
+                        listContainer.insertAdjacentHTML('beforeend', `<p class='text-center text-muted py-4' style='font-size: 0.9rem; font-weight: 600;'><i class="fas fa-check-circle text-success"></i> You've reached the end!</p>`);
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to load community feeds:", error);
+                if (loadingIndicator) loadingIndicator.remove();
+            } finally {
+                communityIsLoading = false;
+            }
+        }
+
+        function setupCommunityObserver(targetChannel, listContainer, feedType) {
+            if (communityObserver) {
+                communityObserver.disconnect();
+            }
+
+            const postCards = listContainer.querySelectorAll('.post-card');
+            if (postCards.length === 0) return;
+            
+            // Attach observer to the very last card loaded
+            const lastCard = postCards[postCards.length - 1];
+
+            communityObserver = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && communityHasMore && !communityIsLoading) {
+                    fetchAndAppendCommunityFeeds(targetChannel, listContainer, feedType);
+                }
+            }, {
+                root: null, 
+                rootMargin: '300px', // Starts loading the next page when the user is 300px away from the bottom
+                threshold: 0.1
+            });
+
+            communityObserver.observe(lastCard);
+        }                                     
+                                                  
+                    
+                async function reactToPost(postId, reactionType) {
+            let payload = { "reaction": true, "type": reactionType, "isBatchPurchased": "true", "post_type": "post", "batch_id": currentBatch.id };
+            let res = await ParchamCore('pw_com_react', { postId: postId }, 'POST', payload);
+            if(res && res.success) {
+                loadCommunityFeeds(); 
+            }
+        }
+
+
+                
+                    
+            
+                    async function submitCommunityPost() {
+            const inputField = document.getElementById('post-text'); 
+            const postText = inputField.value.trim();
+            const imgUrl = document.getElementById('post-image-url').value;
+            
+            if (!postText) {
+                alert("Please write something first.");
+                return;
+            }
+
+            const feedType = document.getElementById('community-feed-type') ? document.getElementById('community-feed-type').value : 'student';
+            const targetChannel = feedType === 'teacher' ? currentBatch.facultyChannelId : currentBatch.channelId;
+            
+            const btn = document.querySelector('button[onclick="submitCommunityPost()"]');
+            const originalBtnText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+            btn.disabled = true;
+
+            try {
+                // Exact payload structure from your 201 Success Log
+                const payload = {
+                    channel_id: targetChannel,
+                    batch_id: currentBatch.id,
+                    description: encodeURIComponent(`<p>${postText}</p>`), 
+                    Post_type: "",
+                    attachmentUrls: imgUrl ? [{ type: "images", url: imgUrl }] : []
+                };
+
+                                // Routed completely dark via the Core Engine Vault key
+                const data = await ParchamCore('pw_com_create', {}, 'POST', payload);
+
+                // Checking for 201 (Created) or a general success flag
+                if (data.success || data.statusCode === 201) {
+                    closeModal('create-post-modal'); 
+                    inputField.value = ""; 
+                    document.getElementById('post-image-url').value = ""; 
+                    loadCommunityFeeds(); 
+                } else {
+                    alert("Failed to post: " + (data.message || "Unknown error"));
+                    console.log("API Error Response:", data);
+                }
+            } catch (error) {
+                console.error("Error posting directly:", error);
+                alert("Network error. (If CORS block appears in F12, update your Vercel proxy to use these WEB headers instead of MOBILE)");
+            } finally {
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+            }
+        }
+
+
+        async function openCommentsModal(postId) {
+    currentPostIdForComment = postId;
+    const clist = document.getElementById('comments-list');
+    
+    // 1. Show loading spinner while loading comments
+    clist.innerHTML = "<div class='text-center p-4 text-muted'><i class='fas fa-spinner fa-spin fs-4'></i><br><small class='mt-2 d-inline-block'>Loading comments...</small></div>";
+    document.getElementById('comments-modal').classList.add('active');
+    
+        // 2. Register view dark and securely via Core Engine
+    ParchamCore('pw_com_views', { postId: postId }, 'POST', {});
+
+    try {
+        // 3. Fetch all active comments from the community comments api
+                // Routed dark and securely via the Core Engine Vault key
+        const response = await ParchamCore('pw_com_cmnts', { 
+            postId: postId, 
+            type: 'COMMUNITY', 
+            limit: 20, 
+            skip: 0 
+        });
+
+        if (response && response.success && response.data) {
+            if (response.data.length === 0) {
+                clist.innerHTML = "<p class='text-center text-muted p-4'>Send a comment to start the conversation!</p>";
+                return;
+            }
+
+            let commentsHTML = '';
+            response.data.forEach(comment => {
+                const authorName = `${comment.createdBy?.firstName || 'Student'} ${comment.createdBy?.lastName || ''}`.trim();
+                const authorId = comment.createdBy?._id;
+                const initial = authorName.charAt(0).toUpperCase();
+
+                commentsHTML += `
+                    <div class="comment-item mb-3 pb-2" style="border-bottom: 1px solid #f1f5f9;">
+                        <div class="d-flex align-items-center mb-1">
+                            <div class="avatar bg-dark text-white rounded-circle text-center me-2 d-flex align-items-center justify-content-center" 
+                                 style="width: 32px; height: 32px; font-size: 13px; font-weight: 700; cursor: pointer;" 
+                                 onclick="openStudentProfile('${authorId}', '${authorName}')">
+                                ${initial}
+                            </div>
+                            <div class="flex-grow-1">
+                                <span class="fw-bold text-dark" style="font-size: 0.9rem; cursor: pointer;" onclick="openStudentProfile('${authorId}', '${authorName}')">
+                                    ${authorName}
+                                </span>
+                                ${comment.creatorRoleDetails === 'faculty' ? '<span class="badge bg-success ms-1" style="font-size:0.65rem;">Teacher</span>' : ''}
+                            </div>
+                            <span class="text-muted" style="font-size: 0.75rem;">${timeAgo(comment.createdAt)}</span>
+                        </div>
+                        <div class="comment-text text-secondary" style="font-size: 0.9rem; margin-left: 40px; word-break: break-word;">
+                            ${comment.text}
+                        </div>
+                    </div>
+                `;
+            });
+            clist.innerHTML = commentsHTML;
+            clist.scrollTop = 0;
+        } else {
+            clist.innerHTML = "<p class='text-center text-danger p-4'>Failed to load comments.</p>";
+        }
+    } catch (error) {
+        console.error("Error fetching comments:", error);
+        clist.innerHTML = "<p class='text-center text-danger p-4'>Network error loading comments.</p>";
+    }
+}
+
+
+    
+
+        async function submitComment() {
+            let input = document.getElementById('comment-input');
+            let text = input.value;
+            if(!text || !currentPostIdForComment) return;
+
+            let payload = { "typeId": currentPostIdForComment, "type": "COMMUNITY", "text": text, "post_type": "post" };
+            // Posted dark and securely via the Core Engine Vault key
+let res = await ParchamCore('pw_com_cmnt_mk', {}, 'POST', payload);
+
+            if(res && res.success) {
+                let name = res.data.createdBy?.firstName || "Student";
+                let html = `
+                    <div class="mb-3">
+                        <div style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">${name}</div>
+                        <div style="font-size: 0.9rem; color: var(--text-dark);">${text}</div>
+                    </div>
+                `;
+                let clist = document.getElementById('comments-list');
+                if(clist.innerHTML.includes('Send a comment')) clist.innerHTML = '';
+                clist.innerHTML += html;
+                clist.scrollTop = clist.scrollHeight;
+                input.value = '';
+            } else {
+                alert("Failed to post comment");
+            }
+        }
+async function openStudentProfile(userId, userName) {
+    if (!userId) return;
+
+    // Open the panel and set up loading state
+    document.getElementById('student-modal-name').innerText = userName || "Student";
+    document.getElementById('student-modal-avatar').innerText = (userName || "S").charAt(0).toUpperCase();
+    
+    const container = document.getElementById('student-modal-stats-container');
+    // FIXED: Changed class='mt-2' to class="mt-2" to prevent the string from breaking
+    container.innerHTML = '<div class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin fs-4"></i><br><small class="mt-2">Fetching stats...</small></div>';
+    
+    document.getElementById('student-profile-modal').classList.add('active');
+
+    try {
+        const payload = { user_ids: [userId] };
+        // Query the student profile gamification endpoint using your proxy router
+        // Fetched dark and securely via the Core Engine Vault key
+const response = await ParchamCore('pw_usr_prof', {}, 'POST', payload);
+
+        if (response && response.success && response.data && response.data.length > 0) {
+            const stats = response.data[0];
+            
+            // Build gamification metrics structure mapping Level, Streak, and Total XP
+            container.innerHTML = `
+                <div class="d-flex justify-content-around text-center py-3 my-2 bg-light rounded-3" style="border: 1px solid var(--border-color);">
+                    <div>
+                        <div class="text-warning mb-1"><i class="fas fa-trophy fs-4"></i></div>
+                        <h4 class="mb-0 fw-bold text-dark">${stats.CurrentLevel || 0}</h4>
+                        <small class="text-muted fw-semibold">Level</small>
+                    </div>
+                    <div class="border-start border-end px-4">
+                        <div class="text-danger mb-1"><i class="fas fa-fire fs-4"></i></div>
+                        <h4 class="mb-0 fw-bold text-dark">${stats.streak || 0}</h4>
+                        <small class="text-muted fw-semibold">Streak</small>
+                    </div>
+                    <div>
+                        <div class="text-primary mb-1"><i class="fas fa-star fs-4"></i></div>
+                        <h4 class="mb-0 fw-bold text-dark">${stats.totalXp || 0}</h4>
+                        <small class="text-muted fw-semibold">Total XP</small>
+                    </div>
+                </div>
+                ${stats.inTopThree > 0 ? `
+                    <div class="alert alert-warning border-0 d-flex align-items-center justify-content-center gap-2 mt-3 py-2 px-3 rounded-pill" style="font-size: 0.85rem; font-weight: 600;">
+                        <i class="fas fa-medal text-warning fs-5"></i> Finished in Top 3 <b>${stats.inTopThree} times</b>!
+                    </div>
+                ` : ''}
+            `;
+        } else {
+            container.innerHTML = `
+                <div class="p-3 text-muted bg-light rounded-3">
+                    <i class="fas fa-info-circle me-1"></i> No gamification stats configured for this account.
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error("Error loading profile details:", error);
+        container.innerHTML = '<div class="text-center py-3 text-danger"><i class="fas fa-exclamation-triangle"></i> Error loading profile data.</div>';
+    }
+}
+
+        async function openCommunityTeacherProfile(teacherId) {
+            const modal = document.getElementById('teacher-details-modal');
+            const content = document.getElementById('teacher-details-content');
+            content.innerHTML = '<div class="loader-center"><i class="fas fa-spinner fa-spin"></i></div>';
+            modal.classList.add('active');
+
+            // Fetched dark and securely via the Core Engine Vault key
+let res = await ParchamCore('pw_tch_prof', { teacherId: teacherId });
+    if(res && res.success && res.data) {
+                let t = res.data;
+                let img = (t.teacher_profile && t.teacher_profile !== 'undefined') ? t.teacher_profile : 'https://ui-avatars.com/api/?name='+t.teacher_name;
+                
+                content.innerHTML = `
+                    <div style="background: linear-gradient(135deg, var(--primary), #818cf8); height: 120px; width: 100%;"></div>
+                    <div style="padding: 20px; margin-top: -50px; text-align: center;">
+                        <img src="${img}" style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid #fff;">
+                        <h4 class="fw-bold mt-2">${t.teacher_name} <i class="fas fa-check-circle text-primary" style="font-size:1rem;"></i></h4>
+                        <div class="d-flex justify-content-center gap-4 mt-3">
+                            <div><div class="fw-bold fs-5">${t.followers}</div><div class="text-muted" style="font-size:0.8rem;">Followers</div></div>
+                            <div><div class="fw-bold fs-5">${t.posts}</div><div class="text-muted" style="font-size:0.8rem;">Posts</div></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchBatches(true); 
+            if(enrolledBatches.length > 0) {
+                initStudyDashboard();
+                triggerNotificationSync(); // Run the background check when they open the website
+            }
+        });
+    </script>
+                                   
+  
+    
+
+<div class="ai-fab" id="ai-fab-btn">
+    <img src="ai.svg" alt="AI Tutor">
+</div>
+
+<div class="ai-window" id="ai-window">
+    <div class="ai-header">
+        <div class="ai-header-left">
+            <div class="ai-avatar-small">
+                <img src="ai.svg" alt="AI" style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0) invert(1) sepia(1) saturate(10000%) hue-rotate(15deg);">
+            </div> 
+            <div style="line-height:1.2;">
+                <div style="font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; color: white;">PW ZERO AI</div>
+                <div style="font-size: 0.75rem; color: var(--primary); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">Always Online</div>
+            </div>
+        </div>
+        <button class="ai-close" onclick="toggleAIChat()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="ai-chat-box" id="ai-chat-box">
+        <div class="ai-msg bot">Hello! I am your PW ZERO AI Tutor. Need help with a doubt, or looking for a specific batch? Ask away!</div>
+    </div>
+
+    <div class="ai-input-area">
+        <input type="text" id="ai-input-field" class="ai-input" placeholder="Ask your doubt..." onkeypress="if(event.key === 'Enter') sendToAI()">
+        <button class="ai-send" id="ai-send-btn" onclick="sendToAI()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<script>
+        let isAIOpen = false;
+    let cachedBatchesContext = "Fetching batches...";
+    let aiChatHistory = []; 
+
+    // --- 🎯 DRAGGABLE AI BUTTON ENGINE ---
+    document.addEventListener("DOMContentLoaded", () => {
+        const fab = document.getElementById('ai-fab-btn');
+        if(!fab) return;
+
+        let isDragging = false;
+        let hasMoved = false;
+        let startX, startY, initialLeft, initialTop;
+
+        const startDrag = (e) => {
+            isDragging = true;
+            hasMoved = false;
+            fab.classList.add('dragging');
+
+            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+
+            startX = clientX;
+            startY = clientY;
+
+            // Convert bottom/right to left/top to prevent jumping
+            let rect = fab.getBoundingClientRect();
+            initialLeft = rect.left;
+            initialTop = rect.top;
+            
+            fab.style.bottom = 'auto';
+            fab.style.right = 'auto';
+            fab.style.left = initialLeft + 'px';
+            fab.style.top = initialTop + 'px';
+        };
+
+        const moveDrag = (e) => {
+            if (!isDragging) return;
+            
+            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+
+            let dx = clientX - startX;
+            let dy = clientY - startY;
+
+            // If moved more than 5px, it's a drag, not a click
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+                hasMoved = true;
+            }
+
+            let newLeft = initialLeft + dx;
+            let newTop = initialTop + dy;
+
+            // Constrain inside screen bounds
+            let maxLeft = window.innerWidth - fab.offsetWidth;
+            let maxTop = window.innerHeight - fab.offsetHeight;
+            
+            newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+            newTop = Math.max(0, Math.min(newTop, maxTop));
+
+            fab.style.left = newLeft + 'px';
+            fab.style.top = newTop + 'px';
+        };
+
+        const stopDrag = (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            fab.classList.remove('dragging');
+
+            // If it didn't move, treat it as a click to open chat!
+            if (!hasMoved) toggleAIChat();
+        };
+
+        // Desktop Mouse Events
+        fab.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', moveDrag);
+        document.addEventListener('mouseup', stopDrag);
+
+        // Mobile Touch Events
+        fab.addEventListener('touchstart', startDrag, { passive: true });
+        document.addEventListener('touchmove', moveDrag, { passive: true });
+        document.addEventListener('touchend', stopDrag);
+    });
+
+        let lastToggleTime = 0;
+    function toggleAIChat() {
+        // Block "Ghost Clicks" from firing twice within 400 milliseconds
+        if (Date.now() - lastToggleTime < 400) return; 
+        lastToggleTime = Date.now();
+        
+        isAIOpen = !isAIOpen;
+        const win = document.getElementById('ai-window');
+        if (isAIOpen) {
+            win.classList.add('active');
+            document.getElementById('ai-input-field').focus();
+        } else {
+            win.classList.remove('active');
+        }
+    }
+
+            // 🎯 Background Task: Fetch MASSIVE Details for AI
+    async function fetchBatchesForAI() {
+        try {
+            let response = await fetch('/api/batches?page=1&limit=10'); 
+            let json = await response.json();
+            
+            if(json && json.data && Array.isArray(json.data)) {
+                
+                // 🎯 Extract EVERYTHING and format it like a mini-database for the AI
+                cachedBatchesContext = json.data.map(b => {
+                    let batchName = b.name || b.title;
+                    if (!batchName) return null;
+
+                    // 1. Expanded Basic Info
+                    let className = b.class || (b.program && b.program.class) || "General";
+                    let language = b.language || "Hinglish";
+                    let exams = (b.exam && Array.isArray(b.exam)) ? b.exam.join(', ') : (b.primaryExam || "General");
+                    let mode = b.mode || "ONLINE";
+                    let byName = b.byName ? `(${b.byName})` : "";
+                    
+                    // 2. Exact Pricing (Original vs Discounted)
+                    let price = "Free";
+                    if (b.fee && b.fee.total !== undefined) {
+                        price = `₹${b.fee.total} (Original: ₹${b.fee.amount}, Discount: ${b.fee.discount}%)`;
+                    } else if (b.price > 0) {
+                        price = `₹${b.price}`;
+                    }
+
+                    // 3. Exact Dates
+                    let startDate = b.startDate ? new Date(b.startDate).toLocaleDateString('en-GB') : "TBA";
+                    let endDate = b.endDate ? new Date(b.endDate).toLocaleDateString('en-GB') : "TBA";
+
+                    // 4. Clean up Description (Fallback to shortDescription first as it's usually cleaner)
+                    let rawDesc = b.shortDescription || b.description || "No description.";
+                    // Strip HTML tags and remove extra messy line breaks
+                    let cleanDesc = rawDesc.replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim().substring(0, 400);
+
+                    // 5. Deep Dive into Subjects & Rich Teacher Profiles
+                    let subjectDetails = [];
+                    
+                    if (b.subjects && Array.isArray(b.subjects)) {
+                        b.subjects.forEach(sub => {
+                            let subName = sub.subject || "Unknown Subject";
+                            let lecCount = sub.lectureCount ? `(${sub.lectureCount} Lectures)` : "";
+                            let teacherStr = "";
+                            
+                            if (sub.teacherIds && Array.isArray(sub.teacherIds)) {
+                                let tList = sub.teacherIds.map(t => {
+                                    let tName = `${t.firstName || ''} ${t.lastName || ''}`.trim();
+                                    let exp = t.experience ? `${t.experience} Yrs Exp` : "";
+                                    let qual = t.qualification || "";
+                                    
+                                    // Combine experience and qualification if they exist
+                                    let prof = [exp, qual].filter(Boolean).join(', ');
+                                    return prof ? `${tName} [${prof}]` : tName;
+                                }).filter(Boolean);
+                                
+                                if (tList.length > 0) teacherStr = ` -> Faculty: ${tList.join(' | ')}`;
+                            }
+                            subjectDetails.push(`${subName} ${lecCount}${teacherStr}`);
+                        });
+                    }
+                    
+                    let subStr = subjectDetails.length > 0 ? ` | Syllabus Map: { ${subjectDetails.join(' ; ')} }` : '';
+                    let infoStr = ` | Features: ${cleanDesc}`;
+
+                    // 6. Build the ultimate master string for this batch
+                    return `[Batch: ${batchName} ${byName} | Class: ${className} | Language: ${language} | Target: ${exams} | Mode: ${mode} | Price: ${price} | Timeline: ${startDate} to ${endDate}${subStr}${infoStr}]`;
+                    
+                }).filter(Boolean).join('\n\n'); // Put each batch on a new line with extra spacing so the AI reads it clearly!
+            }
+        } catch(e) {
+            console.warn("AI Tutor could not load live batches in the background.", e);
+        }
+    }
+
+
+    
+    fetchBatchesForAI();
+
+    async function sendToAI() {
+        const input = document.getElementById('ai-input-field');
+        const chatBox = document.getElementById('ai-chat-box');
+        const btn = document.getElementById('ai-send-btn');
+        
+        const message = input.value.trim();
+        if (!message) return;
+
+        // 🎯 Save the user's message into the memory array
+        aiChatHistory.push({ role: "user", parts: [{ text: message }] });
+
+        chatBox.innerHTML += `<div class="ai-msg user">${escapeHTML(message)}</div>`;
+        input.value = '';
+        input.disabled = true;
+        btn.disabled = true;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const typingId = 'typing-' + Date.now();
+        chatBox.innerHTML += `
+            <div class="ai-msg bot" id="${typingId}">
+                <div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>
+            </div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            // 🎯 Send the ENTIRE memory array to the PHP engine instead of just one string
+            const response = await fetch('/api/ai-engine', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    history: aiChatHistory, 
+                    batches: cachedBatchesContext 
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById(typingId).remove();
+            
+            let rawReply = data.reply || "";
+
+            const searchMatch = rawReply.match(/\[SEARCH:\s*(.*?)\]/i);
+            if (searchMatch && searchMatch[1]) {
+                let searchTerm = searchMatch[1].trim();
+                rawReply = rawReply.replace(/\[SEARCH:\s*.*?\]/i, '').trim();
+                
+                nav('home-view');
+                const searchInput = document.getElementById('batch-search');
+                if(searchInput) {
+                    searchInput.value = searchTerm;
+                    currentSearchTerm = searchTerm;
+                    fetchBatches(true); 
+                }
+            }
+            
+            // 🎯 Save the AI's final answer back into the memory array so it remembers what it said
+            aiChatHistory.push({ role: "model", parts: [{ text: rawReply }] });
+            
+            let aiResponse = escapeHTML(rawReply).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            chatBox.innerHTML += `<div class="ai-msg bot">${aiResponse}</div>`;
+
+        } catch (error) {
+            if(document.getElementById(typingId)) document.getElementById(typingId).remove();
+            chatBox.innerHTML += `<div class="ai-msg bot" style="color: #ef4444;">Network Error. AI is currently offline.</div>`;
+            
+            // If it fails, remove the user's last message from memory so it doesn't break the sync
+            aiChatHistory.pop();
+        }
+
+        input.disabled = false;
+        btn.disabled = false;
+        input.focus();
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function escapeHTML(str) { return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+</script>
+
+    <script>
+    /* ==========================================================================
+   CENTRAL CORE NAVIGATION AND LIFE-CYCLE LAYOUT STORAGE MANAGEMENT ENGINE
+   ========================================================================== */
+
+/**
+ * Handles safe global dashboard panel routing switches
+ */
+function nav(viewId) {
+    if (!viewId) viewId = 'home-view';
+    
+    // Safely drop active states across any visual container instances
+    document.querySelectorAll('.view-section').forEach(view => {
+        if (view) view.classList.remove('active-view');
+    });
+    
+    // Display the matching targeted viewport element node
+    const targetView = document.getElementById(viewId);
+    if (targetView) {
+        targetView.classList.add('active-view');
+    }
+
+    // Safely update Sidebar highlighting state loops
+    document.querySelectorAll('.sidebar-links a').forEach(a => {
+        if (a) a.classList.remove('active');
+    });
+
+    if (viewId === 'study-view') {
+        const linkStudy = document.getElementById('link-study');
+        if (linkStudy) linkStudy.classList.add('active');
+    } else if (viewId === 'home-view') {
+        const linkCourses = document.getElementById('link-courses');
+        if (linkCourses) linkCourses.classList.add('active');
+    } else if (viewId === 'settings-view') {
+        const linkSettings = document.getElementById('link-settings');
+        if (linkSettings) linkSettings.classList.add('active');
+    }
+
+    // Collapse active floating mobile app bar layout overlays dynamically
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (sidebar) sidebar.classList.remove('active');
+    if (overlay) overlay.classList.remove('active');
+    
+    window.scrollTo(0, 0);
+}
+
+/**
+ * Handles initialization on page content loads 
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    // Read local cache parameters or configure initial standard layouts
+    const isDark = localStorage.getItem('pw_dark_mode') === 'true';
+    const savedScale = localStorage.getItem('pw_app_layout_scale') || '100';
+    const savedSpeed = localStorage.getItem('pw_default_speed') || '1';
+    const savedQuality = localStorage.getItem('pw_default_quality') || 'auto';
+    
+    // Safely evaluate dark theme styling assets
+    if (isDark) {
+        document.body.classList.add('dark-mode');
+        const darkToggle = document.getElementById('darkModeToggle');
+        if (darkToggle) darkToggle.checked = true;
+    }
+    
+    // Map existing metric scales onto input range structures
+    const scaleSlider = document.getElementById('compactModeSlider');
+    if (scaleSlider) {
+        scaleSlider.value = savedScale;
+    }
+    // Fire application engine metrics update
+    adjustLayoutScale(savedScale);
+    
+    // Safely pre-select player settings variables
+    const speedSelect = document.getElementById('defaultSpeedSelect');
+    if (speedSelect) speedSelect.value = savedSpeed;
+    
+    const qualitySelect = document.getElementById('defaultQualitySelect');
+    if (qualitySelect) qualitySelect.value = savedQuality;
+});
+
+/**
+ * Slider controller calculating and applying fine-tuned CSS root properties
+ */
+function adjustLayoutScale(percentValue) {
+    // Turn metric integer value into a fluid scale decimal structure (e.g., 0.85)
+    const scaleDecimal = parseInt(percentValue) / 100;
+    
+    // Inject custom decimal scale into document root elements styles dynamically
+    document.documentElement.style.setProperty('--app-scale', scaleDecimal);
+    
+    // Update the layout slider percentage indicator text representation label
+    const indicatorText = document.getElementById('layoutScaleValue');
+    if (indicatorText) {
+        indicatorText.innerText = percentValue + '%';
+    }
+    
+    // Persist layout range density data into local cache profile variables safely
+    localStorage.setItem('pw_app_layout_scale', percentValue);
+}
+
+/**
+ * Toggles Dark Mode styling variations
+ */
+function toggleDarkMode(isDark) {
+    if (isDark) {
+        document.body.classList.add('dark-mode');
+        localStorage.setItem('pw_dark_mode', 'true');
+    } else {
+        document.body.classList.remove('dark-mode');
+        localStorage.setItem('pw_dark_mode', 'false');
+    }
+}
+
+/**
+ * Updates browser configurations for player playback speed
+ */
+function updateDefaultSpeed(speed) {
+    localStorage.setItem('pw_default_speed', speed);
+}
+
+/**
+ * Updates browser configurations for player video streaming quality values
+ */
+function updateDefaultQuality(quality) {
+    localStorage.setItem('pw_default_quality', quality);
+}
+
+/**
+ * Flushes active persistent client profile tables safely
+ */
+function clearAppData() {
+    if (confirm("Are you sure you want to clear your local cache? This will reset your enrolled batches list, requiring re-enrollment.")) {
+        localStorage.removeItem('pw_enrolled_batches');
+        localStorage.removeItem('pw_watched_videos');
+        localStorage.removeItem('pw_app_layout_scale');
+        alert("App cache variables cleared successfully. Reloading platform views...");
+        window.location.reload();
+    }
+}
+
+    </script>
+    <script>
+    // --- AUTHENTICATION LOGIC ---
+async function handleAuth(action) {
+    const username = document.getElementById('auth-username').value.trim();
+    const userClass = document.getElementById('auth-class').value.trim();
+    const password = document.getElementById('auth-password').value.trim();
+    const statusEl = document.getElementById('auth-status');
+
+    if(!username || !password) {
+        statusEl.innerText = "Username and password required!";
+        return;
+    }
+
+    // Workaround: Firebase requires emails. We generate a fake one.
+    const fakeEmail = `${username.toLowerCase().replace(/[^a-z0-9]/g, '')}@studyparcham.local`;
+
+    try {
+        statusEl.innerText = "Processing...";
+        if(action === 'signup') {
+            if(!userClass) { statusEl.innerText = "Class required for signup!"; return; }
+            const userCredential = await auth.createUserWithEmailAndPassword(fakeEmail, password);
+            
+            // Create user profile in Firestore database
+            await db.collection("students").doc(userCredential.user.uid).set({
+                username: username,
+                class: userClass,
+                xp: 0,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            statusEl.innerText = "Account created successfully!";
+            statusEl.className = "mt-3 text-success fw-bold";
+        } else {
+            await auth.signInWithEmailAndPassword(fakeEmail, password);
+            statusEl.innerText = "Logged in successfully!";
+            statusEl.className = "mt-3 text-success fw-bold";
+        }
+        
+        // Redirect to profile after short delay
+        setTimeout(() => { nav('profile-view'); }, 1000);
+        
+    } catch(error) {
+        statusEl.innerText = error.message;
+        statusEl.className = "mt-3 text-danger fw-bold";
+    }
+}
+
+// Listen for auth state changes
+// Listen for auth state changes
+auth.onAuthStateChanged(async (user) => {
+    if (user) {
+        const docRef = await db.collection("students").doc(user.uid).get();
+        if(docRef.exists) {
+            currentUserDoc = { uid: user.uid, ...docRef.data() };
+            
+            // Update Top Bar XP
+                        document.getElementById('user-xp-display').innerText = currentUserDoc.xp;
+
+            // Update Sidebar Link
+            document.getElementById('link-auth').innerHTML = `<i class="fas fa-user-edit"></i> Edit Profile`;
+            document.getElementById('link-auth').onclick = () => { nav('auth-view'); };
+            
+            // Toggle UI Containers
+            document.getElementById('auth-form-container').style.display = 'none';
+            document.getElementById('profile-edit-container').style.display = 'block';
+            
+            // Pre-fill existing data
+            document.getElementById('edit-username').value = currentUserDoc.username || '';
+            document.getElementById('edit-class').value = currentUserDoc.class || '';
+            document.getElementById('edit-avatar-url').value = currentUserDoc.profileImage || '';
+            updateAvatarPreview();
+        }
+    } else {
+        currentUserDoc = null;
+        document.getElementById('user-xp-display').innerText = "---";
+        
+        // Revert Sidebar Link
+        document.getElementById('link-auth').innerHTML = `<i class="fas fa-sign-in-alt"></i> Login / Signup`;
+        document.getElementById('link-auth').onclick = () => { nav('auth-view'); };
+        
+        // Toggle UI Containers Back
+        document.getElementById('auth-form-container').style.display = 'block';
+        document.getElementById('profile-edit-container').style.display = 'none';
+    }
+});
+          // --- SMART IMAGE COMPRESSOR ---
+function compressAndUploadImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            // Create a canvas to resize the image to a max of 150x150 pixels
+            const canvas = document.createElement('canvas');
+            const MAX_SIZE = 150;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+                if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+            } else {
+                if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+            }
+            
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            // Convert to a lightweight Base64 string for Firestore
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            
+            // Save to hidden input and trigger preview
+            document.getElementById('edit-avatar-url').value = compressedDataUrl;
+            updateAvatarPreview();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+// --- PROFILE EDITING LOGIC ---
+function updateAvatarPreview() {
+    const url = document.getElementById('edit-avatar-url').value.trim();
+    const preview = document.getElementById('edit-avatar-preview');
+    
+    if (url) {
+        preview.innerHTML = `<img src="${url}" style="width: 100%; height: 100%; object-fit: cover;">`;
+    } else {
+        const name = document.getElementById('edit-username').value.trim() || 'S';
+        preview.innerHTML = name.charAt(0).toUpperCase();
+    }
+}
+
+async function updateProfileDetails() {
+    if(!currentUserDoc) return;
+    
+    const newName = document.getElementById('edit-username').value.trim();
+    const newClass = document.getElementById('edit-class').value.trim();
+    const newAvatar = document.getElementById('edit-avatar-url').value.trim();
+    const statusEl = document.getElementById('edit-status');
+    
+    if(!newName || !newClass) {
+        statusEl.innerText = "Name and Class cannot be empty!";
+        statusEl.className = "mt-3 text-danger fw-bold";
+        return;
+    }
+    
+    statusEl.innerText = "Saving changes...";
+    statusEl.className = "mt-3 text-warning fw-bold";
+    
+    try {
+        await db.collection("students").doc(currentUserDoc.uid).update({
+            username: newName,
+            class: newClass,
+            profileImage: newAvatar
+        });
+        
+        // Update local state
+        currentUserDoc.username = newName;
+        currentUserDoc.class = newClass;
+        currentUserDoc.profileImage = newAvatar;
+        
+        statusEl.innerText = "Profile updated successfully!";
+        statusEl.className = "mt-3 text-success fw-bold";
+        
+        // Refresh leaderboard to reflect any name changes
+        if (typeof loadLeaderboard === 'function') {
+            loadLeaderboard();
+        }
+        
+    } catch(error) {
+        console.error(error);
+        statusEl.innerText = "Error updating profile.";
+        statusEl.className = "mt-3 text-danger fw-bold";
+    }
+}
+
+
+
+async function addXP(amount, reason) {
+    if(!currentUserDoc) return; // Ignore if user is not logged in
+
+    try {
+        const userRef = db.collection("students").doc(currentUserDoc.uid);
+        
+        // Add XP without the complex timestamp
+        await userRef.update({
+            xp: firebase.firestore.FieldValue.increment(amount)
+        });
+        
+        // Update local state and UI
+        currentUserDoc.xp += amount;
+        document.getElementById('user-xp-display').innerText = currentUserDoc.xp;
+        
+        console.log(`+${amount} XP for ${reason}`);
+    } catch(e) {
+        console.error("Failed to add XP", e);
+    }
+}
+
+
+
+// --- LEADERBOARD LOGIC ---
+async function loadLeaderboard() {
+    const list = document.getElementById('leaderboard-list');
+    list.innerHTML = "<div class='text-center p-4'><i class='fas fa-spinner fa-spin fs-2 text-primary'></i></div>";
+
+    try {
+        // Removed .limit(20) so it fetches EVERY student!
+        const snapshot = await db.collection("students").orderBy("xp", "desc").get();
+        list.innerHTML = "";
+        
+        let rank = 1;
+        snapshot.forEach(doc => {
+            let data = doc.data();
+            let rankClass = rank === 1 ? 'rank-1' : (rank === 2 ? 'rank-2' : (rank === 3 ? 'rank-3' : ''));
+            let medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+            
+            // Generate Avatar: Use Image if uploaded, otherwise use First Letter
+            let avatarHtml = '';
+            if (data.profileImage && data.profileImage.trim() !== '') {
+                avatarHtml = `<img src="${data.profileImage}" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-light); flex-shrink: 0;">`;
+            } else {
+                let initial = (data.username || 'S').charAt(0).toUpperCase();
+                avatarHtml = `<div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-circle flex-shrink-0" style="width: 45px; height: 45px; font-weight: 800; font-size: 1.2rem; border: 2px solid var(--primary-light);">${initial}</div>`;
+            }
+            
+            // I also added onclick so clicking a leaderboard user opens their profile!
+            list.innerHTML += `
+                <div class="rank-card ${rankClass}" onclick="openStudentProfile('${doc.id}', '${data.username}')" style="cursor: pointer;">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <div style="font-size: 1.3rem; font-weight: 800; min-width: 35px; text-align: center;">${medal}</div>
+                        ${avatarHtml}
+                        <div style="flex-grow: 1; overflow: hidden;">
+                            <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-dark); text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">${data.username}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Class ${data.class}</div>
+                        </div>
+                        <div style="font-weight: 800; color: #10b981; font-size: 1.1rem; white-space: nowrap;">${data.xp} XP</div>
+                    </div>
+                </div>
+            `;
+            rank++;
+        });
+        
+        if(rank === 1) {
+            list.innerHTML = "<p class='text-muted text-center p-4'>No students ranked yet. Start studying to claim #1!</p>";
+        }
+    } catch(e) {
+        console.error(e);
+        list.innerHTML = "<p class='text-danger text-center'>Failed to load leaderboard.</p>";
+    }
+}
+
+
+// --- STUDY TIMER LOGIC ---
+let timerInterval = null;
+let totalSeconds = 0;
+
+function updateTimerDisplay() {
+    const hrs = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
+    const mins = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
+    const secs = (totalSeconds % 60).toString().padStart(2, '0');
+    document.getElementById('stopwatch-display').innerText = `${hrs}:${mins}:${secs}`;
+}
+
+function startTimer() {
+    if(!timerInterval) {
+        timerInterval = setInterval(() => {
+            totalSeconds++;
+            updateTimerDisplay();
+            // Bonus: Give 1 XP for every 5 minutes (300 seconds) of studying
+            if(totalSeconds > 0 && totalSeconds % 300 === 0) addXP(1, "Focus Time");
+        }, 1000);
+    }
+}
+
+function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function resetTimer() {
+    pauseTimer();
+    totalSeconds = 0;
+    updateTimerDisplay();
+}
+</script>
+</body>
+</html>

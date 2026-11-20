@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Tester & Origin/Referer Spoofer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .glass {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 25px rgba(14, 165, 233, 0.08);
+    }
+    .neon-input {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .neon-btn {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.4);
+      transition: all 0.2s ease;
+    }
+    .neon-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.65);
+    }
+    pre::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
+          ⚡ API Fetch & Origin/Referer Studio
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">
+          Paste any API endpoint, spoof Referer & Origin headers, and inspect responses.
+        </p>
+      </div>
+      <button onclick="toggleModal()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 border border-sky-500/30 transition">
+        ℹ️ Why Proxy Mode is Needed for Origin/Referer
+      </button>
+    </div>
+
+    <!-- Main Form -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Inputs -->
+      <div class="lg:col-span-6 glass rounded-2xl p-6 space-y-4">
+        <div class="flex gap-2">
+          <div class="w-1/3">
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Method</label>
+            <select id="method" class="w-full rounded-xl px-3 py-2.5 text-sm neon-input">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="w-2/3">
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Target API URL</label>
+            <input id="apiUrl" type="url" placeholder="https://api.example.com/v1/data" 
+              class="w-full rounded-xl px-3.5 py-2.5 text-sm neon-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-sky-400 uppercase mb-1">Spoof Origin</label>
+            <input id="originHeader" type="text" placeholder="https://target-website.com" 
+              class="w-full rounded-xl px-3.5 py-2 text-sm neon-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-indigo-400 uppercase mb-1">Spoof Referer</label>
+            <input id="refererHeader" type="text" placeholder="https://target-website.com/page" 
+              class="w-full rounded-xl px-3.5 py-2 text-sm neon-input" />
+          </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-amber-400 uppercase">Request Routing Mode</label>
+            <select id="fetchMode" onchange="handleModeChange()" class="rounded-lg px-2.5 py-1 text-xs neon-input">
+              <option value="direct">Direct Browser Fetch (Limited by Browser)</option>
+              <option value="worker">Proxy Relay URL (Overrides Origin & Referer 100%)</option>
+            </select>
+          </div>
+          <div id="proxyBox" class="hidden pt-1">
+            <input id="proxyUrl" type="url" placeholder="https://your-worker.your-name.workers.dev" 
+              class="w-full rounded-lg px-3 py-1.5 text-xs neon-input" />
+            <p class="text-[11px] text-slate-400 mt-1">
+              Click the info button at the top right to copy the 15-line Cloudflare Worker or PHP proxy code.
+            </p>
+          </div>
+        </div>
+
+        <!-- Extra Headers -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">
+            Additional Headers (JSON format)
+          </label>
+          <textarea id="customHeaders" rows="3" placeholder='{"Authorization": "Bearer token", "Accept": "application/json"}'
+            class="w-full rounded-xl p-3 text-xs font-mono neon-input"></textarea>
+        </div>
+
+        <!-- Request Body -->
+        <div id="bodyContainer">
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">
+            Request Body (For POST / PUT)
+          </label>
+          <textarea id="requestBody" rows="3" placeholder='{"key": "value"}'
+            class="w-full rounded-xl p-3 text-xs font-mono neon-input"></textarea>
+        </div>
+
+        <button onclick="sendApiRequest()" id="sendBtn" class="w-full py-3 rounded-xl font-semibold text-sm text-white neon-btn">
+          🚀 Fetch API
+        </button>
+      </div>
+
+      <!-- Right Column: Output -->
+      <div class="lg:col-span-6 glass rounded-2xl p-6 flex flex-col h-full">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold text-slate-400 uppercase">Response Output</span>
+            <span id="statusBadge" class="hidden text-xs px-2.5 py-0.5 rounded-full font-mono"></span>
+            <span id="timeBadge" class="text-xs text-slate-500 font-mono"></span>
+          </div>
+          <button onclick="copyResponse()" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">
+            Copy
+          </button>
+        </div>
+
+        <!-- Sent Headers Preview -->
+        <div class="mb-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase mb-1">Simulated Request Config</div>
+          <pre id="requestPreview" class="text-[11px] text-sky-300 font-mono overflow-x-auto whitespace-pre-wrap">Waiting for request...</pre>
+        </div>
+
+        <!-- Main Response Viewer -->
+        <pre id="responseOutput" class="flex-1 bg-slate-950 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-auto max-h-[420px] border border-slate-800">Paste an API URL and click "Fetch API"...</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Proxy Helper Modal -->
+  <div id="helperModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="glass max-w-2xl w-full rounded-2xl p-6 space-y-4 border border-sky-500/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-bold text-sky-400">Why Browsers Block Custom Origin/Referer & How to Fix It</h2>
+        <button onclick="toggleModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Web browsers strictly forbid JavaScript from modifying the <code class="text-amber-300">Origin</code> header and cross-domain <code class="text-amber-300">Referer</code> header directly via <code class="text-sky-300">fetch()</code>. To make the target API see your custom Origin & Referer, pass the request through a lightweight Cloudflare Worker or PHP script:
+      </p>
+      
+      <div>
+        <span class="text-xs font-semibold text-indigo-400 uppercase">Option 1: Cloudflare Worker Code (Paste in workers.dev)</span>
+        <pre class="bg-slate-950 p-3 rounded-xl text-[11px] text-slate-200 font-mono overflow-x-auto mt-1 border border-slate-800">export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "*",
+          "Access-Control-Allow-Headers": "*"
+        }
+      });
+    }
+
+    const payload = await request.json();
+    const headers = new Headers(payload.headers || {});
+    if (payload.origin) headers.set("Origin", payload.origin);
+    if (payload.referer) headers.set("Referer", payload.referer);
+
+    const res = await fetch(payload.url, {
+      method: payload.method || "GET",
+      headers,
+      body: ["GET", "HEAD"].includes(payload.method) ? null : payload.body
+    });
+
+    const body = await res.text();
+    return new Response(body, {
+      status: res.status,
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Content-Type": res.headers.get("Content-Type") || "text/plain"
+      }
+    });
+  }
+};</pre>
+      </div>
+
+      <div>
+        <span class="text-xs font-semibold text-emerald-400 uppercase">Option 2: PHP Proxy Script (proxy.php)</span>
+        <pre class="bg-slate-950 p-3 rounded-xl text-[11px] text-slate-200 font-mono overflow-x-auto mt-1 border border-slate-800">&lt;?php
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Headers: *");
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit;
+
+$data = json_decode(file_get_contents("php://input"), true);
+$ch = curl_init($data['url']);$headers = [];
+if (!empty($data['origin'])) $headers[] = "Origin: " . $data['origin'];
+if (!empty($data['referer'])) $headers[] = "Referer: " . $data['referer'];
+if (!empty($data['headers'])) {
+  foreach ($data['headers'] as$k =&gt; $v)$headers[] = "$k:$v";
+}
+curl_setopt($ch, CURLOPT_CUSTOMREQUEST,$data['method'] ?? 'GET');
+curl_setopt($ch, CURLOPT_HTTPHEADER,$headers);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+if (!empty($data['body']) &amp;&amp; !in_array($data['method'], ['GET', 'HEAD'])) {
+  curl_setopt($ch, CURLOPT_POSTFIELDS,$data['body']);
+}
+$response = curl_exec($ch);
+http_response_code(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+echo $response;</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleModeChange() {
+      const mode = document.getElementById('fetchMode').value;
+      const proxyBox = document.getElementById('proxyBox');
+      proxyBox.classList.toggle('hidden', mode !== 'worker');
+    }
+
+    function toggleModal() {
+      const modal = document.getElementById('helperModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    async function sendApiRequest() {
+      const apiUrl = document.getElementById('apiUrl').value.trim();
+      const method = document.getElementById('method').value;
+      const origin = document.getElementById('originHeader').value.trim();
+      const referer = document.getElementById('refererHeader').value.trim();
+      const mode = document.getElementById('fetchMode').value;
+      const proxyUrl = document.getElementById('proxyUrl').value.trim();
+      const customHeadersRaw = document.getElementById('customHeaders').value.trim();
+      const requestBody = document.getElementById('requestBody').value;
+
+      const outputEl = document.getElementById('responseOutput');
+      const previewEl = document.getElementById('requestPreview');
+      const statusBadge = document.getElementById('statusBadge');
+      const timeBadge = document.getElementById('timeBadge');
+
+      if (!apiUrl) {
+        alert('Please enter a Target API URL.');
+        return;
+      }
+
+      let extraHeaders = {};
+      if (customHeadersRaw) {
+        try {
+          extraHeaders = JSON.parse(customHeadersRaw);
+        } catch (err) {
+          alert('Invalid JSON in Additional Headers.');
+          return;
+        }
+      }
+
+      const combinedHeaders = {
+        ...extraHeaders,
+        ...(origin ? { 'Origin': origin } : {}),
+        ...(referer ? { 'Referer': referer } : {})
+      };
+
+      previewEl.textContent = JSON.stringify({
+        url: apiUrl,
+        method,
+        mode,
+        headers: combinedHeaders
+      }, null, 2);
+
+      outputEl.textContent = 'Fetching data...';
+      statusBadge.classList.add('hidden');
+      timeBadge.textContent = '';
+
+      const startTime = performance.now();
+
+      try {
+        let response;
+
+        if (mode === 'worker') {
+          if (!proxyUrl) {
+            alert('Please enter your Cloudflare Worker or PHP Proxy URL.');
+            return;
+          }
+          response = await fetch(proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              url: apiUrl,
+              method,
+              origin,
+              referer,
+              headers: extraHeaders,
+              body: ['GET', 'HEAD'].includes(method) ? null : requestBody
+            })
+          });
+        } else {
+          // Direct Browser Fetch
+          const fetchOptions = {
+            method,
+            headers: combinedHeaders,
+            referrer: referer || undefined,
+            referrerPolicy: 'unsafe-url'
+          };
+          if (!['GET', 'HEAD'].includes(method) && requestBody) {
+            fetchOptions.body = requestBody;
+          }
+          response = await fetch(apiUrl, fetchOptions);
+        }
+
+        const elapsed = Math.round(performance.now() - startTime);
+        timeBadge.textContent = `${elapsed} ms`;
+
+        statusBadge.classList.remove('hidden');
+        statusBadge.textContent = `Status: ${response.status}`;
+        statusBadge.className = response.ok
+          ? 'text-xs px-2.5 py-0.5 rounded-full font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+          : 'text-xs px-2.5 py-0.5 rounded-full font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
+
+        const rawText = await response.text();
+        try {
+          const json = JSON.parse(rawText);
+          outputEl.textContent = JSON.stringify(json, null, 2);
+        } catch {
+          outputEl.textContent = rawText || '(Empty response body)';
+        }
+
+      } catch (error) {
+        const elapsed = Math.round(performance.now() - startTime);
+        timeBadge.textContent = `${elapsed} ms`;
+        statusBadge.classList.remove('hidden');
+        statusBadge.textContent = 'Fetch Error';
+        statusBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
+
+        outputEl.textContent = `Request Failed: ${error.message}\n\n` +
+          `Why did this happen?\n` +
+          `1. If using "Direct Browser Fetch", the target server likely blocked your browser via CORS or rejected the browser's default Origin.\n` +
+          `2. Switch Request Routing Mode to "Proxy Relay URL" and use the built-in Cloudflare Worker or PHP script (click the Info button at top-right) to spoof Origin & Referer 100% server-side.`;
+      }
+    }
+
+    function copyResponse() {
+      const text = document.getElementById('responseOutput').textContent;
+      navigator.clipboard.writeText(text);
+    }
+  </script>
+</body>
+</html>

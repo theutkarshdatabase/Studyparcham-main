@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firestore Key Migration Tool</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; padding: 40px; }
+        .container { max-width: 800px; margin: 0 auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h1 { margin-top: 0; color: #38bdf8; border-bottom: 2px solid #334155; padding-bottom: 15px; }
+        .info { background: #334155; padding: 15px; border-radius: 8px; margin-bottom: 25px; font-size: 0.95rem; line-height: 1.5; }
+        button { background: #10b981; color: white; border: none; padding: 12px 24px; font-size: 1.1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; width: 100%; }
+        button:hover { background: #059669; }
+        button:disabled { background: #64748b; cursor: not-allowed; }
+        #log { background: #000; color: #10b981; font-family: monospace; padding: 15px; height: 350px; overflow-y: scroll; border-radius: 8px; margin-top: 20px; font-size: 0.9rem; }
+        .log-error { color: #ef4444; }
+        .log-warn { color: #f59e0b; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🚀 Emergency Database Migration</h1>
+        <div class="info">
+            <strong>Source Project:</strong> <code>studyparcham</code><br>
+            <strong>Target Project:</strong> <code>sp-by-utk</code><br>
+            <strong>Target Collections:</strong> keys_pw, keys_nt, keys_mj
+        </div>
+        
+        <button id="startBtn" onclick="startMigration()">Start Copying Keys</button>
+        
+        <div id="log">System Ready... Waiting to start.</div>
+    </div>
+
+    <script>
+        const SOURCE_DB = 'studyparcham';
+        const DEST_DB = 'sp-by-utk';
+        const COLLECTIONS = ['keys_pw', 'keys_nt', 'keys_mj'];
+        
+        const logBox = document.getElementById('log');
+        const startBtn = document.getElementById('startBtn');
+
+        function printLog(msg, type = 'normal') {
+            const span = document.createElement('div');
+            span.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            if (type === 'error') span.className = 'log-error';
+            if (type === 'warn') span.className = 'log-warn';
+            logBox.appendChild(span);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        async function startMigration() {
+            startBtn.disabled = true;
+            startBtn.textContent = "Migration in Progress...";
+            printLog("--- INITIATING MIGRATION PROTOCOL ---");
+
+            let totalCopied = 0;
+
+            for (const col of COLLECTIONS) {
+                printLog(`\nScanning collection: /${col}...`);
+                let pageToken = '';
+                let hasMore = true;
+
+                while (hasMore) {
+                    let url = `https://firestore.googleapis.com/v1/projects/${SOURCE_DB}/databases/(default)/documents/${col}?pageSize=300`;
+                    if (pageToken) url += `&pageToken=${pageToken}`;
+
+                    try {
+                        const res = await fetch(url);
+                        if (!res.ok) {
+                            printLog(`Error reading ${col}: ${await res.text()}`, 'error');
+                            break;
+                        }
+
+                        const data = await res.json();
+                        
+                        if (!data.documents || data.documents.length === 0) {
+                            printLog(`No documents found in /${col}.`, 'warn');
+                            hasMore = false;
+                            break;
+                        }
+
+                        printLog(`Found ${data.documents.length} keys in current batch. Beginning transfer...`);
+
+                        // Copy each document to the new database
+                        for (const doc of data.documents) {
+                            const docId = doc.name.split('/').pop();
+                            const fields = doc.fields; // We can pass the raw fields object directly!
+
+                            const destUrl = `https://firestore.googleapis.com/v1/projects/${DEST_DB}/databases/(default)/documents/${col}/${docId}`;
+                            
+                            const writeRes = await fetch(destUrl, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ fields: fields })
+                            });
+
+                            if (writeRes.ok) {
+                                printLog(`SUCCESS: Transferred ${docId}`);
+                                totalCopied++;
+                            } else {
+                                printLog(`FAILED: Could not transfer ${docId}`, 'error');
+                            }
+                        }
+
+                        // Check for next page
+                        if (data.nextPageToken) {
+                            pageToken = data.nextPageToken;
+                        } else {
+                            hasMore = false;
+                        }
+
+                    } catch (err) {
+                        printLog(`Network Error during ${col} transfer: ${err.message}`, 'error');
+                        hasMore = false;
+                    }
+                }
+            }
+
+            printLog(`\n--- MIGRATION COMPLETE ---`);
+            printLog(`Total Active Keys Successfully Transferred: ${totalCopied}`);
+            startBtn.textContent = "Migration Complete";
+            
+            // Note: Update your worker env variables to point to the new DB after this!
+        }
+    </script>
+</body>
+</html>

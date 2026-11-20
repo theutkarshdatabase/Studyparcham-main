@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Panel</title>
+
+<link rel="stylesheet" href="assets/css/admin.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<aside class="sidebar">
+
+<div class="logo">
+
+<i class="fa-solid fa-crown"></i>
+
+<h2>Admin Panel</h2>
+
+</div>
+
+<ul>
+
+<li class="active">
+
+<i class="fa-solid fa-chart-line"></i>
+
+<span>Dashboard</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-book"></i>
+
+<span>Homework</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-file-pdf"></i>
+
+<span>PDF Notes</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-user-check"></i>
+
+<span>Attendance</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-bullhorn"></i>
+
+<span>Notices</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-users"></i>
+
+<span>Students</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-image"></i>
+
+<span>Gallery</span>
+
+</li>
+
+<li>
+
+<i class="fa-solid fa-gear"></i>
+
+<span>Settings</span>
+
+</li>
+
+<li id="logoutBtn">
+
+<i class="fa-solid fa-right-from-bracket"></i>
+
+<span>Logout</span>
+
+</li>
+
+</ul>
+
+</aside>
+
+<!-- Main -->
+
+<div class="main">
+
+<header class="topbar">
+
+<div>
+
+<h1>Administrator Dashboard</h1>
+
+<p>Manage your Class 11 Boys Portal</p>
+
+</div>
+
+<div class="admin-profile">
+
+<img
+src="assets/images/admin.png"
+alt="Admin">
+
+<div>
+
+<h3>Administrator</h3>
+
+<p>Super Admin</p>
+
+</div>
+
+</div>
+
+</header>
+
+<!-- Statistics -->
+
+<section class="stats">
+
+<div class="stat-card">
+
+<i class="fa-solid fa-users"></i>
+
+<h2 id="studentCount">
+
+0
+
+</h2>
+
+<p>Students</p>
+
+</div>
+
+<div class="stat-card">
+
+<i class="fa-solid fa-book"></i>
+
+<h2 id="homeworkCount">
+
+0
+
+</h2>
+
+<p>Homework</p>
+
+</div>
+
+<div class="stat-card">
+
+<i class="fa-solid fa-file-pdf"></i>
+
+<h2 id="notesCount">
+
+0
+
+</h2>
+
+<p>PDF Notes</p>
+
+</div>
+
+<div class="stat-card">
+
+<i class="fa-solid fa-user-check"></i>
+
+<h2 id="attendanceCount">
+
+0%
+
+</h2>
+
+<p>Attendance</p>
+
+</div>
+
+</section>
+
+<!-- Quick Actions -->
+
+<section class="quick-actions">
+
+<button id="addHomework">
+
+<i class="fa-solid fa-plus"></i>
+
+Homework
+
+</button>
+
+<button id="uploadPDF">
+
+<i class="fa-solid fa-upload"></i>
+
+Upload PDF
+
+</button>
+
+<button id="markAttendance">
+
+<i class="fa-solid fa-user-check"></i>
+
+Attendance
+
+</button>
+
+<button id="addNotice">
+
+<i class="fa-solid fa-bullhorn"></i>
+
+Notice
+
+</button>
+
+</section><!-- ==========================
+     Homework Upload
+========================== -->
+
+<section class="admin-section">
+
+<div class="section-header">
+
+<h2>📚 Upload Homework</h2>
+
+</div>
+
+<form id="homeworkForm" class="admin-form">
+
+<input
+type="text"
+id="hwSubject"
+placeholder="Subject"
+required>
+
+<input
+type="text"
+id="hwTitle"
+placeholder="Homework Title"
+required>
+
+<textarea
+id="hwDescription"
+placeholder="Homework Description"
+rows="5"
+required></textarea>
+
+<input
+type="date"
+id="hwDueDate"
+required>
+
+<button type="submit">
+
+<i class="fa-solid fa-upload"></i>
+
+Upload Homework
+
+</button>
+
+</form>
+
+</section>
+
+<!-- ==========================
+     PDF Upload
+========================== -->
+
+<section class="admin-section">
+
+<div class="section-header">
+
+<h2>📄 Upload PDF Notes</h2>
+
+</div>
+
+<form id="pdfForm" class="admin-form">
+
+<input
+type="text"
+id="pdfTitle"
+placeholder="PDF Title"
+required>
+
+<select id="pdfSubject">
+
+<option>Physics</option>
+
+<option>Chemistry</option>
+
+<option>Mathematics</option>
+
+<option>English</option>
+
+<option>Computer</option>
+
+</select>
+
+<input
+type="file"
+id="pdfFile"
+accept=".pdf"
+required>
+
+<button type="submit">
+
+<i class="fa-solid fa-file-arrow-up"></i>
+
+Upload PDF
+
+</button>
+
+</form>
+
+</section>
+
+<!-- ==========================
+     Notice Form
+========================== -->
+
+<section class="admin-section">
+
+<div class="section-header">
+
+<h2>📢 Create Notice</h2>
+
+</div>
+
+<form id="noticeForm" class="admin-form">
+
+<input
+type="text"
+id="noticeTitle"
+placeholder="Notice Title"
+required>
+
+<textarea
+id="noticeMessage"
+rows="5"
+placeholder="Notice Details"
+required></textarea>
+
+<button type="submit">
+
+<i class="fa-solid fa-bullhorn"></i>
+
+Publish Notice
+
+</button>
+
+</form>
+
+</section>
+
+<!-- ==========================
+     Attendance
+========================== -->
+
+<section class="admin-section">
+
+<div class="section-header">
+
+<h2>✅ Attendance</h2>
+
+</div>
+
+<form id="attendanceForm" class="admin-form">
+
+<input
+type="text"
+id="studentRoll"
+placeholder="Roll Number">
+
+<select id="attendanceStatus">
+
+<option value="Present">
+
+Present
+
+</option>
+
+<option value="Absent">
+
+Absent
+
+</option>
+
+<option value="Leave">
+
+Leave
+
+</option>
+
+</select>
+
+<button type="submit">
+
+Save Attendance
+
+</button>
+
+</form>
+
+  </section><!-- ==========================
+     Student Management
+========================== -->
+
+<section class="admin-section">
+
+<div class="section-header">
+
+<h2>👨‍🎓 Student Management</h2>
+
+<button id="addStudentBtn">
+
+<i class="fa-solid fa-user-plus"></i>
+
+Add Student
+
+</button>
+
+</div>
+
+<div class="table-container">
+
+<table class="admin-table">
+
+<thead>
+
+<tr>
+
+<th>Roll</th>
+
+<th>Name</th>
+
+<th>Class</th>
+
+<th>Status</th>
+
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="studentTable">
+
+<tr>
+
+<td>01</td>
+
+<td>Rahul Kumar</td>
+
+<td>11-A</td>
+
+<td><span class="badge active">Active</span></td>
+
+<td>
+
+<button class="edit-btn">
+
+<i class="fa-solid fa-pen"></i>
+
+</button>
+
+<button class="delete-btn">
+
+<i class="fa-solid fa-trash"></i>
+
+</button>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+<!-- ==========================
+     Recent Activity
+========================== -->
+
+<section class="admin-section">
+
+<div class="section-header">
+
+<h2>📈 Recent Activity</h2>
+
+</div>
+
+<div class="activity-list" id="activityList">
+
+<div class="activity-item">
+
+<i class="fa-solid fa-book"></i>
+
+<div>
+
+<h4>Homework Uploaded</h4>
+
+<p>Physics Chapter 3 Homework</p>
+
+</div>
+
+<span>Today</span>
+
+</div>
+
+<div class="activity-item">
+
+<i class="fa-solid fa-file-pdf"></i>
+
+<div>
+
+<h4>New PDF Added</h4>
+
+<p>Chemistry Notes</p>
+
+</div>
+
+<span>Today</span>
+
+</div>
+
+<div class="activity-item">
+
+<i class="fa-solid fa-user-check"></i>
+
+<div>
+
+<h4>Attendance Updated</h4>
+
+<p>Attendance marked successfully.</p>
+
+</div>
+
+<span>Today</span>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>
+
+<p>
+
+© 2026 Class 11 Boys Admin Panel • Powered by Cloudflare Workers
+
+</p>
+
+</footer>
+
+</div>
+
+<script src="assets/js/admin.js"></script>
+
+</body>
+
+</html>

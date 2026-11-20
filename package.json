@@ -1,0 +1,9 @@
+{
+  "name": "studyparcham-3d",
+  "version": "2.0.0",
+  "description": "StudyParcham 3D animated homepage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

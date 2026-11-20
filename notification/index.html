@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Updates</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", sans-serif; }
+        body { background: #050508; color: #e0e6ed; display: flex; height: 100vh; justify-content: center; align-items: center; background-image: radial-gradient(circle at 50% 0%, #1a1c29 0%, #050508 70%); }
+        #app-screen { background: rgba(13, 15, 22, 0.6); border: 1px solid rgba(0, 243, 255, 0.15); border-radius: 16px; box-shadow: 0 0 40px rgba(0, 243, 255, 0.05); backdrop-filter: blur(12px); width: 95%; max-width: 1000px; height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+        #header { padding: 15px 25px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(0, 243, 255, 0.1); display: flex; justify-content: space-between; align-items: center; }
+        #header h3 { color: #fff; display: flex; align-items: center; gap: 8px; }
+        #secret-bell { cursor: default; user-select: none; opacity: 0.8; }
+        #messages-container { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .msg { background: rgba(30, 15, 45, 0.6); padding: 12px 18px; border-radius: 12px; border-left: 3px solid #bc13fe; max-width: 85%; align-self: flex-start; }
+        .msg-meta { font-size: 0.75rem; color: #8b9bb4; margin-bottom: 6px; display: flex; align-items: center; gap: 12px; }
+        .msg-user { color: #bc13fe; font-weight: 700; text-transform: uppercase; font-size: 0.7rem; }
+        .msg-text { word-break: break-word; line-height: 1.5; color: #d1d9e6; font-size: 0.95rem; }
+        .msg-media img { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 10px; display: block; }
+        .msg-file { display: inline-flex; margin-top: 10px; color: #bc13fe; text-decoration: none; font-size: 0.85rem; background: rgba(188, 19, 254, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(188, 19, 254, 0.1); }
+        #chat-form { padding: 15px 20px; background: rgba(0,0,0,0.4); border-top: 1px solid rgba(0, 243, 255, 0.1); display: none; gap: 10px; align-items: center; }
+        input[type="text"] { width: 100%; padding: 14px; background: rgba(0,0,0,0.4); border: 1px solid #1f293d; color: #00f3ff; border-radius: 8px; outline: none; }
+        #message-input { flex: 1; margin-bottom: 0; background: rgba(10, 12, 18, 0.8); }
+        #file-input { display: none; }
+        .file-label { padding: 14px; background: rgba(255,255,255,0.05); border-radius: 8px; cursor: pointer; color: #a0aec0; }
+        button { width: auto; padding: 14px 28px; background: linear-gradient(45deg, #00f3ff, #0088ff); border: none; color: #000; font-weight: 800; text-transform: uppercase; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="app-screen">
+        <div id="header">
+            <h3>Updates <span id="secret-bell">🔔</span></h3>
+            <span style="color:#8b9bb4; font-size: 0.8rem; text-transform: uppercase;">Broadcast</span>
+        </div>
+        <div id="messages-container"></div>
+        <form id="chat-form" onsubmit="sendData(event)">
+            <label for="file-input" class="file-label" id="file-label-text">📎</label>
+            <input type="file" id="file-input" onchange="fileSelected()">
+            <input type="text" id="message-input" placeholder="Admin Override..." autocomplete="off">
+            <button type="submit">Post</button>
+        </form>
+    </div>
+
+    <script>
+        const apiPath = "/notification/api/messages";
+        let adminPassword = "", lastMessageId = 0, fileData = null, fileName = null, fileType = null;
+
+        document.getElementById("secret-bell").addEventListener("click", () => {
+            let pass = prompt("");
+            if(pass === "uthuspsf") {
+                adminPassword = pass;
+                document.getElementById("chat-form").style.display = "flex";
+            }
+        });
+
+        function fileSelected() {
+            const file = document.getElementById("file-input").files[0];
+            if(!file) return;
+            if(file.size > 1500000) return alert("System limit: 1.5MB max.");
+            fileName = file.name; fileType = file.type;
+            document.getElementById("file-label-text").innerText = "📂";
+            document.getElementById("file-label-text").style.background = "rgba(0, 243, 255, 0.2)";
+            document.getElementById("file-label-text").style.color = "#00f3ff";
+            const reader = new FileReader(); reader.onload = e => fileData = e.target.result; reader.readAsDataURL(file);
+        }
+
+        async function fetchData() {
+            try {
+                const res = await fetch(apiPath); const data = await res.json();
+                const container = document.getElementById("messages-container");
+                if(data.length > 0 && data[data.length - 1].id !== lastMessageId) {
+                    const shouldScroll = container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
+                    container.innerHTML = "";
+                    data.forEach(msg => {
+                        let mediaHTML = "";
+                        if(msg.file_data) {
+                            if(msg.file_type && msg.file_type.startsWith("image/")) { 
+                                mediaHTML = `<div class="msg-media"><a href="${msg.file_data}" target="_blank"><img src="${msg.file_data}"></a></div>`; 
+                            } else { 
+                                mediaHTML = `<a class="msg-file" href="${msg.file_data}" download="${msg.file_name}">📄 ${msg.file_name}</a>`; 
+                            }
+                        }
+                        const timeStr = new Date(msg.timestamp).toLocaleTimeString([], {hour: "2-digit", minute:"2-digit"});
+                        container.innerHTML += `<div class="msg"><div class="msg-meta"><span class="msg-user">${escapeHTML(msg.username)}</span><span>${timeStr}</span></div><div class="msg-text">${escapeHTML(msg.message || "")}</div>${mediaHTML}</div>`;
+                    });
+                    lastMessageId = data[data.length - 1].id;
+                    if(shouldScroll) container.scrollTop = container.scrollHeight;
+                }
+            } catch(e) {}
+        }
+
+        async function sendData(e) {
+            e.preventDefault(); const msgInput = document.getElementById("message-input"); const text = msgInput.value.trim();
+            if(!text && !fileData) return;
+            await fetch(apiPath, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: adminPassword, message: text, fileData, fileName, fileType }) });
+            msgInput.value = ""; document.getElementById("file-input").value = ""; fileData = null; fileName = null; fileType = null;
+            document.getElementById("file-label-text").innerText = "📎"; document.getElementById("file-label-text").style.background = "rgba(255,255,255,0.05)"; document.getElementById("file-label-text").style.color = "#a0aec0";
+            fetchData();
+        }
+
+        function escapeHTML(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+        
+        fetchData(); setInterval(fetchData, 2500);
+    </script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticating Session | StudyParcham</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-blue: #0f2b5b; --accent-gold: #d4af37; --bg-light: #f4f7f6; --text-main: #475569; --text-dark: #0f172a; --white: #ffffff; }
+        body { margin: 0; font-family: 'Poppins', sans-serif; background: var(--bg-light); color: var(--text-main); height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        
+        .bg-accent { position: absolute; border-radius: 50%; filter: blur(100px); z-index: 0; opacity: 0.3; animation: pulseGlow 6s ease-in-out infinite alternate; }
+        .accent-1 { top: -100px; left: -100px; width: 400px; height: 400px; background: rgba(212, 175, 55, 0.15); }
+        .accent-2 { bottom: -150px; right: -50px; width: 500px; height: 500px; background: rgba(15, 43, 91, 0.1); animation-delay: -3s; }
+        @keyframes pulseGlow { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+
+        .card { background: var(--white); border-radius: 16px; padding: 50px 40px; text-align: center; max-width: 420px; width: 90%; box-shadow: 0 20px 40px rgba(15, 43, 91, 0.08); border-top: 5px solid var(--accent-gold); z-index: 10; position: relative; animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .spinner-container { position: relative; width: 70px; height: 70px; margin: 0 auto 25px auto; }
+        .spinner { width: 100%; height: 100%; border: 4px solid rgba(15, 43, 91, 0.1); border-top-color: var(--primary-blue); border-radius: 50%; animation: spin 1s infinite cubic-bezier(0.55, 0.15, 0.45, 0.85); position: absolute; top: 0; left: 0; box-sizing: border-box; }
+        .spinner-inner { width: 70%; height: 70%; border: 4px solid rgba(212, 175, 55, 0.1); border-bottom-color: var(--accent-gold); border-radius: 50%; position: absolute; top: 15%; left: 15%; animation: spin 1.5s infinite reverse cubic-bezier(0.55, 0.15, 0.45, 0.85); box-sizing: border-box; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        h3 { margin: 0 0 12px 0; font-weight: 600; font-size: 1.6rem; font-family: 'Lora', serif; color: var(--text-dark); }
+        p { font-size: 0.95rem; margin: 0; line-height: 1.6; color: var(--text-main); }
+    </style>
+</head>
+<body>
+    <div class="bg-accent accent-1"></div>
+    <div class="bg-accent accent-2"></div>
+
+    <div class="card">
+        <div class="spinner-container" id="spinIcon">
+            <div class="spinner"></div>
+            <div class="spinner-inner"></div>
+        </div>
+        <h3 id="titleText">Authenticating Session</h3>
+        <p id="subText">Please wait while we validate your secure token and route you to the correct academic portal.</p>
+    </div>
+
+    <script>
+        window.onload = async function() {
+            // Retrieve verification token securely from memory
+            const token = localStorage.getItem('pw_pending_ad_token');
+
+            if (!token) {
+                failState("Security Error: No valid session token found. Please initiate the process from the Gateway.");
+                return;
+            }
+
+            try {
+                // Request validation and key generation from Firestore Backend
+                const res = await fetch('https://StudyParcham.in/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'verify_ad_return', token: token })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Burn the token in browser memory
+                    localStorage.removeItem('pw_pending_ad_token'); 
+                    
+                    // The server tells us which platform this key belongs to (pw, nt, or mj)
+                    const targetPlatform = data.platform.toLowerCase();
+                    
+                    // Save key dynamically to its dedicated storage bucket
+                    localStorage.setItem(`${targetPlatform}_access_key`, data.key);
+                    localStorage.setItem(`${targetPlatform}_key_expires`, data.expires.toString());
+                    
+                    // Update UI to Success Protocol
+                    document.getElementById('spinIcon').innerHTML = '<i class="fas fa-check-circle" style="font-size: 4.5rem; color: #10b981; animation: scaleIn 0.5s ease;"></i>';
+                    document.getElementById('titleText').innerText = "Authorization Granted";
+                    document.getElementById('titleText').style.color = "#065f46";
+                    document.getElementById('subText').innerText = `Premium session unlocked for /${targetPlatform.toUpperCase()}. Redirecting...`;
+                    
+                    const style = document.createElement('style');
+                    style.innerHTML = `@keyframes scaleIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }`;
+                    document.head.appendChild(style);
+
+                    // Securely route the user back to the correct platform
+                    setTimeout(() => window.location.replace(`/${targetPlatform}`), 1800);
+                } else {
+                    failState(data.message);
+                }
+            } catch (e) {
+                failState("Unable to connect to authentication servers. Please try again.");
+            }
+        };
+
+        function failState(msg) {
+            localStorage.removeItem('pw_pending_ad_token');
+            document.getElementById('spinIcon').innerHTML = '<i class="fas fa-times-circle" style="font-size: 4.5rem; color: #ef4444; animation: scaleIn 0.5s ease;"></i>';
+            document.getElementById('titleText').innerText = "Authentication Failed";
+            document.getElementById('titleText').style.color = "#991b1b";
+            document.getElementById('subText').innerText = msg;
+            
+            const style = document.createElement('style');
+            style.innerHTML = `@keyframes scaleIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }`;
+            document.head.appendChild(style);
+
+            // Send back to the main generator gateway
+            setTimeout(() => window.location.replace('/generate.html'), 4000);
+        }
+    </script>
+</body>
+</html>

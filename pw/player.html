@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/gatekeeper.js?v=8578900937"></script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Select Server | StudyParcham</title>
+    
+    <link rel="icon" href="https://i.ibb.co/0pBxmrvs/60168-removebg-preview-3.png" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.5);
+            --bg-dark: #000000;
+            --surface: #0f172a;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Animated Background Elements */
+        .glow-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            z-index: 0;
+            animation: float 6s ease-in-out infinite alternate;
+        }
+        .glow-circle.top { top: -100px; right: -50px; }
+        .glow-circle.bottom { bottom: -100px; left: -50px; animation-delay: -3s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.1); }
+        }
+
+        /* Glassmorphism Gateway Card */
+        .gateway-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gateway-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: var(--primary);
+            font-size: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .gateway-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .gateway-desc {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        /* Server Buttons */
+        .btn-server {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .btn-server:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-server:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-server:active {
+            transform: scale(0.98);
+        }
+
+        .server-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .server-icon {
+            background: #1e293b;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .server-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .server-name {
+            font-size: 0.95rem;
+        }
+
+        .server-status {
+            font-size: 0.7rem;
+            color: #10b981;
+            font-weight: 600;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Back button */
+        .btn-back-nav {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: 0.2s;
+        }
+
+        .btn-back-nav:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Orbs -->
+    <div class="glow-circle top"></div>
+    <div class="glow-circle bottom"></div>
+
+    <button class="btn-back-nav" onclick="window.history.back()" title="Go Back">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <div class="gateway-card">
+        <div class="gateway-icon">
+            <i class="fas fa-satellite-dish"></i>
+        </div>
+        <h1 class="gateway-title">Select Player Engine</h1>
+        <p class="gateway-desc">Choose a routing server to stream your class. If one fails or buffers, try the other.</p>
+
+        <!-- Server 1 Button -->
+        <button class="btn-server" onclick="launchPlayer('player1.html')">
+            <div class="server-left">
+                <div class="server-icon"><i class="fas fa-server"></i></div>
+                <div class="server-text">
+                    <span class="server-name">Primary Node (S1) </span>
+                    <span class="server-status"><div class="status-dot"></div> Online </span>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i>
+        </button>
+
+        <!-- Server 2 Button -->
+        <button class="btn-server" onclick="launchPlayer('player2.html')">
+            <div class="server-left">
+                <div class="server-icon" style="color: #8b5cf6;"><i class="fas fa-layer-group"></i></div>
+                <div class="server-text">
+                    <span class="server-name">Secondary Node (S2)</span>
+                    <span class="server-status"><div class="status-dot"></div> Online </span>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i>
+        </button>
+    </div>
+
+    <script>
+        // CORE LOGIC: Grabs parameters and seamlessly forwards them to the selected player
+        function launchPlayer(targetPlayerHtml) {
+            // window.location.search grabs everything from the '?' onwards
+            // Example: ?videoId=123&batchId=456&title=Physics
+            const urlParameters = window.location.search; 
+
+            if (!urlParameters) {
+                alert("Error: No video parameters found in the URL.");
+                return;
+            }
+
+            // Redirects current page to the target player while retaining exact parameters
+            window.location.replace(targetPlayerHtml + urlParameters);
+        }
+    </script>
+</body>
+</html>

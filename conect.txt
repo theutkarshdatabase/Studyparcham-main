@@ -1,0 +1,24 @@
+Important: If the servo causes Arduino to restart/jitter, power the servo from a separate regulated 5V supply and connect that supply's GND to Arduino GND.
+
+  🔌 Correct connection diagram
+1. HC-SR04 ultrasonic sensor
+HC-SR04
+Arduino UNO
+VCC -5V
+GND -GND
+TRIG -D9
+ECHO -D10
+2. Moisture sensor module
+Use the AO / Analog Out pin, not DO.
+Moisture module
+Arduino
+VCC-  5V
+GND -GND 
+AO -A0
+DO - Not connected
+3. SG90 servo
+Servo wire
+Connection
+Brown/Black - GND
+Red - 5V
+Orange/Yellow - D6

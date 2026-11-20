@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Secure Quiz Player</title>
+    
+    
+    <style>
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            background-color: #000; 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+        }
+        .g-element { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            border: none; 
+            z-index: 9999; 
+            background: #000; 
+            opacity: 0; 
+            transition: opacity 0.4s ease; 
+        }
+        /* Simple Loading Text before Iframe fully loads */
+        #loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00e5ff;
+            font-family: sans-serif;
+            font-size: 1.2rem;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="loader">Initializing Secure Environment...</div>
+
+    <script>
+        (function() {
+            // 1. Extract parameters from the current URL
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            const testId = urlParams.get('testId') || '';
+            const batchId = urlParams.get('batchId') || '';
+            const subjectId = urlParams.get('subjectId') || '';
+            const scheduleId = urlParams.get('scheduleId') || ''; // Mapping to topic_id
+
+            // Stop execution if the most critical ID is missing
+            if (!testId) {
+                document.getElementById('loader').innerText = "Error: Invalid Test Configuration.";
+                document.getElementById('loader').style.color = "#ff4d4d";
+                return;
+            }
+
+            // 2. Build the target VidCloud URL
+            const targetBaseUrl = "https://vidcloud.eu.org/start-dpp-test/";
+            const targetUrl = `${targetBaseUrl}?test_id=${testId}&batch_id=${batchId}&subject_id=${subjectId}&topic_id=${scheduleId}`;
+
+            // 3. Create and inject the full-screen iframe
+            const iframe = document.createElement('iframe');
+            iframe.className = 'g-element';
+            
+            // Allow necessary permissions for the quiz
+            iframe.setAttribute('allowfullscreen', 'true');
+            iframe.setAttribute('allow', 'autoplay; encrypted-media');
+            
+            // Fade in the iframe once it finishes loading
+            iframe.onload = function() {
+                iframe.style.opacity = '1';
+                document.getElementById('loader').style.display = 'none';
+            };
+
+            // Set the source and append to body
+            iframe.src = targetUrl;
+            document.body.appendChild(iframe);
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>
+  eruda.init();
+  eruda.show();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ballia Station Live Flood Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .modal-container {
+            background-color: white;
+            width: 95%;
+            max-width: 500px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-header {
+            background-color: #3f51b5;
+            color: white;
+            padding: 15px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #fff;
+        }
+
+        .col-label {
+            background-color: #3f51b5;
+            color: white;
+            font-weight: bold;
+            text-align: right;
+            width: 45%;
+        }
+
+        .col-value {
+            background-color: #e0e0e0;
+            color: #333;
+            width: 55%;
+        }
+
+        tr:nth-child(even) .col-value {
+            background-color: #f5f5f5;
+        }
+
+        .danger-bg {
+            background-color: #ffa726 !important;
+            color: black;
+            font-weight: bold;
+        }
+
+        .arrow-up {
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            margin-left: 5px;
+            margin-right: 5px;
+        }
+
+        .arrow-down {
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            margin-left: 5px;
+            margin-right: 5px;
+        }
+
+        .footer {
+            padding: 12px 15px;
+            background-color: white;
+            font-size: 14px;
+            color: #3f51b5;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .footer svg {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            fill: #3f51b5;
+        }
+        
+        .loading {
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #3f51b5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="modal-container">
+        <div class="modal-header">
+            <span id="station-title">Ballia (Level) Station</span>
+            <span class="close-btn">✖</span>
+        </div>
+        
+        <table id="data-table">
+            <tr>
+                <td colspan="2" class="loading">Fetching live data from servers...</td>
+            </tr>
+        </table>
+
+        <div class="footer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11.78L20.24 7.54L21.66 8.96L16 14.62L11 9.62L5.41 15.21L4 13.8L11 6.8L16 11.78ZM4 19V17H20V19H4Z"/></svg>
+            Hydrograph
+        </div>
+    </div>
+
+    <script>
+        // Helper function to format dates nicely (e.g. Thu, 20 Aug 2026, 7:00 PM)
+        function formatDateString(isoString) {
+            if (!isoString) return "N/A";
+            const date = new Date(isoString);
+            const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true };
+            return date.toLocaleString('en-US', options).replace(/,/g, '');
+        }
+
+        // Helper function to create HTML table rows
+        function createRow(label, value, isDanger = false) {
+            const valueClass = isDanger ? "col-value danger-bg" : "col-value";
+            return `
+                <tr>
+                    <td class="col-label">${label}</td>
+                    <td class="${valueClass}">${value}</td>
+                </tr>
+            `;
+        }
+
+        async function fetchFloodData() {
+            try {
+                // 1. Fetch Station Details API
+                // Replace this with your actual deployed Cloudflare Worker URL
+const workerProxy = "https://ti.studyparcham.workers.dev/?url=";
+
+// 1. Fetch Station Details API
+const stationApiUrl = encodeURIComponent("https://ffs.india-water.gov.in/iam/api/layer-station/008-MGD3VNS");
+const stationRes = await fetch(workerProxy + stationApiUrl);
+const stationData = await stationRes.json();
+
+// 2. Fetch Present & Previous Hour Level API
+const levelApiUrl = encodeURIComponent("https://ffs.india-water.gov.in/iam/api/new-entry-data/specification/sorted-page?sort-criteria=%7B%22sortOrderDtos%22:%5B%7B%22sortDirection%22:%22DESC%22,%22field%22:%22id.dataTime%22%7D%5D%7D&page-number=0&page-size=2&specification=%7B%22where%22:%7B%22where%22:%7B%22expression%22:%7B%22valueIsRelationField%22:false,%22fieldName%22:%22id.stationCode%22,%22operator%22:%22eq%22,%22value%22:%22008-MGD3VNS%22%7D%7D,%22and%22:%7B%22expression%22:%7B%22valueIsRelationField%22:false,%22fieldName%22:%22id.datatypeCode%22,%22operator%22:%22eq%22,%22value%22:%22HHS%22%7D%7D%7D,%22and%22:%7B%22expression%22:%7B%22valueIsRelationField%22:false,%22fieldName%22:%22dataValue%22,%22operator%22:%22null%22,%22value%22:%22false%22%7D%7D%7D");
+const levelRes = await fetch(workerProxy + levelApiUrl);
+const levelData = await levelRes.json();
+
+// 3. Fetch Forecast API
+const currentIsoTime = new Date().toISOString();
+const forecastSpec = {
+    "where": {
+        "where": {
+            "where": {
+                "where": { "expression": { "valueIsRelationField": false, "fieldName": "id.stationCode", "operator": "eq", "value": "008-MGD3VNS" } },
+                "and": { "expression": { "valueIsRelationField": false, "fieldName": "id.datatypeCode", "operator": "eq", "value": "HHS" } }
+            },
+            "and": { "expression": { "valueIsRelationField": false, "fieldName": "id.forecastedDate", "operator": "gt", "value": currentIsoTime } }
+        },
+        "and": { "expression": { "valueIsRelationField": false, "fieldName": "realValue", "operator": "null", "value": "false" } }
+    },
+    "and": { "expression": { "valueIsRelationField": true, "fieldName": "savedAt", "operator": "eq", "value": "forecastNoAggregate.maxDate" } }
+};
+const forecastApiUrl = encodeURIComponent(`https://ffs.india-water.gov.in/iam/api/new-forecasted-entry-data/specification/sorted?sort-criteria=%7B%22sortOrderDtos%22:%5B%7B%22sortDirection%22:%22ASC%22,%22field%22:%22id.forecastedDate%22%7D%5D%7D&specification=${JSON.stringify(forecastSpec)}`);
+
+const forecastRes = await fetch(workerProxy + forecastApiUrl);
+const forecastData = await forecastRes.json();
+
+                // Map API JSON mapping to UI Variables
+                const ffsStatic = stationData.floodForecastStaticStationCode;
+                const dangerLevel = ffsStatic.dangerLevel;
+
+                let htmlContent = "";
+                htmlContent += createRow("District / Town", stationData.districtId.name);
+                htmlContent += createRow("Basin", stationData.basin.name);
+                htmlContent += createRow("River", stationData.river.name);
+                htmlContent += createRow("Division", stationData.divisionalOffice.name);
+                htmlContent += createRow("RL of Zero gauge", stationData.zeroRl);
+                htmlContent += createRow("Latitude", stationData.lat);
+                htmlContent += createRow("Longitude", Number(stationData.lon).toFixed(5));
+                htmlContent += createRow("Warning Level (WL)", ffsStatic.warningLevel);
+                htmlContent += createRow("Danger Level (DL)", dangerLevel);
+                htmlContent += createRow("Highest Flood Level (HFL)", ffsStatic.highestFlowLevel);
+                htmlContent += createRow("HFL Attained Date", ffsStatic.highestFlowLevelDate);
+
+                // Calculate Present & Previous Level Logic
+                if (levelData && levelData.length >= 2) {
+                    const presentLevel = levelData[0].dataValue;
+                    const prevLevel = levelData[1].dataValue;
+                    const presentTime = formatDateString(levelData[0].id.dataTime);
+                    const prevTime = formatDateString(levelData[1].id.dataTime);
+
+                    // Determine trend arrow
+                    const trendArrow = presentLevel > prevLevel ? '<span class="arrow-up">↑</span>' : (presentLevel < prevLevel ? '<span class="arrow-down">↓</span>' : '');
+                    
+                    const isPresentDanger = presentLevel > dangerLevel;
+                    const presentStr = `${presentLevel} mtrs ${trendArrow} on ${presentTime}`;
+                    htmlContent += createRow("Present Water Level", presentStr, isPresentDanger);
+
+                    const isPrevDanger = prevLevel > dangerLevel;
+                    const prevStr = `${prevLevel} mtrs on ${prevTime}`;
+                    htmlContent += createRow("Previous Hour Level", prevStr, isPrevDanger);
+                } else if (levelData && levelData.length === 1) {
+                    // Fallback if only 1 data point returns
+                    const presentLevel = levelData[0].dataValue;
+                    htmlContent += createRow("Present Water Level", `${presentLevel} mtrs on ${formatDateString(levelData[0].id.dataTime)}`, presentLevel > dangerLevel);
+                    htmlContent += createRow("Previous Hour Level", "Data Unavailable");
+                }
+
+                // Cumulative Rainfall is not in these specific APIs, leaving static placeholder as per image
+                htmlContent += createRow("Cumulative Daily Rainfall", "Data not provided by API");
+
+                // Forecast Logic
+                if (forecastData && forecastData.length > 0) {
+                    const fcast = forecastData[0]; // Gets the soonest forecast
+                    const fcastLevel = fcast.realValue;
+                    const isForecastDanger = fcastLevel > dangerLevel;
+                    const forecastArrow = fcast.trend === "Rising" ? '<span class="arrow-up">↑</span>' : '<span class="arrow-down">↓</span>';
+                    const forecastStr = `${fcastLevel} mtrs ${forecastArrow} on ${formatDateString(fcast.id.forecastedDate)}`;
+                    
+                    htmlContent += createRow(`Level Forecast (${fcast.id.forecastNo})`, forecastStr, isForecastDanger);
+                } else {
+                    htmlContent += createRow("Level Forecast", "No upcoming forecasts available");
+                }
+
+                // Render to the DOM
+                document.getElementById("data-table").innerHTML = htmlContent;
+
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                document.getElementById("data-table").innerHTML = `<tr><td colspan="2" class="col-value" style="text-align:center; color:red;">Failed to fetch live data. Please check network connection or CORS policy.</td></tr>`;
+            }
+        }
+
+        // Trigger the fetch as soon as the page loads
+        window.onload = fetchFloodData;
+    </script>
+</body>
+</html>

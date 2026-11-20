@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Dashboard</title>
+
+<link rel="stylesheet" href="assets/css/dashboard.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+
+<i class="fa-solid fa-crown"></i>
+
+<h2>Class 11 Boys</h2>
+
+</div>
+
+<ul>
+
+<li class="active">
+<i class="fa-solid fa-house"></i>
+<span>Dashboard</span>
+</li>
+
+<li>
+<i class="fa-solid fa-book"></i>
+<span>Homework</span>
+</li>
+
+<li>
+<i class="fa-solid fa-file-pdf"></i>
+<span>PDF Notes</span>
+</li>
+
+<li>
+<i class="fa-solid fa-user-check"></i>
+<span>Attendance</span>
+</li>
+
+<li>
+<i class="fa-solid fa-calendar"></i>
+<span>Timetable</span>
+</li>
+
+<li>
+<i class="fa-solid fa-bell"></i>
+<span>Notices</span>
+</li>
+
+<li>
+<i class="fa-solid fa-image"></i>
+<span>Gallery</span>
+</li>
+
+<li>
+<i class="fa-solid fa-user"></i>
+<span>Profile</span>
+</li>
+
+<li id="logoutBtn">
+<i class="fa-solid fa-right-from-bracket"></i>
+<span>Logout</span>
+</li>
+
+</ul>
+
+</div>
+
+<div class="main">
+
+<header>
+
+<div>
+
+<h1>Welcome Back 👋</h1>
+
+<p>Student Dashboard</p>
+
+</div>
+
+<div class="profile">
+
+<img src="assets/images/avatar.png" alt="Profile">
+
+<div>
+
+<h3 id="studentName">Student</h3>
+
+<p>Class 11</p>
+
+</div>
+
+</div>
+
+</header>
+
+<section class="cards">
+
+<div class="card">
+
+<i class="fa-solid fa-book"></i>
+
+<h2>Homework</h2>
+
+<h1 id="homeworkCount">12</h1>
+
+</div>
+
+<div class="card">
+
+<i class="fa-solid fa-file-pdf"></i>
+
+<h2>Notes</h2>
+
+<h1 id="notesCount">48</h1>
+
+</div>
+
+<div class="card">
+
+<i class="fa-solid fa-user-check"></i>
+
+<h2>Attendance</h2>
+
+<h1 id="attendancePercent">96%</h1>
+
+</div>
+
+<div class="card">
+
+<i class="fa-solid fa-bell"></i>
+
+<h2>Notices</h2>
+
+<h1 id="noticeCount">5</h1>
+
+</div>
+
+</section>
+
+<section class="quick-actions">
+
+<button id="openHomework">
+<i class="fa-solid fa-book"></i>
+Homework
+</button>
+
+<button id="openNotes">
+<i class="fa-solid fa-file-pdf"></i>
+Notes
+</button>
+
+<button id="openAttendance">
+<i class="fa-solid fa-user-check"></i>
+Attendance
+</button>
+
+<button id="openTimetable">
+<i class="fa-solid fa-calendar"></i>
+Timetable
+</button>
+
+</section><section class="dashboard-grid">
+
+<div class="panel">
+
+<div class="panel-header">
+
+<h2>📢 Latest Notices</h2>
+
+<a href="#">View All</a>
+
+</div>
+
+<div class="notice-list">
+
+<div class="notice-item">
+
+<h4>Mathematics Test</h4>
+
+<p>Friday • 10:00 AM</p>
+
+</div>
+
+<div class="notice-item">
+
+<h4>Chemistry Practical</h4>
+
+<p>Lab Coat Required</p>
+
+</div>
+
+<div class="notice-item">
+
+<h4>Holiday Notice</h4>
+
+<p>School Closed on Monday</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<div class="panel-header">
+
+<h2>📅 Upcoming Exams</h2>
+
+</div>
+
+<div class="exam">
+
+<h3>Physics</h3>
+
+<span>05 Aug</span>
+
+</div>
+
+<div class="exam">
+
+<h3>Chemistry</h3>
+
+<span>09 Aug</span>
+
+</div>
+
+<div class="exam">
+
+<h3>Mathematics</h3>
+
+<span>14 Aug</span>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="panel">
+
+<div class="panel-header">
+
+<h2>📚 Homework</h2>
+
+<a href="#">View All</a>
+
+</div>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Subject</th>
+
+<th>Homework</th>
+
+<th>Due Date</th>
+
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>Physics</td>
+
+<td>Chapter 3 Numericals</td>
+
+<td>30 Jul</td>
+
+<td><span class="badge pending">Pending</span></td>
+
+</tr>
+
+<tr>
+
+<td>Maths</td>
+
+<td>Exercise 5.2</td>
+
+<td>31 Jul</td>
+
+<td><span class="badge done">Completed</span></td>
+
+</tr>
+
+<tr>
+
+<td>Chemistry</td>
+
+<td>Prepare Notes</td>
+
+<td>02 Aug</td>
+
+<td><span class="badge pending">Pending</span></td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<section class="panel">
+
+<div class="panel-header">
+
+<h2>✅ Attendance</h2>
+
+</div>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Month</th>
+
+<th>Present</th>
+
+<th>Absent</th>
+
+<th>Percentage</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>July</td>
+
+<td>22</td>
+
+<td>1</td>
+
+<td>96%</td>
+
+</tr>
+
+<tr>
+
+<td>August</td>
+
+<td>18</td>
+
+<td>0</td>
+
+<td>100%</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<footer>
+
+<p>© 2026 Class 11 Boys Student Portal</p>
+
+</footer>
+
+</div>
+
+<script src="assets/js/dashboard.js"></script>
+
+</body>
+
+</html>

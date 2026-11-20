@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Decryption Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #10b981; font-family: monospace; padding: 15px; word-wrap: break-word; }
+        pre { background: #1e293b; padding: 15px; border-radius: 8px; overflow-x: auto; color: #f8fafc; font-size: 12px; }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h2>Matrix Decryption Test</h2>
+    <div id="status">Initiating sequence...</div>
+    <pre id="output"></pre>
+
+    <script>
+        async function runTest() {
+            const output = document.getElementById('output');
+            const status = document.getElementById('status');
+            
+            const userId = "682065";
+            const token = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyNzg1NDU2LCJhcHBfaWQiOiIxNzcwOTgxMzQ3IiwiZGV2aWNlX2lkIjoiNGJhYjg0M2YtNGIzMi00MzRiLTkxNDAtN2M4MjY2ZTY1NzA0IiwicGxhdGZvcm0iOiIzIiwidXNlcl90eXBlIjoxLCJpYXQiOjE3ODMwMTk1NzQsImV4cCI6MTc4NTYxMTU3NH0.HVnc_3hxsr3l3ObYZDjQXKDmwdy8xiNv0rKlWVsj_6w";
+            const encryptedData = "1w4G9Kb57DBODgdywH7Wal/SU5QXm42Fp+t9qFY7ni7cQ4c8RGqS2mSs15HN4qZpEOcRFJ2IPQeB/vzW7qEDccQFiNCvNlnAAoUD7B7ez8dRARC6NNNJcEfCP2wb/jQgPgowqhMKcQNCrOuVkw92hb9RFaTm+wua20/HWBxnaNzSRaB9wCwHgwAuJvAsikM+X8aL0dOIqGbE4JB1JhGhjpdYMenSeUzAqZ4D/esnSkCzMkcfTV5YHZm6Xg1yaxaDmhWvFow/J1GcAELIpX7rx685gdxK6JC4W5ij/CpPuXYyrzp11qamO6KryXcLntKDrtsjp21hQj1gXwhkuMh0XblXFIGLxCvcyNP4qLkr0tFXoCiKc+L7VyDagyPUGVKkBR903XgAtMYdzILq2+Xh1UK1IdC5y1X4l9svgnxDgY2fmcScAJIpePVQezTTAH1cv2tcRF3wyEKh9XelaU2kFaXuyQHqzDAJUKu8RxQ9bWEHF31dEwvOt2Mu2GpDh896noHFK2wxbS+wlkata5XWt12rN1aiODhKOKAdZc3wUL6I1eVXkLxO0JVu793c2XKOG0USXAXxCwNcH4/aevJmBwqEyjSjpb9rvHnCa0JstIaeJekQ9CPrPUmLEZX/y2TU8p4HmiZBm+cgsVofBb9p2Ew+V8a1D+nEd3BBu3wJT8C0ELQNbZeteZRMxPKZIEXSeJSJ5HWNk//pNK5x5rhEOWkGorZTWmjtlLTxWY89CsvnFRIAgFGWI0t8qcbCoZoIZl17QvtEj90/+pE1o/boccJaYdC7ch6eCCN09o7udyFk+Cmx00by76AxQ2HXbesjBPNBlCeM8iOPFeJx6DfLTCJG+z5bv5yfMvZvfbxthT/5YbzqSabB1P8KBDXXZDDGFeoCi3QH61n6QMWrKcNnUP9VsJh+W0cqWHKM9WLgNP9hbUIADsoyD92fZPYbJ1JF5ENIGjnM72ubsroLdKjJ1WysCRgf3tBDvigIHj+tyti0KD/CFTEyY6R3NWh6M6LR2RX8qNinDHaJT7RiC6CLQw==";
+
+            try {
+                status.innerText = "⏳ Fetching live Decryption Keys...";
+                
+                const headersRes = await fetch(`https://nexttoppers.com/api/media-headers?deviceType=1&userId=${userId}`, {
+                    method: 'GET',
+                    headers: { 'Authorization': token, 'Accept': 'application/json, text/plain, */*' }
+                });
+
+                const keyData = await headersRes.json();
+                
+                if (!keyData.secretKey || !keyData.accessKey) {
+                    throw new Error("Failed to retrieve accessKey or secretKey. Token might be expired.");
+                }
+                
+                status.innerText = "⏳ Keys Acquired! Attempting AES-CBC Decryption...";
+
+                // Parse Base64 keys
+                const key = CryptoJS.enc.Base64.parse(keyData.secretKey);
+                const iv = CryptoJS.enc.Base64.parse(keyData.accessKey);
+
+                // Decrypt
+                const decryptedBytes = CryptoJS.AES.decrypt(encryptedData, key, {
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+
+                const decryptedString = decryptedBytes.toString(CryptoJS.enc.Utf8);
+                
+                if (!decryptedString) {
+                    throw new Error("Decryption returned empty string. Key mismatch.");
+                }
+
+                const mediaJson = JSON.parse(decryptedString);
+
+                status.innerText = "✅ Decryption Successful! Payload extracted:";
+                output.innerText = JSON.stringify(mediaJson, null, 2);
+
+            } catch (err) {
+                status.innerHTML = `<span class="error">❌ Test Failed: ${err.message}</span>`;
+            }
+        }
+
+        runTest();
+    </script>
+</body>
+</html>

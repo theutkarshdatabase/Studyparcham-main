@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyParcham - Choose Appearance</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config for Font Family -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React 18.3.1 -->
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel for in-browser JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body, html { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; background-color: #ffffff; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function AppearanceSelector() {
+            // Load the currently active appearance from localStorage if it exists
+            const [activeUrl, setActiveUrl] = useState('');
+
+            useEffect(() => {
+                const savedAppearance = localStorage.getItem('sp_preferred_appearance');
+                if (savedAppearance) {
+                    setActiveUrl(savedAppearance);
+                }
+            }, []);
+
+            // Your 6 Appearances with exactly matched links and images
+            const appearances = [
+                { id: 'a0', name: 'Appearance Default', url: 'https://studyparcham.in/a0', image: 'https://i.ibb.co/2YMbSpBR/Screenshot-20260906-090859.jpg' },
+              
+                { id: 'a1', name: 'Appearance 1', url: 'https://studyparcham.in/a1', image: 'https://i.ibb.co/whcpMdyd/Screenshot-20260905-185616.jpg' },
+                { id: 'a2', name: 'Appearance 2', url: 'https://studyparcham.in/a2', image: 'https://i.ibb.co/v46bymRn/Screenshot-20260905-185631.jpg' },
+                { id: 'a3', name: 'Appearance 3', url: 'https://studyparcham.in/a3', image: 'https://i.ibb.co/0yXss0xN/Screenshot-20260905-185644.jpg' },
+                { id: 'a4', name: 'Appearance 4', url: 'https://studyparcham.in/a4', image: 'https://i.ibb.co/LXMCYDL0/Screenshot-20260905-185653.jpg' },
+                { id: 'a5', name: 'Appearance 5', url: 'https://studyparcham.in/a5', image: 'https://i.ibb.co/mCMG6XW2/Screenshot-20260905-185703.jpg' },
+                { id: 'a6', name: 'Appearance 6', url: 'https://studyparcham.in/a6', image: 'https://i.ibb.co/271Twyyz/Screenshot-20260905-185737.jpg' },
+                { id: 'a7', name: 'Appearance 7', url: 'https://studyparcham.in/a7', image: 'https://i.ibb.co/Q3M3cnHg/Screenshot-20260906-090918.jpg' },
+                { id: 'a8', name: 'Appearance 8', url: 'https://studyparcham.in/a8', image: 'https://i.ibb.co/MDBdDSxb/Screenshot-20260906-090940.jpg' },
+              
+            ];
+
+            const handleChoose = (url) => {
+                // Save choice to localStorage
+                localStorage.setItem('sp_preferred_appearance', url);
+                setActiveUrl(url);
+                
+                // Redirect immediately to the chosen appearance
+                window.location.href = url;
+            };
+
+            return (
+                <div className="min-h-screen bg-white font-inter text-gray-900 py-16 px-6">
+                    <div className="max-w-7xl mx-auto">
+                        
+                        {/* Header */}
+                        <div className="text-center mb-16">
+                            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Choose Your Appearance</h1>
+                            <p className="text-gray-500 text-lg">Select the layout you prefer. We'll remember your choice for next time.</p>
+                        </div>
+
+                        {/* Cards Grid - Updated to 3 columns for 6 items */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
+                            {appearances.map((app) => {
+                                const isActive = activeUrl === app.url;
+                                
+                                return (
+                                    <div key={app.id} className="flex flex-col items-center bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                                        
+                                        {/* Image Box - Fits natural image size with a simple outline */}
+                                        <div className="w-full relative mb-6">
+                                            <img 
+                                                src={app.image} 
+                                                alt={app.name} 
+                                                className="w-full h-auto object-contain rounded-lg border border-gray-200 shadow-sm" 
+                                            />
+                                            
+                                            {/* Active Badge Overlay */}
+                                            {isActive && (
+                                                <div className="absolute top-3 right-3 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md border border-white/20 z-10">
+                                                    Active
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Appearance Name */}
+                                        <h3 className="text-xl font-semibold mb-4">{app.name}</h3>
+
+                                        {/* Choose Button */}
+                                        <button 
+                                            onClick={() => handleChoose(app.url)}
+                                            className={`w-full py-3 rounded-full font-semibold transition-colors ${
+                                                isActive 
+                                                ? 'bg-gray-100 text-gray-500 cursor-default' 
+                                                : 'bg-black text-white hover:bg-gray-800 shadow-md'
+                                            }`}
+                                        >
+                                            {isActive ? 'Selected' : 'Choose'}
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        
+                        {/* Back Link */}
+                        <div className="mt-16 text-center">
+                            <a href="https://studyparcham.in" className="text-gray-500 hover:text-black font-medium underline underline-offset-4 transition-colors">
+                                Return to Main Site
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<AppearanceSelector />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Secure Quiz Player</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/disable-devtool" disable-devtool-auto data-url="https://www.google.com" data-interval="100"></script>
+    <script>if (window.DisableDevtool) { document.documentElement.style.display = 'block'; }</script>
+
+    <style>
+        body, html { margin: 0; padding: 0; background-color: #000; width: 100%; height: 100%; overflow: hidden; }
+        .g-element { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 9999; background: #000; opacity: 0; transition: opacity 0.4s ease; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+                                <script>
+        (function() {
+            // 1. Ghost Navigation Lockdown
+            var _0xloc = location.href;
+            try {
+                history.pushState(null, '', _0xloc);
+                window.addEventListener('\x70\x6f\x70\x73\x74\x61\x74\x65', function(){ history.pushState(null, '', _0xloc); });
+            } catch(e) {}
+
+            // 2. Parse URL Parameters
+            const _0xp = new URLSearchParams(window.location.search);
+            const _0xtst = _0xp.get('\x74\x65\x73\x74\x49\x64') || '';
+            const _0xbId = _0xp.get('\x62\x61\x74\x63\x68\x49\x64') || window.location.pathname.split('/').pop() || '';
+            const _0xsub = _0xp.get('\x73\x75\x62\x6a\x65\x63\x74\x49\x64') || '';
+            const _0xtopI = _0xp.get('\x74\x6f\x70\x69\x63\x49\x64') || _0xp.get('\x74\x61\x67\x49\x64') || '';
+
+            if(!_0xtst) return;
+
+            // 3. Obfuscated Domain (vidcloud.eu.org/start-dpp-test/?)
+            const _0xdomain = [104, 116, 116, 112, 115, 58, 47, 47, 118, 105, 100, 99, 108, 111, 117, 100, 46, 101, 117, 46, 111, 114, 103, 47, 115, 116, 97, 114, 116, 45, 100, 112, 112, 45, 116, 101, 115, 116, 47, 63]; 
+            const _0xbase = String.fromCharCode.apply(null, _0xdomain);
+
+            // 🚀 4. DYNAMIC CSP FIREWALL INJECTION (The Secret Weapon)
+            // This hex translates to: <meta http-equiv="Content-Security-Policy" content="frame-src 'self' https://vidcloud.../start-dpp-test/;">
+            const _0xcsp = document.createElement('\x6d\x65\x74\x61'); 
+            _0xcsp.httpEquiv = "\x43\x6f\x6e\x74\x65\x6e\x74\x2d\x53\x65\x63\x75\x72\x69\x74\x79\x2d\x50\x6f\x6c\x69\x63\x79"; 
+            _0xcsp.content = "\x66\x72\x61\x6d\x65\x2d\x73\x72\x63\x20\x27\x73\x65\x6c\x66\x27\x20" + _0xbase.split('\x3f')[0] + "\x3b";
+            document.head.appendChild(_0xcsp);
+
+            // 5. Construct Query
+            const _0xquery = "\x74\x65\x73\x74\x5f\x69\x64\x3d" + _0xtst + 
+                             "\x26\x62\x61\x74\x63\x68\x5f\x69\x64\x3d" + _0xbId + 
+                             "\x26\x73\x75\x62\x6a\x65\x63\x74\x5f\x69\x64\x3d" + _0xsub + 
+                             "\x26\x74\x6f\x70\x69\x63\x5f\x69\x64\x3d" + _0xtopI;
+
+            // 6. Inject Iframe
+            const _0xf = document.createElement('\x69\x66\x72\x61\x6d\x65');
+            _0xf.className = '\x67\x2d\x65\x6c\x65\x6d\x65\x6e\x74';
+            _0xf.setAttribute('\x61\x6c\x6c\x6f\x77\x66\x75\x6c\x6c\x73\x63\x72\x65\x65\x6e', '\x74\x72\x75\x65');
+            _0xf.setAttribute('\x73\x61\x6e\x64\x62\x6f\x78', '\x61\x6c\x6c\x6f\x77\x2d\x73\x63\x72\x69\x70\x74\x73\x20\x61\x6c\x6c\x6f\x77\x2d\x73\x61\x6d\x65\x2d\x6f\x72\x69\x67\x69\x6e\x20\x61\x6c\x6c\x6f\x77\x2d\x66\x6f\x72\x6d\x73');
+
+            // 🚀 7. Zero-Latency Kill-Switch
+            let _0xloads = 0;
+            _0xf.onload = function() {
+                _0xloads++;
+                if (_0xloads === 1) {
+                    _0xf.style.opacity = '1';
+                } else {
+                    // Instantly execute upon CSP block
+                    window.top.location.replace('https://studyparcham.in/pw');
+                }
+            };
+
+            _0xf.setAttribute('\x73\x72\x63', _0xbase + _0xquery);
+            document.body.appendChild(_0xf);
+        })();
+    </script>
+
+
+</body>
+</html>

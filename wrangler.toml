@@ -1,0 +1,8 @@
+name = "studyparcham-backend"
+compatibility_date = "2024-05-01"
+
+# Bind your D1 database 
+[[d1_databases]]
+binding = "DB"
+database_name = "class-portal-db"
+database_id = "a31ad97d-907c-4882-9558-1caeadc6a604"

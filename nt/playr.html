@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>
+  eruda.init();
+  eruda.show();
+</script>
+    <script src="/gatekeeper.js?v=8578900937"></script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Nexttoppers Player</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
+    <style>
+        :root { --primary: #10b981; --bg-main: #050508; --border-color: #1e293b; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body, html { margin: 0; padding: 0; background-color: var(--bg-main); height: 100vh; overflow: hidden; }
+        #grand-wrapper { display: flex; flex-direction: column; height: 100dvh; width: 100vw; overflow: hidden; }
+        .navbar-custom { background: #000; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); height: 60px; flex-shrink: 0;}
+        .nav-left { display: flex; align-items: center; overflow: hidden; }
+        .back-btn { color: #fff; text-decoration: none; font-size: 1.2rem; margin-right: 15px; background: rgba(255,255,255,0.1); width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; border-radius: 50%; transition: 0.2s;}
+        .back-btn:hover { background: var(--primary); color: #fff; }
+        .lecture-title { font-weight: 700; margin: 0; font-size: 1.1rem; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 10px;}
+        .nt-badge { background: var(--primary); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 1px; font-weight: 800;}
+        
+        /* Video Section */
+        .video-section { width: 100%; flex: 1; background: #000; position: relative; display: flex; justify-content: center; align-items: center; touch-action: manipulation;}
+        video { width: 100%; height: 100%; outline: none;}
+        .plyr { width: 100%; height: 100%; }
+        .plyr--video .plyr__control--overlaid { background: var(--primary); }
+        .plyr--video .plyr__control.plyr__tab-focus, .plyr--video .plyr__control:hover, .plyr--video .plyr__control[aria-expanded=true] { background: var(--primary); }
+        .plyr__control--overlaid:hover { background: #0d9668; }
+        .plyr--full-ui input[type=range] { color: var(--primary); }
+        
+        /* Loader */
+        #loader { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 40; color: white; }
+        .spinner-ring { width: 50px; height: 50px; border: 4px solid rgba(16, 185, 129, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 1s infinite; margin-bottom: 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Gesture UI Overlays */
+        .speed-badge {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #10b981;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 50;
+            display: none;
+            pointer-events: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            animation: popIn 0.2s ease-out;
+        }
+        @keyframes popIn { 0% { transform: translate(-50%, -10px) scale(0.9); opacity: 0; } 100% { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+
+        .seek-ripple {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            pointer-events: none;
+            animation: rippleFade 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            z-index: 50;
+        }
+        .seek-ripple i { font-size: 20px; margin-bottom: 4px; }
+        .seek-ripple.left { left: 15%; }
+        .seek-ripple.right { right: 15%; }
+        
+        @keyframes rippleFade {
+            0% { opacity: 1; transform: translateY(-50%) scale(0.7); }
+            100% { opacity: 0; transform: translateY(-50%) scale(1.6); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="grand-wrapper">
+        <div class="navbar-custom">
+            <div class="nav-left">
+                <a onclick="window.close()" href="#" class="back-btn" title="Close Player"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="lecture-title">
+                    <span class="nt-badge">NT</span> 
+                    <span id="display-title">Loading...</span>
+                </h1>
+            </div>
+        </div>
+
+        <div class="video-section" id="video-container">
+            <div id="loader">
+                <div class="spinner-ring"></div>
+                <div id="loader-text" style="font-weight: 600; color:#94a3b8;">Authenticating with Vault...</div>
+            </div>
+            <div id="speed-badge" class="speed-badge">⏩ 2x Speed</div>
+            <video id="player" controls crossorigin playsinline></video>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+    
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = urlParams.get('videoId') || urlParams.get('vId') || '';
+        const courseId = urlParams.get('courseId') || '';
+        const videoTitle = urlParams.get('title') || 'Nexttoppers Video';
+        
+        // 🔴 DELIBERATELY IGNORING URL PARAMETERS - ALWAYS FETCHING SECURELY FROM BACKEND
+
+        document.title = `${videoTitle} | Nexttoppers Player`;
+        document.getElementById('display-title').textContent = videoTitle;
+
+        function updateStatus(msg, isError = false) {
+            const el = document.getElementById('loader-text');
+            el.innerText = msg;
+            if (isError) {
+                el.style.color = '#ef4444';
+                document.querySelector('.spinner-ring').style.display = 'none';
+            }
+        }
+
+        // ==========================================
+        // 1. SECURE VAULT FETCHER
+        // ==========================================
+        
+(function(_0x542e18,_0x404c19){function _0x19a7aa(_0x1bb633,_0x41802b,_0x27422f,_0xf81e27){return _0x4c0e(_0x27422f-0x4c,_0x1bb633);}const _0x2e5b62=_0x542e18();function _0x26a48c(_0x33343e,_0x555dfd,_0x51a6fa,_0x5b094c){return _0x4c0e(_0x33343e-0xe2,_0x51a6fa);}while(!![]){try{const _0x253580=parseInt(_0x26a48c(0x23d,0x264,0x265,0x256))/(0x7c3*0x2+-0x1*0xd55+-0xa*0x38)+-parseInt(_0x26a48c(0x211,0x202,0x206,0x232))/(-0x2*0xc50+0x1cc7+0x1*-0x425)*(-parseInt(_0x19a7aa(0x1c2,0x185,0x1a5,0x194))/(0x67d+-0x4bf*0x8+-0x8b*-0x3a))+-parseInt(_0x26a48c(0x22a,0x227,0x1fc,0x202))/(0x1846*-0x1+-0x6a*-0x32+0x396)*(-parseInt(_0x19a7aa(0x196,0x194,0x1b9,0x1de))/(0x19*0x8+0x5f7+-0x6ba))+-parseInt(_0x26a48c(0x240,0x24d,0x222,0x21f))/(0x39b*0x1+-0xb*0x378+0x2293*0x1)+-parseInt(_0x19a7aa(0x1e4,0x1b4,0x1b8,0x1dd))/(-0x1aaf+-0x103b+0x1*0x2af1)+parseInt(_0x26a48c(0x223,0x23b,0x1f7,0x24c))/(0x1c8e+0xb9+0x1d3f*-0x1)*(parseInt(_0x19a7aa(0x166,0x18e,0x17f,0x15f))/(0x1ec2+0x1325+-0xd*0x3d6))+-parseInt(_0x26a48c(0x238,0x22b,0x21f,0x262))/(0x1*0x1feb+-0x7f*0x2+0x1*-0x1ee3);if(_0x253580===_0x404c19)break;else _0x2e5b62['push'](_0x2e5b62['shift']());}catch(_0x1e390e){_0x2e5b62['push'](_0x2e5b62['shift']());}}}(_0x3243,0x22b*-0x39a+-0xb*-0xd328+0x71cc7));const _0x487c5a=(function(){let _0x5e9f17=!![];return function(_0x3b3562,_0x1f9eda){const _0x407047=_0x5e9f17?function(){function _0x5dfbad(_0x5795d2,_0x16f652,_0x51c5bb,_0x2994bc){return _0x4c0e(_0x5795d2-0x2ec,_0x51c5bb);}if(_0x1f9eda){const _0x3b1edf=_0x1f9eda[_0x5dfbad(0x43b,0x457,0x41a,0x45e)](_0x3b3562,arguments);return _0x1f9eda=null,_0x3b1edf;}}:function(){};return _0x5e9f17=![],_0x407047;};}()),_0x7d836b=_0x487c5a(this,function(){const _0x55795d={};_0x55795d[_0x3356a0(0x408,0x3f4,0x415,0x408)]=function(_0x435773,_0x33a8c3){return _0x435773!==_0x33a8c3;};function _0x3356a0(_0x133f43,_0x540b96,_0x16dd3f,_0xe8f08e){return _0x4c0e(_0x16dd3f-0x2a4,_0x540b96);}_0x55795d[_0x3356a0(0x3be,0x3db,0x3cf,0x3c1)]=_0xdb3bb8(0x343,0x348,0x32f,0x32f);function _0xdb3bb8(_0x37aa05,_0x48846d,_0x3e6a37,_0x1a3bb3){return _0x4c0e(_0x48846d-0x1f3,_0x37aa05);}const _0x4d5e83=_0x55795d;if(_0x4d5e83[_0xdb3bb8(0x360,0x364,0x359,0x37e)](_0x7d836b[_0xdb3bb8(0x34a,0x32f,0x35c,0x31d)]()[_0xdb3bb8(0x34d,0x356,0x362,0x362)]()[_0x3356a0(0x3f3,0x3cc,0x3f4,0x41d)]('\x0a'),-(0xba6+0xa*0x2+-0xbb9)))return;return _0x7d836b[_0x3356a0(0x42c,0x3e3,0x407,0x426)]()[_0xdb3bb8(0x379,0x34d,0x36f,0x345)](_0x4d5e83[_0xdb3bb8(0x30e,0x31e,0x325,0x335)])[_0x3356a0(0x41b,0x3ed,0x407,0x413)]()['constructor'](_0x7d836b)['search'](_0x4d5e83[_0xdb3bb8(0x306,0x31e,0x304,0x31c)]);});_0x7d836b();const _0x56c54e=(function(){let _0x30a1de=!![];return function(_0x757981,_0x4b7154){const _0x10c464=_0x30a1de?function(){function _0x3990b8(_0x33fdc1,_0x17696e,_0xb9f2bd,_0xb02537){return _0x4c0e(_0x17696e-0x3a4,_0x33fdc1);}if(_0x4b7154){const _0x33a78b=_0x4b7154[_0x3990b8(0x4d9,0x4f3,0x4ce,0x4cd)](_0x757981,arguments);return _0x4b7154=null,_0x33a78b;}}:function(){};return _0x30a1de=![],_0x10c464;};}()),_0x26dce8=_0x56c54e(this,function(){const _0x28dcab={'UlOqX':function(_0x277792,_0x1fa8a1){return _0x277792(_0x1fa8a1);},'UKRxm':function(_0x1aa672,_0x362332){return _0x1aa672+_0x362332;},'jOfXr':_0x1c87f0(0xfc,0x128,0x108,0x108),'xEHQp':function(_0x357ffa){return _0x357ffa();},'IFqFk':_0x212005(0x2c3,0x2c3,0x29e,0x2c4),'cDbCM':_0x1c87f0(0x13c,0x134,0x134,0x123),'OsmlO':_0x1c87f0(0x11b,0x122,0x12d,0x11b),'XVozJ':_0x1c87f0(0x10a,0xf9,0x107,0xcf),'NdGzp':function(_0x58e525,_0x3b9c3f){return _0x58e525<_0x3b9c3f;}};let _0x22e463;try{const _0x19ddd7=_0x28dcab[_0x212005(0x2e7,0x2d6,0x2c7,0x2eb)](Function,_0x28dcab['UKRxm'](_0x28dcab[_0x212005(0x2c8,0x2a4,0x2f3,0x2b0)](_0x1c87f0(0x122,0x147,0x140,0x151),_0x28dcab[_0x1c87f0(0x120,0xf6,0x10f,0x109)]),');'));_0x22e463=_0x28dcab[_0x1c87f0(0x12f,0x12d,0x142,0x118)](_0x19ddd7);}catch(_0x206bb4){_0x22e463=window;}function _0x212005(_0x38f1f0,_0x21caaa,_0x11b4ac,_0x202fb8){return _0x4c0e(_0x38f1f0-0x19c,_0x202fb8);}function _0x1c87f0(_0x49953e,_0x4e2a06,_0xe87ba6,_0x138a5c){return _0x4c0e(_0x4e2a06- -0x30,_0xe87ba6);}const _0x16df12=_0x22e463[_0x1c87f0(0x157,0x137,0x130,0x10c)]=_0x22e463[_0x1c87f0(0x147,0x137,0x119,0x141)]||{},_0x293465=[_0x28dcab[_0x212005(0x2dc,0x2b5,0x2fb,0x2b2)],_0x212005(0x2e9,0x2f3,0x2be,0x2c5),_0x28dcab[_0x1c87f0(0x10f,0xf8,0xca,0xff)],_0x28dcab[_0x1c87f0(0x120,0x112,0x100,0x12f)],_0x28dcab[_0x1c87f0(0x111,0x10f,0xe4,0xe3)],_0x1c87f0(0x115,0x11a,0x129,0x128),_0x1c87f0(0x146,0x11c,0x13d,0x128)];for(let _0x82fe67=0x6a1*0x4+0x3d4+0x1*-0x1e58;_0x28dcab[_0x1c87f0(0x121,0x107,0x107,0x107)](_0x82fe67,_0x293465[_0x1c87f0(0x103,0x115,0x141,0x10a)]);_0x82fe67++){const _0x4f74c8=_0x56c54e['constructor']['prototype'][_0x1c87f0(0xeb,0x10c,0x112,0x101)](_0x56c54e),_0x54701e=_0x293465[_0x82fe67],_0x23d5c6=_0x16df12[_0x54701e]||_0x4f74c8;_0x4f74c8[_0x1c87f0(0x104,0xfe,0xe3,0xe6)]=_0x56c54e[_0x1c87f0(0x10e,0x10c,0xf9,0x139)](_0x56c54e),_0x4f74c8['toString']=_0x23d5c6['toString'][_0x212005(0x2d8,0x2c9,0x306,0x2dc)](_0x23d5c6),_0x16df12[_0x54701e]=_0x4f74c8;}});_0x26dce8();function _0x4c0e(_0x5ae31a,_0x352d04){_0x5ae31a=_0x5ae31a-(0xed9+0x2586+-0x333d);const _0x3fa3c6=_0x3243();let _0x322c30=_0x3fa3c6[_0x5ae31a];if(_0x4c0e['MsioAt']===undefined){var _0x1ac24b=function(_0x289011){const _0x327495='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x21fde3='',_0x517b3f='',_0x2118a5=_0x21fde3+_0x1ac24b,_0x81d400=(''+function(){return-0xd43+0x1*0x1e72+0x112f*-0x1;})['indexOf']('\x0a')!==-(-0x61*0x1+-0x1*-0x9d1+0x325*-0x3);for(let _0xed017d=-0x15e6+0x1db4*-0x1+0x339a,_0x387c56,_0x41f579,_0x261a68=0x1*-0x89+0x2*-0x3f8+0x879*0x1;_0x41f579=_0x289011['charAt'](_0x261a68++);~_0x41f579&&(_0x387c56=_0xed017d%(0x53d+0xe*0x24a+-0x7*0x553)?_0x387c56*(-0xa33+-0x3*-0xc5d+0x2c*-0x9b)+_0x41f579:_0x41f579,_0xed017d++%(-0x443+0x494+-0x4d))?_0x21fde3+=_0x81d400||_0x2118a5['charCodeAt'](_0x261a68+(0x11c1+0xb4*-0x20+0x4c9))-(0x2292+0xa53+0x1*-0x2cdb)!==0xbf*-0x1f+-0xd7a+-0x249b*-0x1?String['fromCharCode'](0x8ae+0x255f+-0x2d0e&_0x387c56>>(-(0x11*-0x208+0x137b*-0x2+0xc40*0x6)*_0xed017d&0xd6a+-0x10f3*-0x1+0x3*-0xa1d)):_0xed017d:0x10c3*0x2+0x1992+-0x3b18){_0x41f579=_0x327495['indexOf'](_0x41f579);}for(let _0x32d4d1=-0x2d*0x7f+-0x1*-0xce5+-0x2*-0x4b7,_0x238d50=_0x21fde3['length'];_0x32d4d1<_0x238d50;_0x32d4d1++){_0x517b3f+='%'+('00'+_0x21fde3['charCodeAt'](_0x32d4d1)['toString'](0x17*0x47+0x502*-0x1+-0x14f))['slice'](-(-0xb*-0x256+0x3*-0xb11+0x281*0x3));}return decodeURIComponent(_0x517b3f);};_0x4c0e['chWnxn']=_0x1ac24b,_0x4c0e['ppLVHL']={},_0x4c0e['MsioAt']=!![];}const _0x49a464=_0x3fa3c6[0x2f*-0x2f+0x11*0x10+0x95*0xd],_0x58cc13=_0x5ae31a+_0x49a464,_0x43179e=_0x4c0e['ppLVHL'][_0x58cc13];if(!_0x43179e){const _0x4fed4e=function(_0x490e50){this['KZaVAR']=_0x490e50,this['ZGfaJQ']=[0x361*0x7+-0x153f+-0x267,0x146c*0x1+-0x2229+0xdbd,-0x16ae*-0x1+0x5ea*-0x1+0x2*-0x862],this['NZTuIa']=function(){return'newState';},this['sVKETV']='\x5c\x77\x2b\x20\x2a\x5c\x28\x5c\x29\x20\x2a\x7b\x5c\x77\x2b\x20\x2a',this['uAEVrb']='\x5b\x27\x7c\x22\x5d\x2e\x2b\x5b\x27\x7c\x22\x5d\x3b\x3f\x20\x2a\x7d';};_0x4fed4e['prototype']['RaFbYw']=function(){const _0x2cd845=new RegExp(this['sVKETV']+this['uAEVrb']),_0x5b6b9b=_0x2cd845['test'](this['NZTuIa']['toString']())?--this['ZGfaJQ'][-0x84c+-0x2261+0x2aae]:--this['ZGfaJQ'][0x1a4e*-0x1+-0x1fab+0x39f9];return this['XmDdva'](_0x5b6b9b);},_0x4fed4e['prototype']['XmDdva']=function(_0x16e89b){if(!Boolean(~_0x16e89b))return _0x16e89b;return this['LyTXuQ'](this['KZaVAR']);},_0x4fed4e['prototype']['LyTXuQ']=function(_0x17aabc){for(let _0x577ac1=0x1301+-0x840+-0x1*0xac1,_0xac3dcb=this['ZGfaJQ']['length'];_0x577ac1<_0xac3dcb;_0x577ac1++){this['ZGfaJQ']['push'](Math['round'](Math['random']())),_0xac3dcb=this['ZGfaJQ']['length'];}return _0x17aabc(this['ZGfaJQ'][-0x79f*0x4+-0x11*-0x4b+0x1*0x1981]);},(''+function(){return-0x1160+-0x1301*-0x1+-0x1*0x1a1;})['indexOf']('\x0a')===-(-0x7e3*0x2+-0x24bc+0x3483)&&new _0x4fed4e(_0x4c0e)['RaFbYw'](),_0x322c30=_0x4c0e['chWnxn'](_0x322c30),_0x4c0e['ppLVHL'][_0x58cc13]=_0x322c30;}else _0x322c30=_0x43179e;return _0x322c30;}async function getSPHeaders(){const _0x137cdf={};_0x137cdf['pbnLW']=function(_0x11016f,_0x1b6aed){return _0x11016f/_0x1b6aed;},_0x137cdf[_0x3c423c(0x17f,0x165,0x158,0x16f)]=_0x3c423c(0x161,0x17a,0x151,0x157),_0x137cdf[_0x3c423c(0x16d,0x184,0x135,0x158)]=function(_0x533183,_0xe3cfec){return _0x533183+_0xe3cfec;},_0x137cdf[_0x3c423c(0x14c,0x143,0x106,0x133)]='SHA-256',_0x137cdf['LpOir']='application/json';const _0x30659b=_0x137cdf,_0xa2ae20=Math[_0x3c423c(0x106,0x11a,0x127,0x123)](_0x30659b[_0xae939b(0x44e,0x49b,0x476,0x45c)](Date[_0x3c423c(0x138,0x15c,0x143,0x130)](),0x277*-0x5+-0x1abc+0x2af7))[_0x3c423c(0x175,0x177,0x174,0x159)]();function _0xae939b(_0x3d7866,_0x2c4b41,_0x3d1646,_0x5515b7){return _0x4c0e(_0x3d1646-0x354,_0x5515b7);}const _0x43f196=_0x30659b[_0xae939b(0x4de,0x4b2,0x4cd,0x4ef)],_0x2ed449=new TextEncoder(),_0x41f56d=_0x2ed449[_0xae939b(0x4ae,0x4a5,0x4ab,0x4ab)](_0x30659b[_0xae939b(0x4b9,0x4ae,0x4b6,0x49a)](_0xa2ae20,_0x43f196)),_0x2e5e22=await crypto[_0x3c423c(0x139,0x14d,0x173,0x14a)][_0xae939b(0x4de,0x4ba,0x4ba,0x4e6)](_0x30659b[_0x3c423c(0x115,0x10c,0x149,0x133)],_0x41f56d),_0x4b1577=Array[_0x3c423c(0x165,0x149,0x15b,0x15e)](new Uint8Array(_0x2e5e22)),_0x276fde=_0x4b1577[_0x3c423c(0x160,0x126,0x15d,0x13d)](_0x234fa8=>_0x234fa8[_0x3c423c(0x136,0x13e,0x174,0x159)](0x12fb+0xa65+-0x1d50)['padStart'](0x1918+-0xdaa+-0xb6c,'0'))['join'](''),_0x54f2a1={};_0x54f2a1[_0x3c423c(0x162,0x17b,0x190,0x165)]=_0x30659b['LpOir'];function _0x3c423c(_0x3dc3bc,_0x2475d5,_0xd5adac,_0xa7b6df){return _0x4c0e(_0xa7b6df- -0xa,_0xd5adac);}return _0x54f2a1['X-SP-Time']=_0xa2ae20,_0x54f2a1['X-SP-Signature']=_0x276fde,_0x54f2a1;}function _0x3243(){const _0x2d5999=['ndmYndjHqvHVtuS','A1r6vfG','DeXXzKe','u2LysuS','odK1mZm5ogvIwujivG','D1HJufG','rhrZzLO','shrWrM4','tMrhENa','sw52ywXPzcb2yxvSDcbYzxnWB25Zzq','ANnVBG','BM93','C3vJy2vZCW','yMLUza','twTTENq','CgfYC2u','wfzVEKO','suzXrMS','oeHRAxbgyW','t3nTBe8','wePyr1K','D2LLr1O','BgvUz3rO','ugnUEhe','BwfW','mJe1mM1ywuTdua','C3rYAw5N','DgfIBgu','vwXpCvG','DhjHy2u','D2fYBG','ExHUsKC','yxbWBhK','Aw5KzxHpzG','yxfAsLK','zxjYB3i','rgvJCNLWDgLUzYb2yxvSDcbWyxLSB2fKlI4U','C3vIDgXL','kcGOlISPkYKRksSK','mte2mdG2mZbNwvvJDfi','zw5JB2rL','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','odfMB3rOy3m','C2vHCMnO','nJu0nZqZwxz5zvL6','D3HjyxO','Eeviuxa','mte5mdG4q2LIvhjf','CNL1ueO','Ahr0Chm6lY91DgH1Ec5ZDhvKExbHCMnOyw0UD29YA2vYCY5KzxyV','u1bFvKfvtfrFtuftvevsx0Tfwv8Ymdi2','ALvLrhO','Dg9tDhjPBMC','Aw5MBW','C3rYAw5NAwz5','zgLNzxn0','y29UC29Szq','zNjVBq','vunVtxi','ENH0Dge','rNLVrfm','ndC2mdqYme9PBuHtBq','mty0mg5vA2DIEG','yxbWBgLJyxrPB24VANnVBG','q29UDgvUDc1uExbL','DxjS','vMz6y1a','uujqsgW','tLLWELa','zMLSzv91CMW','Cg5Qtxm','zgf0yq','CMv0DxjUicHMDw5JDgLVBIGPia','CMTwBwW','weHcvMi','zg93BMXVywrFDxjSCW','ue9tva','tgjjv2W','twLZC2LUzYb2AwrLB0LKig9YignVDxjZzuLKihbHCMfTzxrLCNmU','CgjUtfC','z3fRqvq','rgHRBhO','rgvJCNLWDgLVBIbfBMDPBMuGrMfPBgvKlG','AK9Mwhi','Bg9N','y0rIq00','zxHJzxb0Aw9U','rfvTuxe','C2jisLy','vuTsEg0','zMXVB3i','x19WCM90B19F'];_0x3243=function(){return _0x2d5999;};return _0x3243();}async function fetchStreamFromBackend(){function _0x55e19b(_0x59760c,_0x221fcc,_0x16cdf0,_0x3c7dd8){return _0x4c0e(_0x3c7dd8-0x148,_0x221fcc);}function _0x28dd9b(_0x96c2ed,_0x2b7f78,_0x2aa8d9,_0x2aafec){return _0x4c0e(_0x2b7f78-0x2a3,_0x2aa8d9);}const _0x12984f={'Pcnxq':function(_0x449ddc,_0x43f67a){return _0x449ddc!==_0x43f67a;},'tLqfA':_0x55e19b(0x2a5,0x285,0x28f,0x29d),'yxnJG':_0x55e19b(0x2a1,0x27d,0x28c,0x291),'FcLBZ':function(_0x230edf,_0x1973d1){return _0x230edf>_0x1973d1;},'ryuPJ':function(_0x58f7c1,_0x476627){return _0x58f7c1-_0x476627;},'SiXIK':function(_0x21f62a,_0x5a6eda){return _0x21f62a||_0x5a6eda;},'FyoDS':function(_0x5449d5,_0x231d10){return _0x5449d5!==_0x231d10;},'QBPHl':_0x28dd9b(0x3eb,0x3cd,0x3e2,0x3e2),'rkVml':_0x55e19b(0x2b9,0x2c4,0x2cb,0x2b1),'Dhklz':function(_0x3feba2,_0x84d84b){return _0x3feba2(_0x84d84b);},'kTzTX':'Fetching\x20encrypted\x20stream...','DtsfZ':function(_0x359745){return _0x359745();},'zxtta':_0x55e19b(0x2ca,0x2d0,0x2a4,0x2a8),'HtpFn':_0x55e19b(0x2cf,0x2e6,0x29e,0x2c3),'LbIWl':function(_0x3dd6df,_0x1de4aa){return _0x3dd6df===_0x1de4aa;},'waJNv':_0x55e19b(0x2ac,0x291,0x295,0x2bb),'XJXGY':_0x55e19b(0x299,0x28b,0x27d,0x27c),'dnxei':function(_0x20a22a,_0x1e6414,_0x3c2a23){return _0x20a22a(_0x1e6414,_0x3c2a23);},'akSZV':'https://sp-api-seven.vercel.app/api/decrypt','JYeSa':_0x55e19b(0x2af,0x289,0x2ce,0x2b6),'pnjMs':_0x28dd9b(0x3cc,0x3c8,0x3cc,0x3e9),'EKTZe':function(_0x2d51af,_0x5c435c){return _0x2d51af!==_0x5c435c;},'ueteW':_0x55e19b(0x277,0x2a8,0x2b8,0x28c),'gqkAT':'puMub','wxIaz':function(_0x53d1b3,_0x376870){return _0x53d1b3-_0x376870;},'aqZJY':'No\x20playable\x20video\x20URL\x20found.'};if(_0x12984f[_0x28dd9b(0x400,0x3d5,0x3c0,0x3e1)](!videoId,!courseId))throw new Error(_0x55e19b(0x2a8,0x2c7,0x2a3,0x2c5));try{if(_0x12984f[_0x28dd9b(0x42b,0x40e,0x40c,0x3f9)](_0x12984f[_0x55e19b(0x299,0x2a5,0x2a6,0x2ba)],_0x12984f[_0x28dd9b(0x3f5,0x41b,0x40d,0x43d)])){_0x12984f[_0x28dd9b(0x39e,0x3c7,0x3ad,0x39f)](updateStatus,_0x12984f[_0x55e19b(0x283,0x24f,0x26b,0x278)]);const _0x3f5a8b=await _0x12984f[_0x55e19b(0x298,0x288,0x289,0x27d)](getSPHeaders),_0x594a9b=await fetch(_0x12984f[_0x28dd9b(0x3ea,0x40d,0x414,0x416)],{'method':_0x12984f['HtpFn'],'headers':_0x3f5a8b,'body':JSON[_0x28dd9b(0x3e7,0x408,0x3e7,0x417)]({'course_id':String(courseId),'content_id':_0x12984f['Dhklz'](String,videoId)})}),_0x1c7671=await _0x594a9b[_0x55e19b(0x2ac,0x27e,0x27a,0x281)]();if(!_0x1c7671||!_0x1c7671['success']||!_0x1c7671[_0x28dd9b(0x420,0x419,0x415,0x418)])throw new Error(_0x55e19b(0x2a7,0x255,0x272,0x280));let _0x393966=_0x1c7671[_0x55e19b(0x2ca,0x2d2,0x2d5,0x2be)][_0x55e19b(0x2a5,0x2eb,0x2cd,0x2be)]||_0x1c7671['data'];if(_0x12984f[_0x28dd9b(0x40a,0x41f,0x428,0x3f9)](typeof _0x393966,_0x12984f[_0x28dd9b(0x3ee,0x3f1,0x3fb,0x3eb)])){if(_0x12984f[_0x28dd9b(0x3f6,0x41f,0x411,0x43e)](_0x12984f['waJNv'],_0x12984f[_0x55e19b(0x25d,0x27b,0x26c,0x28b)])){if(KzSFVr[_0x55e19b(0x2a3,0x26b,0x276,0x28e)](_0x14f66b[_0x55e19b(0x25b,0x2ae,0x26f,0x284)]()[_0x28dd9b(0x404,0x406,0x3fa,0x429)]()['indexOf']('\x0a'),-(-0x26da+-0x1a0f*-0x1+0xccc)))return;return _0xb6ff2c[_0x55e19b(0x2d4,0x2a7,0x2c9,0x2ab)]()[_0x55e19b(0x2c5,0x29a,0x296,0x2a2)](KzSFVr[_0x55e19b(0x267,0x282,0x25f,0x279)])[_0x55e19b(0x2a9,0x2b2,0x28c,0x2ab)]()['constructor'](_0x13c247)[_0x55e19b(0x2c1,0x28b,0x2b4,0x2a2)](KzSFVr[_0x28dd9b(0x3a7,0x3d4,0x3d5,0x3c9)]);}else{_0x12984f['Dhklz'](updateStatus,_0x28dd9b(0x409,0x3f6,0x3cb,0x3f3));const _0x3854d0={};_0x3854d0['encryptedData']=_0x393966;const _0x1c1b90=await _0x12984f['dnxei'](fetch,_0x12984f['akSZV'],{'method':_0x12984f[_0x55e19b(0x2ac,0x2a5,0x289,0x27e)],'headers':{'Content-Type':_0x12984f['JYeSa']},'body':JSON['stringify'](_0x3854d0)}),_0x2bf4c7=await _0x1c1b90['json']();if(!_0x2bf4c7||!_0x2bf4c7[_0x28dd9b(0x3c5,0x3de,0x3b9,0x3c6)])throw new Error(_0x12984f[_0x28dd9b(0x3f4,0x418,0x433,0x3fc)]);_0x393966=_0x2bf4c7['data'];}}let _0x7ad869=_0x393966[_0x55e19b(0x2ae,0x2e9,0x2bf,0x2bc)]||'';if(!_0x7ad869&&_0x393966[_0x28dd9b(0x40f,0x41d,0x42a,0x43c)]&&_0x12984f['EKTZe'](_0x393966[_0x28dd9b(0x41b,0x41d,0x408,0x40b)],'\x22\x22')){if(_0x12984f['ueteW']!==_0x12984f[_0x28dd9b(0x3cb,0x3c6,0x3c9,0x3b2)])try{let _0x2b6f04=_0x12984f[_0x28dd9b(0x43c,0x41f,0x444,0x3fc)](typeof _0x393966[_0x55e19b(0x29d,0x299,0x2ad,0x2c2)],_0x12984f[_0x55e19b(0x294,0x288,0x26a,0x296)])?JSON[_0x28dd9b(0x3c0,0x3e1,0x40c,0x3f5)](_0x393966[_0x55e19b(0x2c5,0x2eb,0x29a,0x2c2)]):_0x393966[_0x28dd9b(0x433,0x41d,0x3f0,0x404)];if(_0x2b6f04&&_0x12984f['FcLBZ'](_0x2b6f04[_0x55e19b(0x283,0x2ae,0x269,0x28d)],0x2161+0xadf+-0x2c40))_0x7ad869=_0x2b6f04[_0x12984f[_0x28dd9b(0x3d3,0x3ff,0x3ff,0x428)](_0x2b6f04['length'],0x3*-0x1f5+0x10c3*-0x2+0x1*0x2766)][_0x55e19b(0x2d5,0x29a,0x2e2,0x2b8)];}catch(_0x26349b){}else return;}if(!_0x7ad869)throw new Error(_0x12984f[_0x28dd9b(0x401,0x3f4,0x3ec,0x3cd)]);return _0x7ad869;}else{let _0x1f7e25=typeof _0x2993e0[_0x55e19b(0x2be,0x2d5,0x2ec,0x2c2)]===_0x12984f[_0x55e19b(0x29d,0x2ab,0x2c4,0x296)]?_0x357f47[_0x55e19b(0x2ae,0x2b4,0x2a4,0x286)](_0x4337c6[_0x28dd9b(0x413,0x41d,0x40e,0x407)]):_0x36ce0e[_0x55e19b(0x2b2,0x2d9,0x294,0x2c2)];if(_0x1f7e25&&_0x12984f['FcLBZ'](_0x1f7e25[_0x28dd9b(0x3e2,0x3e8,0x3f5,0x3e2)],0x17d1+0x4*-0x1cf+-0x1095))_0x55745b=_0x1f7e25[_0x12984f[_0x28dd9b(0x3ed,0x402,0x3f1,0x415)](_0x1f7e25[_0x28dd9b(0x3e8,0x3e8,0x3c9,0x40b)],0x3*-0x3+-0x2369+0x2373)][_0x28dd9b(0x42a,0x413,0x411,0x3fa)];}}catch(_0x53cf8a){throw _0x53cf8a;}}
+        
+
+        // ==========================================
+        // 2. GESTURE ENGINE (Double Tap & Hold)
+        // ==========================================
+        function setupGestures(playerInstance) {
+            const wrapper = document.querySelector('.plyr__video-wrapper');
+            const badge = document.getElementById('speed-badge');
+            
+            let lastTapTime = 0;
+            let holdTimer;
+            let isHolding = false;
+            let originalSpeed = 1;
+
+            function showSeekAnimation(side) {
+                const ripple = document.createElement('div');
+                ripple.className = `seek-ripple ${side}`;
+                ripple.innerHTML = side === 'left' ? '<i class="fas fa-backward"></i> 10s' : '<i class="fas fa-forward"></i> 10s';
+                wrapper.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            }
+
+            wrapper.addEventListener('pointerdown', (e) => {
+                const now = Date.now();
+                const timeDiff = now - lastTapTime;
+                
+                if (timeDiff > 0 && timeDiff < 300) {
+                    clearTimeout(holdTimer); 
+                    const rect = wrapper.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    
+                    if (clickX < rect.width / 2) {
+                        playerInstance.rewind(10);
+                        showSeekAnimation('left');
+                    } else {
+                        playerInstance.forward(10);
+                        showSeekAnimation('right');
+                    }
+                    lastTapTime = 0; 
+                } else {
+                    lastTapTime = now;
+                    
+                    holdTimer = setTimeout(() => {
+                        isHolding = true;
+                        originalSpeed = playerInstance.speed; 
+                        playerInstance.speed = 2.0;
+                        badge.style.display = 'block';
+                    }, 500);
+                }
+            });
+
+            const clearHold = () => {
+                clearTimeout(holdTimer);
+                if (isHolding) {
+                    playerInstance.speed = originalSpeed; 
+                    badge.style.display = 'none';
+                    isHolding = false;
+                }
+            };
+
+            wrapper.addEventListener('pointerup', clearHold);
+            wrapper.addEventListener('pointerleave', clearHold);
+            wrapper.addEventListener('pointercancel', clearHold);
+        }
+
+        // ==========================================
+        // 3. PLAYER INITIALIZATION
+        // ==========================================
+        async function initPlayer() {
+            try {
+                const mediaUrl = await fetchStreamFromBackend();
+                
+                if (!mediaUrl || mediaUrl.trim() === "") throw new Error("[ ERR_MISSING_STREAM_URL ]");
+
+                const video = document.getElementById('player');
+                const plyrOptions = {
+                    controls: ['play-large', 'play', 'rewind', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'],
+                    settings: ['quality', 'speed'],
+                    speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+                    seekTime: 10, autoplay: true, muted: false,
+                    fullscreen: { enabled: true, fallback: true, iosNative: true }
+                };
+
+                // MP4 Direct Playback
+                if (mediaUrl.toLowerCase().split('?')[0].endsWith('.mp4')) {
+                    video.src = mediaUrl;
+                    const player = new Plyr(video, plyrOptions);
+                    document.getElementById('loader').style.display = 'none';
+                    
+                    player.on('ready', () => setupGestures(player));
+                    video.play().catch(e => {});
+                } 
+                // HLS Streaming Playback
+                else if (Hls.isSupported()) {
+                    const hls = new Hls({ maxBufferLength: 30, enableWorker: true });
+                    
+                    hls.loadSource(mediaUrl);
+                    hls.attachMedia(video);
+                    
+                    hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                        const availableQualities = hls.levels.map((l) => l.height);
+                        availableQualities.unshift(0); 
+
+                        plyrOptions.quality = {
+                            default: 0, options: availableQualities, forced: true,
+                            onChange: (newQuality) => { hls.currentLevel = newQuality === 0 ? -1 : hls.levels.findIndex(l => l.height === newQuality); }
+                        };
+                        plyrOptions.i18n = { qualityLabel: { 0: 'Auto' } };
+                        
+                        const player = new Plyr(video, plyrOptions);
+                        document.getElementById('loader').style.display = 'none';
+                        
+                        player.on('ready', () => setupGestures(player));
+                        video.play().catch(e => {});
+                    });
+
+                    hls.on(Hls.Events.ERROR, function (event, data) {
+                        if (data.fatal) {
+                            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                                updateStatus("Network Error. Retrying...");
+                                hls.startLoad();
+                            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                                hls.recoverMediaError();
+                            } else { 
+                                hls.destroy(); 
+                                updateStatus("Fatal Stream Error.", true); 
+                            }
+                        }
+                    });
+                } 
+                // iOS Native HLS Fallback
+                else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = mediaUrl;
+                    const player = new Plyr(video, plyrOptions);
+                    document.getElementById('loader').style.display = 'none';
+                    
+                    player.on('ready', () => setupGestures(player));
+                    video.play().catch(e => {});
+                } 
+                // Fallback for unsupported formats
+                else {
+                    video.src = mediaUrl;
+                    new Plyr(video, plyrOptions);
+                    document.getElementById('loader').style.display = 'none';
+                }
+            } catch (e) {
+                updateStatus(e.message, true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPlayer);
+
+        // Security / Anti-DevTools
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && ['I','i','J','j','C','c'].includes(e.key)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && ['U','u'].includes(e.key)) { e.preventDefault(); return false; }
+        });
+    </script>
+</body>
+</html>

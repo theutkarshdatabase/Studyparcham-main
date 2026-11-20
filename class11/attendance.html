@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendance</title>
+
+<link rel="stylesheet" href="assets/css/attendance.css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<div class="logo">
+
+<i class="fa-solid fa-crown"></i>
+
+<h2>Class 11 Boys</h2>
+
+</div>
+
+<ul>
+
+<li onclick="location.href='dashboard.html'">
+
+<i class="fa-solid fa-house"></i>
+
+<span>Dashboard</span>
+
+</li>
+
+<li onclick="location.href='homework.html'">
+
+<i class="fa-solid fa-book"></i>
+
+<span>Homework</span>
+
+</li>
+
+<li class="active">
+
+<i class="fa-solid fa-user-check"></i>
+
+<span>Attendance</span>
+
+</li>
+
+<li onclick="location.href='notes.html'">
+
+<i class="fa-solid fa-file-pdf"></i>
+
+<span>Notes</span>
+
+</li>
+
+<li onclick="location.href='profile.html'">
+
+<i class="fa-solid fa-user"></i>
+
+<span>Profile</span>
+
+</li>
+
+<li id="logoutBtn">
+
+<i class="fa-solid fa-right-from-bracket"></i>
+
+<span>Logout</span>
+
+</li>
+
+</ul>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main">
+
+<header>
+
+<div>
+
+<h1>Attendance</h1>
+
+<p>Your attendance summary</p>
+
+</div>
+
+<div class="attendance-box">
+
+<h2 id="attendancePercent">96%</h2>
+
+<span>Overall Attendance</span>
+
+</div>
+
+</header>
+
+<!-- Stats -->
+
+<section class="stats">
+
+<div class="stat-card">
+
+<h3>Present</h3>
+
+<h1 id="presentDays">132</h1>
+
+</div>
+
+<div class="stat-card">
+
+<h3>Absent</h3>
+
+<h1 id="absentDays">6</h1>
+
+</div>
+
+<div class="stat-card">
+
+<h3>Total Classes</h3>
+
+<h1 id="totalClasses">138</h1>
+
+</div>
+
+</section>
+
+<!-- Attendance Table -->
+
+<section class="table-card">
+
+<div class="table-header">
+
+<h2>Monthly Attendance</h2>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Month</th>
+
+<th>Present</th>
+
+<th>Absent</th>
+
+<th>Percentage</th>
+
+</tr>
+
+</thead>
+
+<tbody id="attendanceTable">
+
+<tr>
+
+<td>July</td>
+
+<td>22</td>
+
+<td>1</td>
+
+<td>96%</td>
+
+</tr>
+
+<tr>
+
+<td>August</td>
+
+<td>24</td>
+
+<td>0</td>
+
+<td>100%</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<!-- Calendar Placeholder -->
+
+<section class="calendar-card">
+
+<h2>Attendance Calendar</h2>
+
+<div id="calendar">
+
+Coming Soon
+
+</div>
+
+</section>
+
+</div>
+
+<script src="assets/js/attendance.js"></script>
+
+</body>
+
+</html>

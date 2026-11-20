@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/gatekeeper.js?v=8578900937"></script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Nexttoppers Player</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
+    <style>
+        :root { --primary: #10b981; --bg-main: #050508; --border-color: #1e293b; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body, html { margin: 0; padding: 0; background-color: var(--bg-main); height: 100vh; overflow: hidden; }
+        #grand-wrapper { display: flex; flex-direction: column; height: 100dvh; width: 100vw; overflow: hidden; }
+        .navbar-custom { background: #000; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); height: 60px; flex-shrink: 0;}
+        .nav-left { display: flex; align-items: center; overflow: hidden; }
+        .back-btn { color: #fff; text-decoration: none; font-size: 1.2rem; margin-right: 15px; background: rgba(255,255,255,0.1); width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; border-radius: 50%; transition: 0.2s;}
+        .back-btn:hover { background: var(--primary); color: #fff; }
+        .lecture-title { font-weight: 700; margin: 0; font-size: 1.1rem; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 10px;}
+        .nt-badge { background: var(--primary); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 1px; font-weight: 800;}
+        .video-section { width: 100%; flex: 1; background: #000; position: relative; display: flex; justify-content: center; align-items: center;}
+        video { width: 100%; height: 100%; outline: none;}
+        .plyr { width: 100%; height: 100%; }
+        .plyr--video .plyr__control--overlaid { background: var(--primary); }
+        .plyr--video .plyr__control.plyr__tab-focus, .plyr--video .plyr__control:hover, .plyr--video .plyr__control[aria-expanded=true] { background: var(--primary); }
+        .plyr__control--overlaid:hover { background: #0d9668; }
+        .plyr--full-ui input[type=range] { color: var(--primary); }
+        #loader { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 40; color: white; }
+        .spinner-ring { width: 50px; height: 50px; border: 4px solid rgba(16, 185, 129, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 1s infinite; margin-bottom: 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="grand-wrapper">
+        <div class="navbar-custom">
+            <div class="nav-left">
+                <a onclick="window.close()" href="#" class="back-btn" title="Close Player"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="lecture-title">
+                    <span class="nt-badge">NT</span> 
+                    <span id="display-title">Loading...</span>
+                </h1>
+            </div>
+        </div>
+
+        <div class="video-section">
+            <div id="loader">
+                <div class="spinner-ring"></div>
+                <div id="loader-text" style="font-weight: 600; color:#94a3b8;">Mounting HLS Engine...</div>
+            </div>
+            <video id="player" controls crossorigin playsinline></video>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+    
+    <script>
+        // Extract parameters from URL using JS instead of PHP
+        const urlParams = new URLSearchParams(window.location.search);
+        const mediaUrl = urlParams.get('url') || '';
+        const videoTitle = urlParams.get('title') || 'Nexttoppers Video';
+
+        // Update DOM dynamically
+        document.title = `${videoTitle} | Nexttoppers Player`;
+        document.getElementById('display-title').textContent = videoTitle;
+
+        function updateStatus(msg, isError = false) {
+            const el = document.getElementById('loader-text');
+            el.innerText = msg;
+            if (isError) {
+                el.style.color = '#ef4444';
+                document.querySelector('.spinner-ring').style.display = 'none';
+            }
+        }
+
+                        function initPlayer() {
+            try {
+                if (!mediaUrl || mediaUrl.trim() === "") {
+                    throw new Error("[ ERR_MISSING_STREAM_URL ]");
+                }
+
+                const video = document.getElementById('player');
+                const plyrOptions = {
+                    controls: ['play-large', 'play', 'rewind', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'],
+                    settings: ['quality', 'speed'],
+                    speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+                    seekTime: 10,
+                    autoplay: true,
+                    muted: false
+                };
+
+                // 1. If it's a direct MP4, play natively
+                if (mediaUrl.toLowerCase().split('?')[0].endsWith('.mp4')) {
+                    video.src = mediaUrl;
+                    new Plyr(video, plyrOptions);
+                    document.getElementById('loader').style.display = 'none';
+                    video.play().catch(e => console.log("Autoplay blocked."));
+                } 
+                // 2. Route EVERYTHING else (including VOD links) through HLS.js
+                 else if (Hls.isSupported()) {
+                    const hls = new Hls({ 
+                        maxBufferLength: 30, 
+                        enableWorker: true,
+                        // Add this xhrSetup block to authenticate with the CDN
+                        xhrSetup: function(xhr, url) {
+                            xhr.setRequestHeader('Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyNzg1NDU2LCJhcHBfaWQiOiIxNzcwOTgxMzQ3IiwiZGV2aWNlX2lkIjoiNGJhYjg0M2YtNGIzMi00MzRiLTkxNDAtN2M4MjY2ZTY1NzA0IiwicGxhdGZvcm0iOiIzIiwidXNlcl90eXBlIjoxLCJpYXQiOjE3ODMwMTk1NzQsImV4cCI6MTc4NTYxMTU3NH0.HVnc_3hxsr3l3ObYZDjQXKDmwdy8xiNv0rKlWVsj_6w');
+                            xhr.setRequestHeader('Origin', 'https://nexttoppers.com');
+                        }
+                    });
+                    
+                    let finalStreamUrl = mediaUrl;
+                    if (!finalStreamUrl.includes('.m3u8') && !finalStreamUrl.includes('.mp4')) {
+                        finalStreamUrl += '.m3u8';
+                        }
+
+                    hls.loadSource(finalStreamUrl);
+                    hls.attachMedia(video);
+                    
+                    hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                        const availableQualities = hls.levels.map((l) => l.height);
+                        availableQualities.unshift(0); 
+
+                        plyrOptions.quality = {
+                            default: 0, 
+                            options: availableQualities, 
+                            forced: true,
+                            onChange: (newQuality) => { hls.currentLevel = newQuality === 0 ? -1 : hls.levels.findIndex(l => l.height === newQuality); }
+                        };
+                        plyrOptions.i18n = { qualityLabel: { 0: 'Auto' } };
+                        
+                        new Plyr(video, plyrOptions);
+                        document.getElementById('loader').style.display = 'none';
+                        video.play().catch(e => console.log("Autoplay blocked."));
+                    });
+
+                    hls.on(Hls.Events.ERROR, function (event, data) {
+                        if (data.fatal) {
+                            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                                // If the appended .m3u8 fails, fallback to the raw URL
+                                if (finalStreamUrl !== mediaUrl) {
+                                    finalStreamUrl = mediaUrl;
+                                    hls.loadSource(mediaUrl);
+                                } else {
+                                    hls.startLoad();
+                                }
+                            }
+                            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+                            else { hls.destroy(); updateStatus("Fatal Stream Error.", true); }
+                        }
+                    });
+                } 
+                // 3. Fallback for iOS Safari Native HLS
+                else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = mediaUrl.includes('.m3u8') ? mediaUrl : mediaUrl + '.m3u8';
+                    new Plyr(video, plyrOptions);
+                    document.getElementById('loader').style.display = 'none';
+                    video.play().catch(e => {});
+                } else {
+                    video.src = mediaUrl;
+                    new Plyr(video, plyrOptions);
+                    document.getElementById('loader').style.display = 'none';
+                }
+            } catch (e) {
+                updateStatus(e.message, true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPlayer);
+
+        // Security Scripts
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && ['I','i','J','j','C','c'].includes(e.key)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && ['U','u'].includes(e.key)) { e.preventDefault(); return false; }
+        });
+    </script>
+</body>
+</html>

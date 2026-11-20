@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey by Utkarsh Yadav</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* === BASE RESET & VARIABLES === */
+        :root {
+            --primary: #00f0ff;
+            --secondary: #ff003c;
+            --bg-color: #050505;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* === ENTRY SCREEN (To bypass audio autoplay block) === */
+        #entry-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 1s ease-out, visibility 1s;
+        }
+        .enter-text {
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--primary);
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* === BACKGROUND & ANIMATIONS === */
+        .background-fx {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a0033 0%, #000000 100%);
+        }
+        .emoji {
+            position: absolute;
+            bottom: -50px;
+            font-size: 24px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        /* === MAIN CONTENT (GLASSMORPHISM) === */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.2);
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .main-container.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* === TYPOGRAPHY === */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 10px 20px rgba(0,0,0,0.5);
+        }
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        /* === DOWNLOAD BUTTON === */
+        .download-btn {
+            display: inline-block;
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(90deg, var(--secondary), var(--primary), var(--secondary));
+            background-size: 200% auto;
+            border-radius: 50px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+            transition: 0.5s;
+            animation: gradient-shift 3s infinite linear;
+            position: relative;
+            overflow: hidden;
+        }
+        .download-btn:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 240, 255, 0.8);
+        }
+
+        /* === STEPS SECTION === */
+        .steps-container {
+            margin-top: 50px;
+            text-align: left;
+            background: rgba(0,0,0,0.4);
+            padding: 30px;
+            border-radius: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        .steps-container h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+        .step-num {
+            background: var(--secondary);
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px var(--secondary);
+        }
+        .highlight {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* === KEYFRAMES === */
+        @keyframes pulse-glow {
+            0%, 100% { text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary); }
+            50% { text-shadow: 0 0 30px var(--primary), 0 0 50px var(--primary); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            .main-container { padding: 30px 20px; }
+            .download-btn { padding: 15px 30px; font-size: 1.2rem; }
+            .enter-text { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Music (Hidden) -->
+    <!-- Swap the src link below with your own beat if you want! -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Background Effects Container -->
+    <div class="background-fx" id="fx-container"></div>
+
+    <!-- Entry Screen -->
+    <div id="entry-screen">
+        <div class="enter-text">Click to Start Journey</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container" id="main-ui">
+        <h1>START YOUR JOURNEY FROM HERE</h1>
+        <h2>— UTKARSH YADAV —</h2>
+
+        <a href="https://utkarsh.studyparcham.in/Testbook_Web_Updated_30_August.apk" class="download-btn">Download APK</a>
+
+        <div class="steps-container">
+            <h3>How to Begin:</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div>First, <strong>download</strong> the APK using the button above and <span class="highlight">install</span> it on your device.</div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div>Open the application and click on <span class="highlight">Server 1</span>.</div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div>Open the APK again, <strong>select your exam</strong>, and start your study journey!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === INTERACTION & AUDIO LOGIC ===
+        const entryScreen = document.getElementById('entry-screen');
+        const mainUI = document.getElementById('main-ui');
+        const bgMusic = document.getElementById('bg-music');
+        const fxContainer = document.getElementById('fx-container');
+
+        // Wait for user to click so we can legally play audio
+        entryScreen.addEventListener('click', () => {
+            // Fade out entry screen
+            entryScreen.style.opacity = '0';
+            setTimeout(() => {
+                entryScreen.style.visibility = 'hidden';
+            }, 1000);
+
+            // Play music
+            bgMusic.volume = 0.6;
+            bgMusic.play().catch(e => console.log("Audio play failed:", e));
+
+            // Animate Main UI in
+            setTimeout(() => {
+                mainUI.classList.add('active');
+                generateEmojis(); // Start the massive emoji generation
+            }, 500);
+        });
+
+        // === MASSIVE DYNAMIC EMOJI GENERATOR ===
+        // This script generates hundreds of animated elements to create a massive visual effect
+        const emojis = ['🔥', '🚀', '⚡', '💥', '📚', '🎯', '✨', '🎧', '💻'];
+        const maxEmojis = 40; // Keeps performance smooth while looking massive
+
+        function generateEmojis() {
+            setInterval(() => {
+                if(fxContainer.childElementCount < maxEmojis) {
+                    const emojiEl = document.createElement('div');
+                    emojiEl.classList.add('emoji');
+                    
+                    // Randomize emoji character
+                    emojiEl.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    
+                    // Randomize position, size, and animation speed
+                    const startPos = Math.random() * 100; // 0 to 100vw
+                    const duration = Math.random() * 5 + 4; // 4s to 9s
+                    const size = Math.random() * 30 + 15; // 15px to 45px
+                    const delay = Math.random() * 2;
+                    
+                    emojiEl.style.left = startPos + 'vw';
+                    emojiEl.style.fontSize = size + 'px';
+                    emojiEl.style.animationDuration = duration + 's';
+                    emojiEl.style.animationDelay = delay + 's';
+                    
+                    fxContainer.appendChild(emojiEl);
+
+                    // Remove element after it floats up to save memory
+                    setTimeout(() => {
+                        emojiEl.remove();
+                    }, (duration + delay) * 1000);
+                }
+            }, 300); // Spawns a new emoji every 300ms
+        }
+
+        // Add 3D tilt effect to the main container based on mouse movement
+        document.addEventListener('mousemove', (e) => {
+            if(!mainUI.classList.contains('active')) return;
+            
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            
+            mainUI.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+        
+        // Reset tilt on mouse leave
+        document.addEventListener('mouseleave', () => {
+            mainUI.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+    </script>
+</body>
+</html>

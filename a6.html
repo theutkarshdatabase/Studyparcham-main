@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyParcham — Sapno ki Udaan</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Instrument Serif', 'serif'],
+          },
+          colors: {
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            card: 'hsl(var(--card))',
+            'card-foreground': 'hsl(var(--card-foreground))',
+            primary: 'hsl(var(--primary))',
+            'primary-foreground': 'hsl(var(--primary-foreground))',
+            secondary: 'hsl(var(--secondary))',
+            'secondary-foreground': 'hsl(var(--secondary-foreground))',
+            muted: 'hsl(var(--muted))',
+            'muted-foreground': 'hsl(var(--muted-foreground))',
+            accent: 'hsl(var(--accent))',
+            'accent-foreground': 'hsl(var(--accent-foreground))',
+            border: 'hsl(var(--border))',
+            input: 'hsl(var(--input))',
+            ring: 'hsl(var(--ring))',
+            'hero-subtitle': 'hsl(var(--hero-subtitle))',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Design System CSS -->
+  <style>
+    :root {
+      --background: 0 0% 0%;
+      --foreground: 0 0% 100%;
+      --card: 0 0% 5%;
+      --card-foreground: 0 0% 100%;
+      --primary: 0 0% 100%;
+      --primary-foreground: 0 0% 0%;
+      --secondary: 0 0% 12%;
+      --secondary-foreground: 0 0% 85%;
+      --muted: 0 0% 15%;
+      --muted-foreground: 0 0% 65%;
+      --accent: 170 15% 45%;
+      --accent-foreground: 0 0% 100%;
+      --border: 0 0% 20%;
+      --input: 0 0% 18%;
+      --ring: 0 0% 40%;
+      --hero-subtitle: 210 17% 95%;
+    }
+
+    body {
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+        rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+        rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Hide scrollbar for clean aesthetic */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: hsl(var(--background));
+    }
+    ::-webkit-scrollbar-thumb {
+      background: hsl(var(--muted));
+      border-radius: 4px;
+    }
+  </style>
+
+  <!-- Import Maps & Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+        "react-dom": "https://esm.sh/react-dom@18.3.1",
+        "framer-motion": "https://esm.sh/framer-motion@10.16.4?deps=react@18.3.1,react-dom@18.3.1",
+        "lucide-react": "https://esm.sh/lucide-react@0.294.0?deps=react@18.3.1",
+        "hls.js": "https://esm.sh/hls.js@1.4.12"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    import React, { useEffect, useRef } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { motion, useScroll, useTransform } from 'framer-motion';
+    import { Instagram, Linkedin, Twitter } from 'lucide-react';
+    import Hls from 'hls.js';
+
+    // Reusable Animation Helper
+    const fadeUp = (delay) => ({
+      initial: { opacity: 0, y: 20 },
+      whileInView: { opacity: 1, y: 0 },
+      viewport: { once: true, margin: "-100px" },
+      transition: { duration: 0.6, delay, ease: "easeOut" },
+    });
+
+    // Sub-components
+    const Navbar = () => (
+      <nav className="fixed top-0 w-full z-50 px-6 md:px-16 py-4 bg-transparent backdrop-blur-sm">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="relative flex items-center justify-center w-7 h-7 rounded-full border-2 border-foreground/60">
+              <div className="w-3 h-3 rounded-full border border-foreground/60"></div>
+            </div>
+            <span className="font-bold text-lg tracking-tight">StudyParcham</span>
+          </div>
+
+          <div className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+            <a href="https://studyparcham.in/contact" className="hover:text-foreground transition-colors duration-200">Contact</a>
+            <span className="text-muted">•</span>
+            <a href="https://studyparcham.in/privacy-policy" className="hover:text-foreground transition-colors duration-200">Privacy Policy</a>
+            <span className="text-muted">•</span>
+            <a href="https://studyparcham.in/disclaimer" className="hover:text-foreground transition-colors duration-200">Disclaimer</a>
+            <span className="text-muted">•</span>
+            <a href="https://studyparcham.in/appearance" className="text-yellow-400 hover:text-yellow-300 font-medium transition-colors duration-200">✦ Change Appearance</a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a href="#portals" className="liquid-glass px-5 py-2 rounded-full text-foreground text-sm font-medium hover:bg-white/10 transition-colors">
+              Portals
+            </a>
+          </div>
+        </div>
+      </nav>
+    );
+
+    const Hero = () => (
+      <section className="relative w-full h-screen flex flex-col items-center justify-center">
+        <video 
+          className="absolute inset-0 w-full h-full object-cover z-0 opacity-60"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260325_120549_0cd82c36-56b3-4dd9-b190-069cfc3a623f.mp4"
+          autoPlay loop muted playsInline
+        />
+        <div className="absolute bottom-0 w-full h-64 bg-gradient-to-t from-background to-transparent z-0"></div>
+
+        <div className="relative z-10 flex flex-col items-center text-center pt-28 md:pt-32 px-6">
+          <motion.div {...fadeUp(0)} className="flex items-center gap-4 mb-8">
+            <span className="text-muted-foreground text-sm font-medium tracking-widest uppercase">Class 10 Board Prep & Beyond</span>
+          </motion.div>
+
+          <motion.h1 {...fadeUp(0.1)} className="text-5xl md:text-7xl lg:text-8xl font-medium tracking-[-2px] mb-6">
+            Sapno ki <span className="font-serif italic font-normal">Udaan</span>
+          </motion.h1>
+
+          <motion.p {...fadeUp(0.2)} className="text-lg text-hero-subtitle max-w-2xl mb-12">
+            Sapno ki Udaan Studyparcham ke sath. Your unified hub for free, high-quality educational resources, textbooks, and strategic study materials.
+          </motion.p>
+
+          <motion.div {...fadeUp(0.3)}>
+            <a href="#portals">
+              <motion.button 
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.98 }}
+                className="bg-foreground text-background font-bold rounded-full px-10 py-4 text-sm shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+              >
+                EXPLORE PORTALS
+              </motion.button>
+            </a>
+          </motion.div>
+        </div>
+      </section>
+    );
+
+    const PortalsSection = () => {
+      const cards = [
+        { title: "PW", desc: "Access premier study materials for your board exam preparation.", image: "https://i.ibb.co/JRm7BVV3/file-00000000e590820b902af6a255a06b59.png", url: "https://pw.studyparcham.in" },
+        { title: "Missionjeet", desc: "Focused strategies and resources to conquer your academic goals.", image: "https://i.ibb.co/8np6jb60/mj-final-logo.png", url: "https://studyparcham.in/mj" },
+        { title: "Nexttoppers Parcham", desc: "Elevate your learning with top-tier notes and expert guidance.", image: "https://i.ibb.co/dJbZq97B/2671188-1-logo.jpg", url: "https://studyparcham.in/nt" },
+        { title: "Bookparcham", desc: "Your ultimate digital library for all essential textbooks.", image: "https://i.ibb.co/cKvkCpdJ/file-0000000023448211b312a3a342c8ff75.png", url: "https://books.studyparcham.in" },
+      ];
+
+      return (
+        <section id="portals" className="pt-32 md:pt-40 pb-6 md:pb-9 px-6 max-w-7xl mx-auto text-center">
+          <motion.h2 {...fadeUp(0)} className="text-5xl md:text-6xl lg:text-7xl font-medium tracking-[-2px] mb-6">
+            Our Educational <span className="font-serif italic">Portals</span>
+          </motion.h2>
+          
+          <motion.p {...fadeUp(0.1)} className="text-muted-foreground text-lg max-w-2xl mx-auto mb-20">
+            Everything you need for academic excellence. Select a portal below to access customized resources, from detailed notes to a complete digital library.
+          </motion.p>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6 mb-20">
+            {cards.map((card, i) => (
+              <a key={i} href={card.url} className="group flex flex-col items-center cursor-pointer">
+                <motion.div {...fadeUp(0.2 + (i * 0.1))} className="flex flex-col items-center w-full">
+                  <div className="liquid-glass w-full aspect-square rounded-3xl mb-6 flex items-center justify-center p-8 transition-all duration-300 group-hover:bg-white/10 group-hover:scale-[1.02]">
+                    <img src={card.image} alt={card.title} className="w-full h-full object-contain rounded-xl drop-shadow-2xl" />
+                  </div>
+                  <h3 className="font-semibold text-xl mb-2 text-foreground group-hover:text-yellow-400 transition-colors">{card.title}</h3>
+                  <p className="text-muted-foreground text-sm max-w-[250px] leading-relaxed">{card.desc}</p>
+                </motion.div>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    };
+
+    const WordReveal = ({ text, className, highlights = [] }) => {
+      const containerRef = useRef(null);
+      const { scrollYProgress } = useScroll({
+        target: containerRef,
+        offset: ["start 80%", "end 50%"]
+      });
+
+      const words = text.split(" ");
+      
+      return (
+        <div ref={containerRef} className={`flex flex-wrap justify-center ${className}`}>
+          {words.map((word, i) => {
+            const start = i / words.length;
+            const end = (i + 1) / words.length;
+            const opacity = useTransform(scrollYProgress, [start, end], [0.15, 1]);
+            const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            const isHighlight = highlights.includes(cleanWord);
+            
+            return (
+              <motion.span 
+                key={i} 
+                style={{ opacity }} 
+                className={`mr-2 mb-2 md:mr-3 md:mb-3 transition-colors duration-300 ${isHighlight ? 'text-foreground' : 'text-hero-subtitle'}`}
+              >
+                {word}
+              </motion.span>
+            );
+          })}
+        </div>
+      );
+    };
+
+    const Mission = () => (
+      <section className="pt-10 pb-32 md:pb-44 px-6 max-w-5xl mx-auto flex flex-col items-center">
+        <motion.div {...fadeUp(0)} className="w-full max-w-[800px] aspect-square rounded-3xl overflow-hidden mb-24 relative liquid-glass">
+          <video 
+            className="w-full h-full object-cover"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260325_132944_a0d124bb-eaa1-4082-aa30-2310efb42b4b.mp4"
+            autoPlay loop muted playsInline
+          />
+        </motion.div>
+
+        <div className="text-center max-w-4xl mx-auto">
+          <WordReveal 
+            text="Sapno ki Udaan Studyparcham ke sath. We curate the best free resources to power your academic journey from start to finish." 
+            className="text-2xl md:text-4xl lg:text-5xl font-medium tracking-[-1px]"
+            highlights={['sapno', 'ki', 'udaan', 'studyparcham']}
+          />
+          
+          <WordReveal 
+            text="A unified platform where study materials, strategic guidance, and textbook libraries flow together — built by students, for students." 
+            className="text-xl md:text-2xl lg:text-3xl font-medium mt-10"
+            highlights={[]}
+          />
+        </div>
+      </section>
+    );
+
+    const Solution = () => {
+      const features = [
+        { title: "Unified Portals", desc: "Access PW, Missionjeet, and Nexttoppers Parcham seamlessly from one place." },
+        { title: "Digital Library", desc: "Bookparcham provides a complete, easy-to-navigate database of textbooks." },
+        { title: "100% Free", desc: "High-quality educational tools without the paywalls, dedicated to your growth." },
+        { title: "Exam Focused", desc: "Structured to help you ace your board exams and ditch the grindwork." }
+      ];
+
+      return (
+        <section className="py-32 md:py-44 px-6 border-t border-border/30 max-w-7xl mx-auto">
+          <div className="flex flex-col items-center text-center mb-16">
+            <motion.span {...fadeUp(0)} className="text-xs tracking-[3px] uppercase text-muted-foreground mb-6">
+              THE ADVANTAGE
+            </motion.span>
+            <motion.h2 {...fadeUp(0.1)} className="text-4xl md:text-6xl font-medium tracking-[-1px]">
+              The platform for <span className="font-serif italic">academic</span> success
+            </motion.h2>
+          </div>
+
+          <motion.div {...fadeUp(0.2)} className="w-full aspect-[3/1] rounded-2xl overflow-hidden mb-20 relative border border-border/50">
+            <video 
+              className="w-full h-full object-cover"
+              src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260325_125119_8e5ae31c-0021-4396-bc08-f7aebeb877a2.mp4"
+              autoPlay loop muted playsInline
+            />
+          </motion.div>
+
+          <div className="grid md:grid-cols-4 gap-8">
+            {features.map((feat, i) => (
+              <motion.div key={i} {...fadeUp(0.3 + (i * 0.1))} className="flex flex-col">
+                <h3 className="font-semibold text-base mb-2">{feat.title}</h3>
+                <p className="text-muted-foreground text-sm">{feat.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      );
+    };
+
+    const CTA = () => {
+      const videoRef = useRef(null);
+
+      useEffect(() => {
+        const videoSrc = "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8";
+        const video = videoRef.current;
+
+        if (Hls.isSupported() && video) {
+          const hls = new Hls();
+          hls.loadSource(videoSrc);
+          hls.attachMedia(video);
+        } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = videoSrc;
+        }
+      }, []);
+
+      return (
+        <section className="relative py-32 md:py-44 border-t border-border/30 overflow-hidden min-h-[70vh] flex flex-col items-center justify-center">
+          <video 
+            ref={videoRef}
+            className="absolute inset-0 w-full h-full object-cover z-0"
+            autoPlay loop muted playsInline
+          />
+          <div className="absolute inset-0 bg-background/45 z-[1] backdrop-blur-[2px]"></div>
+
+          <div className="relative z-10 flex flex-col items-center text-center px-6">
+            <motion.div {...fadeUp(0)} className="mb-8 relative flex items-center justify-center w-10 h-10 rounded-full border-2 border-foreground/80">
+              <div className="w-5 h-5 rounded-full border border-foreground/80"></div>
+            </motion.div>
+            
+            <motion.h2 {...fadeUp(0.1)} className="text-5xl md:text-7xl font-serif italic mb-6">
+              Start Studying Today
+            </motion.h2>
+            
+            <motion.p {...fadeUp(0.2)} className="text-muted-foreground text-lg mb-10 max-w-md">
+              Sapno ki Udaan Studyparcham ke sath. Join thousands of students elevating their preparation.
+            </motion.p>
+
+            <motion.div {...fadeUp(0.3)} className="flex flex-col sm:flex-row items-center gap-4">
+              <a href="https://studyparcham.in/contact" className="bg-foreground text-background font-medium rounded-lg px-8 py-3.5 hover:scale-105 transition-transform w-full sm:w-auto text-center">
+                Contact us
+              </a>
+              <a href="https://studyparcham.in/appearance" className="liquid-glass text-foreground font-medium rounded-lg px-8 py-3.5 hover:bg-white/5 transition-colors w-full sm:w-auto text-center">
+                Change appearance
+              </a>
+            </motion.div>
+          </div>
+        </section>
+      );
+    };
+
+    const Footer = () => (
+      <footer className="py-12 px-6 md:px-16 border-t border-border/20 flex flex-col md:flex-row items-center justify-between gap-6">
+        <p className="text-muted-foreground text-sm font-medium">
+          © 2026 StudyParcham. Sapno ki Udaan.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+          <a href="https://studyparcham.in/contact" className="hover:text-foreground transition-colors">Contact</a>
+          <a href="https://studyparcham.in/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</a>
+          <a href="https://studyparcham.in/disclaimer" className="hover:text-foreground transition-colors">Disclaimer</a>
+          <a href="https://studyparcham.in/appearance" className="hover:text-yellow-400 transition-colors">Change Appearance</a>
+        </div>
+      </footer>
+    );
+
+    const App = () => {
+      return (
+        <div className="min-h-screen bg-background text-foreground selection:bg-foreground selection:text-background">
+          <Navbar />
+          <main>
+            <Hero />
+            <PortalsSection />
+            <Mission />
+            <Solution />
+            <CTA />
+          </main>
+          <Footer />
+        </div>
+      );
+    };
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

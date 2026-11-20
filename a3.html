@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyParcham - Sapno ki Udaan</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+            margin: 0;
+            overflow: hidden; /* No scrolling */
+        }
+
+        /* Liquid Glass Effect */
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.01);
+            background-blend-mode: luminosity;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: none;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        .liquid-glass:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.4px;
+            background: linear-gradient(180deg, 
+                rgba(255,255,255,0.45) 0%, 
+                rgba(255,255,255,0.15) 20%, 
+                rgba(255,255,255,0) 40%, 
+                rgba(255,255,255,0) 60%, 
+                rgba(255,255,255,0.15) 80%, 
+                rgba(255,255,255,0.45) 100%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Blur Fade Up Animation */
+        @keyframes blurFadeUp {
+            from { 
+                opacity: 0; 
+                filter: blur(20px); 
+                transform: translateY(40px); 
+            }
+            to { 
+                opacity: 1; 
+                filter: blur(0); 
+                transform: translateY(0); 
+            }
+        }
+
+        .animate-blur-fade-up {
+            opacity: 0;
+            animation: blurFadeUp 1s ease-out forwards;
+        }
+
+        /* Bottom Blur Overlay Mask */
+        .bottom-blur-mask {
+            mask-image: linear-gradient(to top, black 0%, transparent 45%);
+            -webkit-mask-image: linear-gradient(to top, black 0%, transparent 45%);
+        }
+    </style>
+</head>
+<body>
+    <div id="root" class="w-screen h-screen"></div>
+
+    <!-- Babel for in-browser JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- React Application -->
+    <script type="text/babel" data-type="module">
+        import React, { useState } from 'https://esm.sh/react@18.3.1';
+        import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
+        import { 
+            Search, User, Menu, X, Star, 
+            Clock, Calendar, Play, ChevronLeft, ChevronRight 
+        } from 'https://esm.sh/lucide-react@0.365.0';
+
+        function CinematicHero() {
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [isPortalMenuOpen, setIsPortalMenuOpen] = useState(false);
+
+            const navLinks = [
+                { name: 'Contact', url: 'https://studyparcham.in/contact' },
+                { name: 'Privacy Policy', url: 'https://studyparcham.in/privacy-policy' },
+                { name: 'Disclaimer', url: 'https://studyparcham.in/disclaimer' }
+            ];
+
+            return (
+                <div className="relative w-full h-full overflow-hidden text-white flex flex-col">
+                    
+                    {/* Background Video */}
+                    <video
+                        className="absolute inset-0 w-full h-full object-cover z-0"
+                        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260406_094145_4a271a6c-3869-4f1c-8aa7-aeb0cb227994.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                    />
+
+                    {/* Bottom Blur Overlay (z-1) */}
+                    <div className="absolute inset-0 z-[1] pointer-events-none backdrop-blur-xl bottom-blur-mask" />
+
+                    {/* Fullscreen Portal Menu Overlay (z-[100]) */}
+                    <div className={`fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl transition-all duration-500 flex flex-col items-center justify-center ${isPortalMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+                        <button 
+                            onClick={() => setIsPortalMenuOpen(false)} 
+                            className="absolute top-8 right-6 md:right-10 w-12 h-12 flex items-center justify-center bg-white/10 rounded-full text-white hover:bg-white/20 transition-colors"
+                        >
+                            <X size={24} />
+                        </button>
+                        
+                        <div className="flex flex-col md:flex-row gap-12 md:gap-24 text-center md:text-left">
+                            <div className="flex flex-col gap-6">
+                                <h2 className="text-white/50 text-sm font-semibold tracking-widest uppercase mb-2">Our Portals</h2>
+                                <a href="https://pw.studyparcham.in" className="text-3xl md:text-5xl font-medium text-white hover:text-gray-300 transition-colors">PW</a>
+                                <a href="https://studyparcham.in/nt" className="text-3xl md:text-5xl font-medium text-white hover:text-gray-300 transition-colors">Nexttoppers Parcham</a>
+                                <a href="https://studyparcham.in/mj" className="text-3xl md:text-5xl font-medium text-white hover:text-gray-300 transition-colors">Missionjeet</a>
+                                <a href="https://books.studyparcham.in" className="text-3xl md:text-5xl font-medium text-white hover:text-gray-300 transition-colors">Bookparcham</a>
+                            </div>
+                            
+                            <div className="flex flex-col gap-6">
+                                <h2 className="text-white/50 text-sm font-semibold tracking-widest uppercase mb-2 mt-8 md:mt-0">Information</h2>
+                                <a href="https://studyparcham.in/contact" className="text-xl md:text-3xl font-medium text-white hover:text-gray-300 transition-colors">Contact</a>
+                                <a href="https://studyparcham.in/privacy-policy" className="text-xl md:text-3xl font-medium text-white hover:text-gray-300 transition-colors">Privacy Policy</a>
+                                <a href="https://studyparcham.in/disclaimer" className="text-xl md:text-3xl font-medium text-white hover:text-gray-300 transition-colors">Disclaimer</a>
+                                <div className="mt-4">
+                                   <a href="https://studyparcham.in/appearance" className="inline-block px-6 py-3 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-lg font-medium hover:bg-yellow-400/20 transition-colors shadow-[0_0_15px_rgba(250,204,21,0.2)]">✦ Change Appearance</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Navbar (z-50) */}
+                    <nav className="relative z-50 flex items-center justify-between px-4 sm:px-6 md:px-12 py-4 md:py-6">
+                        {/* Left: Logo */}
+                        <div 
+                            className="h-8 md:h-10 flex items-center animate-blur-fade-up font-bold tracking-[0.1em] text-lg sm:text-xl uppercase" 
+                            style={{ animationDelay: '0ms' }}
+                        >
+                            STUDYPARCHAM
+                        </div>
+
+                        {/* Center: Desktop Links */}
+                        <div className="hidden lg:flex items-center gap-8">
+                            {navLinks.map((item, i) => (
+                                <a
+                                    key={item.name}
+                                    href={item.url}
+                                    className="text-sm font-medium hover:text-gray-300 transition-colors animate-blur-fade-up"
+                                    style={{ animationDelay: `${100 + i * 50}ms` }}
+                                >
+                                    {item.name}
+                                </a>
+                            ))}
+                        </div>
+
+                        {/* Right: Actions */}
+                        <div className="flex items-center gap-3">
+                            {/* Explore Portals Button (sm+) */}
+                            <button
+                                onClick={() => setIsPortalMenuOpen(true)}
+                                className="hidden sm:flex items-center gap-2 px-6 py-2 rounded-full bg-white text-black hover:bg-gray-200 transition-colors animate-blur-fade-up cursor-pointer"
+                                style={{ animationDelay: '350ms' }}
+                            >
+                                <span className="text-sm font-semibold">Explore Portals</span>
+                            </button>
+
+                            {/* Mobile Hamburger Menu (below lg) */}
+                            <button
+                                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                                className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full liquid-glass animate-blur-fade-up relative overflow-hidden cursor-pointer"
+                                style={{ animationDelay: '350ms' }}
+                            >
+                                <div className={`absolute transition-all duration-500 ease-out ${isMobileMenuOpen ? 'rotate-180 opacity-0 scale-50' : 'rotate-0 opacity-100 scale-100'}`}>
+                                    <Menu size={18} strokeWidth={2.5} />
+                                </div>
+                                <div className={`absolute transition-all duration-500 ease-out ${isMobileMenuOpen ? 'rotate-0 opacity-100 scale-100' : '-rotate-180 opacity-0 scale-50'}`}>
+                                    <X size={18} strokeWidth={2.5} />
+                                </div>
+                            </button>
+                        </div>
+                    </nav>
+
+                    {/* Mobile Menu Dropdown (z-40) */}
+                    <div
+                        className={`absolute top-[72px] left-4 right-4 z-40 lg:hidden bg-gray-900/95 backdrop-blur-lg border-t border-b border-gray-800 rounded-2xl shadow-2xl transition-all duration-500 ease-out ${
+                            isMobileMenuOpen ? 'translate-y-0 opacity-100 pointer-events-auto' : '-translate-y-4 opacity-0 pointer-events-none'
+                        }`}
+                    >
+                        <div className="flex flex-col p-4 gap-1">
+                            {navLinks.map((item, i) => (
+                                <a
+                                    key={item.name}
+                                    href={item.url}
+                                    className="py-3 px-3 rounded-lg text-sm font-medium hover:bg-gray-800/50 transition-colors"
+                                    style={{
+                                        transitionDelay: isMobileMenuOpen ? `${i * 50}ms` : '0ms',
+                                        transform: isMobileMenuOpen ? 'translateX(0)' : 'translateX(-16px)',
+                                        opacity: isMobileMenuOpen ? 1 : 0,
+                                        transitionProperty: 'transform, opacity, background-color',
+                                        transitionDuration: '400ms'
+                                    }}
+                                >
+                                    {item.name}
+                                </a>
+                            ))}
+
+                            {/* Fallback buttons for very small screens (below sm) */}
+                            <div className="sm:hidden mt-3 pt-4 border-t border-gray-800 flex gap-3">
+                                <button 
+                                    onClick={() => { setIsMobileMenuOpen(false); setIsPortalMenuOpen(true); }}
+                                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full bg-white text-black font-semibold"
+                                >
+                                    <span className="text-sm">Explore Portals</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Hero Content (z-10, bottom aligned) */}
+                    <main className="flex-1 flex flex-col justify-end px-4 sm:px-6 md:px-12 pb-8 md:pb-16 z-10 relative">
+                        <div className="flex flex-col md:flex-row md:items-end gap-8 w-full">
+                            
+                            {/* Left Side Info */}
+                            <div className="flex-1">
+                                {/* Metadata Row */}
+                                <div 
+                                    className="flex flex-wrap items-center gap-3 sm:gap-6 mb-6 md:mb-8 text-xs sm:text-sm animate-blur-fade-up"
+                                    style={{ animationDelay: '300ms' }}
+                                >
+                                    <div className="flex items-center gap-2 font-medium">
+                                        <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-white text-white" />
+                                        100% Free Resources
+                                    </div>
+                                    <div className="flex items-center gap-2 text-gray-300">
+                                        <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
+                                        24/7 Access
+                                    </div>
+                                    <div className="flex items-center gap-2 text-gray-300">
+                                        <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
+                                        Class 10 Prep
+                                    </div>
+                                </div>
+
+                                {/* Title */}
+                                <h1 
+                                    className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal tracking-[-0.04em] mb-4 md:mb-6 animate-blur-fade-up leading-tight"
+                                    style={{ animationDelay: '400ms' }}
+                                >
+                                    Sapno ki Udaan.<br className="hidden sm:block md:hidden"/> StudyParcham ke sath.
+                                </h1>
+
+                                {/* Description */}
+                                <p 
+                                    className="text-base sm:text-lg md:text-xl text-gray-400 mb-6 md:mb-12 max-w-2xl animate-blur-fade-up leading-relaxed"
+                                    style={{ animationDelay: '500ms' }}
+                                >
+                                    Your unified educational hub. Access premier study materials, ace your board exams, and build your foundation—all in one place.
+                                </p>
+
+                                {/* CTAs */}
+                                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                                    <button 
+                                        onClick={() => setIsPortalMenuOpen(true)}
+                                        className="flex items-center gap-2 bg-white text-black rounded-full font-bold px-6 sm:px-8 py-2.5 sm:py-3 hover:bg-gray-200 transition-colors animate-blur-fade-up cursor-pointer shadow-lg"
+                                        style={{ animationDelay: '600ms' }}
+                                    >
+                                        <Menu className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
+                                        Explore Portals
+                                    </button>
+                                    <a 
+                                        href="https://studyparcham.in/appearance"
+                                        className="rounded-full font-medium liquid-glass px-6 sm:px-8 py-2.5 sm:py-3 animate-blur-fade-up cursor-pointer text-yellow-300 border border-yellow-400/20 hover:bg-yellow-400/10"
+                                        style={{ animationDelay: '700ms' }}
+                                    >
+                                        ✦ Change Appearance
+                                    </a>
+                                </div>
+                            </div>
+
+                            {/* Right Side Navigation Arrows */}
+                            <div className="flex flex-row items-center justify-start md:justify-end gap-3 sm:gap-4 md:w-auto w-full">
+                                <button 
+                                    className="flex items-center justify-center rounded-full liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 animate-blur-fade-up cursor-pointer"
+                                    style={{ animationDelay: '800ms' }}
+                                >
+                                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
+                                </button>
+                                <button 
+                                    className="flex items-center justify-center rounded-full liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 animate-blur-fade-up cursor-pointer"
+                                    style={{ animationDelay: '900ms' }}
+                                >
+                                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
+                                </button>
+                            </div>
+
+                        </div>
+                    </main>
+
+                </div>
+            );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<CinematicHero />);
+    </script>
+</body>
+</html>

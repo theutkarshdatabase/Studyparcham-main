@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>PW | Player Maintenance</title>
+    
+    <link rel="icon" href="https://i.ibb.co/0pBxmrvs/60168-removebg-preview-3.png" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .maintenance-container {
+            text-align: center;
+            background: #1e293b;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+            max-width: 400px;
+            width: 90%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .icon-box {
+            width: 70px;
+            height: 70px;
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px;
+            border: 2px solid rgba(245, 158, 11, 0.3);
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #f8fafc;
+        }
+
+        p {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(59, 130, 246, 0.2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .redirect-text {
+            font-size: 0.85rem;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="maintenance-container">
+        <div class="icon-box">
+            <i class="fas fa-tools"></i>
+        </div>
+        <h2> Loading External player......</h2>
+        <p>We are currently upgrading our video servers for a better experience. You are being securely redirected to our backup streaming platform to continue your class.</p>
+        
+        <div class="loader"></div>
+        <div class="redirect-text">Redirecting you securely...</div>
+    </div>
+
+    <script>
+        // 1. Extract the parameters passed from index.html
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = urlParams.get('videoId') || urlParams.get('vId') || '';
+        const schId = urlParams.get('schId') || videoId;
+        const batchId = urlParams.get('batchId') || '';
+        const subjectId = urlParams.get('subjectId') || '';
+        const liveId = urlParams.get('liveId') || '';
+      const tagId = urlParams.get('tagId') || '';
+      
+        // 2. Safely encode the parameters to prevent URL breaking
+        const ep = encodeURIComponent;
+
+        // 3. Construct the exact redirect URL requested
+        const targetUrl = `https://vidcloud.eu.org/play.php?batch_id=${ep(batchId)}&subject_id=${ep(subjectId)}&topic_id=${ep(tagId)}&video_id=${ep(liveId)}&video_type=live`;
+
+        // 4. Redirect after a short delay so they can read the message
+        setTimeout(() => {
+            if (batchId && schId) {
+                window.location.replace(targetUrl);
+            } else {
+                document.querySelector('.redirect-text').innerText = "Error: Missing Batch or Schedule ID.";
+                document.querySelector('.redirect-text').style.color = "#ef4444";
+                document.querySelector('.loader').style.display = "none";
+            }
+        }, 500); // 3-second delay
+    </script>
+
+</body>
+</html>

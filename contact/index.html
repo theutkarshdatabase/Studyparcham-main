@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Contact & Support | StudyParcham</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* StudyParcham / PW Theme Variables */
+        :root { 
+            --primary: #5a4bda; 
+            --bg-body: #f3f4f6; 
+            --bg-card: #ffffff; 
+            --border-color: #e5e7eb;
+            --text-dark: #1f2937;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-body); 
+            color: var(--text-dark); 
+            margin: 0; 
+            padding-bottom: 40px;
+        }
+        
+        /* Breadcrumb styling to match your snippet */
+        .breadcrumb-pw { 
+            background: var(--bg-card); 
+            padding: 15px 20px; 
+            font-weight: 700; 
+            font-size: 1.1rem; 
+            border-bottom: 1px solid var(--border-color); 
+            position: sticky; 
+            top: 0; 
+        }
+        
+        .back-btn { 
+            background: transparent; 
+            border: none; 
+            font-size: 1.2rem; 
+            color: var(--text-dark); 
+            cursor: pointer; 
+            margin-right: 15px; 
+            padding: 0;
+            transition: 0.2s;
+        }
+        
+        .back-btn:hover { color: var(--primary); }
+        .tracking-wider { letter-spacing: 0.05em; }
+
+        /* Card Hover Effects */
+        .list-group-item { transition: background-color 0.2s ease; }
+        .list-group-item:hover { background-color: #f8fafc !important; }
+    </style>
+</head>
+<body>
+
+    <!-- YOUR EXACT CONTACT SNIPPET -->
+    <div id="contact-view" class="view-section">
+        <div class="breadcrumb-pw" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05); z-index: 1000;">
+            <div class="d-flex align-items-center">
+                <!-- If this is a standalone page, change nav('home-view') to history.back() -->
+                <button class="back-btn" onclick="nav('home-view')"><i class="fas fa-arrow-left"></i></button>
+                <span>Contact & Support</span>
+            </div>
+        </div>
+
+        <div class="container mt-4" style="max-width: 600px;">
+            
+            <h6 class="fw-bold text-uppercase tracking-wider text-muted mb-3 ps-2" style="font-size: 0.85rem;">Official Channels</h6>
+            <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: var(--bg-card); border: 1px solid var(--border-color) !important; overflow: hidden;">
+                <div class="list-group list-group-flush">
+                    <a href="https://youtube.com/@officialstudyparcham" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center p-3" style="background: transparent; border-color: var(--border-color);">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle me-3" style="width: 45px; height: 45px; background: #fee2e2; color: #e11d48; font-size: 1.3rem;">
+                            <i class="fab fa-youtube"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold" style="color: var(--text-dark);">YouTube</h6>
+                            <small class="text-muted">Subscribe for the latest updates</small>
+                        </div>
+                        <i class="fas fa-external-link-alt text-muted" style="font-size: 0.8rem;"></i>
+                    </a>
+                    
+                    <a href="https://t.me/STUDYPARCHAMOFFICIAL" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center p-3" style="background: transparent; border-color: var(--border-color);">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle me-3" style="width: 45px; height: 45px; background: #e0f2fe; color: #2563eb; font-size: 1.3rem;">
+                            <i class="fab fa-telegram-plane"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold" style="color: var(--text-dark);">Telegram Channel</h6>
+                            <small class="text-muted">Join our official community</small>
+                        </div>
+                        <i class="fas fa-external-link-alt text-muted" style="font-size: 0.8rem;"></i>
+                    </a>
+
+                    <a href="mailto:Studyparcham@gmail.com" class="list-group-item list-group-item-action d-flex align-items-center p-3" style="background: transparent; border-color: transparent;">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle me-3" style="width: 45px; height: 45px; background: #dcfce7; color: #059669; font-size: 1.3rem;">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold" style="color: var(--text-dark);">Email Support</h6>
+                            <small class="text-muted">Studyparcham@gmail.com</small>
+                        </div>
+                        <i class="fas fa-external-link-alt text-muted" style="font-size: 0.8rem;"></i>
+                    </a>
+                </div>
+            </div>
+
+            <h6 class="fw-bold text-uppercase tracking-wider text-muted mb-3 ps-2 mt-4" style="font-size: 0.85rem;">Developer / Owner</h6>
+            <div class="card border-0 shadow-sm rounded-4 mb-5" style="background: var(--bg-card); border: 1px solid var(--border-color) !important; overflow: hidden;">
+                <div class="list-group list-group-flush">
+                    <a href="https://t.me/XspUthu" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center p-3" style="background: transparent; border-color: var(--border-color);">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle me-3" style="width: 45px; height: 45px; background: #f3e8ff; color: #9333ea; font-size: 1.3rem;">
+                            <i class="fab fa-telegram"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold" style="color: var(--text-dark);">Owner Telegram</h6>
+                            <small class="text-muted">Direct message for queries (Owner)</small>
+                        </div>
+                        <i class="fas fa-external-link-alt text-muted" style="font-size: 0.8rem;"></i>
+                    </a>
+                    
+                    <a href="https://www.instagram.com/XspUthu" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center p-3" style="background: transparent; border-color: transparent;">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle me-3" style="width: 45px; height: 45px; background: #fce7f3; color: #be185d; font-size: 1.3rem;">
+                            <i class="fab fa-instagram"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold" style="color: var(--text-dark);">Owner Instagram</h6>
+                            <small class="text-muted">Follow for behind-the-scenes</small>
+                        </div>
+                        <i class="fas fa-external-link-alt text-muted" style="font-size: 0.8rem;"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <!-- END OF CONTACT SNIPPET -->
+
+    <script>
+        // Fallback navigation function if ran as a standalone file
+        function nav(target) {
+            if (target === 'home-view') {
+                window.history.back();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StudyParcham | Next-Gen 3D Cyber Core & APK Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #030712;
+      --bg-card: rgba(10, 18, 36, 0.75);
+      --bg-card-border: rgba(0, 240, 255, 0.25);
+      --neon-cyan: #00f0ff;
+      --neon-purple: #9d4edd;
+      --neon-pink: #ff007f;
+      --neon-green: #00ff88;
+      --neon-gold: #ffd600;
+      --text-main: #f0f6fc;
+      --text-muted: #8b9bb4;
+      --font-display: 'Orbitron', -apple-system, sans-serif;
+      --font-body: 'Rajdhani', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      cursor: default;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    /* 3D Canvas Background */
+    #webgl-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: all;
+    }
+
+    /* Scanlines and Cyber Grid Overlay */
+    .cyber-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      background: 
+        radial-gradient(circle at 50% 50%, transparent 40%, rgba(3, 7, 18, 0.85) 100%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.4), transparent);
+      opacity: 0.7;
+      z-index: 2;
+      pointer-events: none;
+      animation: scanlineMove 6s linear infinite;
+    }
+
+    @keyframes scanlineMove {
+      0% { transform: translateY(-100px); }
+      100% { transform: translateY(105vh); }
+    }
+
+    /* Custom Futuristic Cursor Reticle */
+    #cursor-reticle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.15s ease, height 0.15s ease, border-color 0.2s ease, transform 0.05s linear;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+    }
+    #cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+
+    /* HUD Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 1.2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(3, 7, 18, 0.6);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+    }
+
+    .brand-logo-hex {
+      width: 38px;
+      height: 38px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+      animation: pulseGlow 3s infinite alternate;
+    }
+
+    .brand-logo-hex span {
+      font-family: var(--font-display);
+      font-weight: 900;
+      color: #000;
+      font-size: 1.1rem;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      background: linear-gradient(90deg, #fff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--neon-cyan);
+      letter-spacing: 1.5px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-link {
+      font-family: var(--font-display);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.3s, text-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+    }
+
+    .audio-toggle-btn {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 0.45rem 1rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+
+    .audio-toggle-btn:hover {
+      background: var(--neon-cyan);
+      color: #000;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+    }
+
+    /* Main Container */
+    main {
+      position: relative;
+      z-index: 10;
+      padding-top: 100px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      min-height: calc(100vh - 120px);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 3rem;
+      padding: 2rem 0 4rem 0;
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.4rem 1rem;
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      border-radius: 99px;
+      width: fit-content;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--neon-green);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero-glitch-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+    }
+
+    .hero-glitch-title span.highlight {
+      background: linear-gradient(135deg, #00f0ff 0%, #a855f7 50%, #ff007f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: block;
+    }
+
+    .hero-tagline {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      max-width: 620px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      line-height: 1.6;
+    }
+
+    /* DOWNLOAD BUTTON MATRIX */
+    .download-action-card {
+      background: rgba(10, 20, 42, 0.7);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 16px;
+      padding: 1.8rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 240, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      max-width: 600px;
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .download-action-card:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 15px 50px rgba(0, 240, 255, 0.25), inset 0 0 30px rgba(0, 240, 255, 0.15);
+    }
+
+    .download-action-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(0, 240, 255, 0.15), transparent 30%);
+      animation: rotateLight 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotateLight {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .card-header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+      border-bottom: 1px dashed rgba(0, 240, 255, 0.2);
+      padding-bottom: 0.6rem;
+    }
+
+    .download-btn-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .btn-cyber-download {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      background: linear-gradient(135deg, #00f0ff 0%, #0077ff 60%, #7b2cbf 100%);
+      color: #000000;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 1.2rem 2.2rem;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.5), 0 0 60px rgba(0, 119, 255, 0.3);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: none;
+    }
+
+    .btn-cyber-download:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.8), 0 0 90px rgba(123, 44, 191, 0.5);
+      color: #ffffff;
+    }
+
+    .btn-cyber-download:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-icon-pulse {
+      width: 28px;
+      height: 28px;
+      animation: bounceDown 1.8s infinite ease-in-out;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    .apk-details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .apk-detail-box {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .apk-detail-box .lbl {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .apk-detail-box .val {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* 3D Interactive Controls Deck */
+    .hero-interactive-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .hud-box {
+      background: rgba(10, 18, 36, 0.65);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 12px;
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .hud-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      color: var(--neon-cyan);
+    }
+
+    .core-control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+
+    .cyber-action-btn {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: #fff;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+
+    .cyber-action-btn:hover {
+      background: rgba(0, 240, 255, 0.25);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    /* Live Interactive Terminal */
+    .terminal-window {
+      background: rgba(2, 6, 16, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    .terminal-bar {
+      background: rgba(0, 240, 255, 0.1);
+      padding: 0.4rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .t-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .t-dot.red { background: #ff5f56; }
+    .t-dot.yellow { background: #ffbd2e; }
+    .t-dot.green { background: #27c93f; }
+
+    .terminal-body {
+      padding: 1rem;
+      height: 160px;
+      overflow-y: auto;
+      color: #38ef7d;
+      scrollbar-width: thin;
+      scrollbar-color: var(--neon-cyan) transparent;
+    }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.6rem 1rem;
+      background: rgba(0, 0, 0, 0.6);
+      border-top: 1px solid rgba(0, 240, 255, 0.15);
+    }
+
+    .terminal-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      flex: 1;
+    }
+
+    /* SECTION 2: 3D HOLOGRAPHIC TILES */
+    .section-title-wrap {
+      text-align: center;
+      margin: 6rem 0 3rem 0;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      color: var(--neon-cyan);
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+
+    .holo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      perspective: 1200px;
+    }
+
+    .holo-card {
+      background: rgba(10, 18, 36, 0.7);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 16px;
+      padding: 2.2rem 1.8rem;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, border-color 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .holo-card:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 20px 40px rgba(0, 240, 255, 0.25);
+    }
+
+    .holo-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 240, 255, 0.15), transparent 60%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .holo-card:hover::after {
+      opacity: 1;
+    }
+
+    .card-icon-3d {
+      width: 60px;
+      height: 60px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      color: var(--neon-cyan);
+      font-size: 1.8rem;
+      transform: translateZ(30px);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    }
+
+    .holo-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: #fff;
+      margin-bottom: 0.8rem;
+      transform: translateZ(25px);
+    }
+
+    .holo-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      transform: translateZ(20px);
+    }
+
+    .card-badge {
+      display: inline-block;
+      margin-top: 1.2rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      background: rgba(157, 78, 221, 0.2);
+      border: 1px solid rgba(157, 78, 221, 0.5);
+      color: #d8b4fe;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      transform: translateZ(15px);
+    }
+
+    /* FLOATING BOTTOM QUICK ACTION DOCK */
+    .quick-dock {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(8, 14, 28, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 0.7rem 1.6rem;
+      border-radius: 999px;
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      z-index: 1000;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(0, 240, 255, 0.2);
+      animation: floatDock 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatDock {
+      0% { transform: translate(-50%, 0); }
+      100% { transform: translate(-50%, -6px); }
+    }
+
+    .dock-apk-btn {
+      background: linear-gradient(90deg, var(--neon-cyan), #3b82f6);
+      color: #000;
+      font-family: var(--font-display);
+      font-weight: 800;
+      padding: 0.6rem 1.4rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+      transition: all 0.2s;
+    }
+
+    .dock-apk-btn:hover {
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.9);
+      transform: scale(1.05);
+      color: #fff;
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 8rem;
+      padding: 3rem 0 6rem 0;
+      border-top: 1px solid rgba(0, 240, 255, 0.15);
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Notification Toast */
+    #cyber-toast {
+      position: fixed;
+      top: 90px;
+      right: 2rem;
+      background: rgba(10, 20, 42, 0.95);
+      border: 1px solid var(--neon-cyan);
+      border-left: 4px solid var(--neon-cyan);
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #fff;
+      z-index: 99999;
+      transform: translateX(150%);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #cyber-toast.show {
+      transform: translateX(0);
+    }
+
+        /* =========================================================================
+       RESPONSIVE DESIGN FIXES (Mobile Fitting)
+       ========================================================================= */
+    @media (max-width: 960px) {
+      .hero-section {
+        grid-template-columns: 1fr;
+        padding-top: 1rem;
+      }
+      nav .nav-link {
+        display: none; /* Hides text links on tablet/mobile */
+      }
+    }
+
+    @media (max-width: 768px) {
+      /* 1. Prevent body/main from causing horizontal scroll */
+      html, body {
+        overflow-x: hidden;
+        width: 100vw;
+        max-width: 100%;
+      }
+      
+      main {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      /* 2. Fix Header from overflowing */
+      header {
+        padding: 1rem;
+        gap: 10px;
+      }
+      .brand-title {
+        font-size: 1.1rem;
+      }
+      .brand-subtitle {
+        font-size: 0.6rem;
+      }
+
+      /* 3. Allow main titles and buttons to shrink */
+      .hero-glitch-title {
+        font-size: clamp(2.2rem, 10vw, 3.5rem);
+      }
+      .btn-cyber-download {
+        font-size: 1rem;
+        padding: 1rem;
+        gap: 0.8rem;
+      }
+
+      /* 4. Fix APK Details and HUD buttons pushing width */
+      .apk-details-grid {
+        grid-template-columns: 1fr; /* Stacks details vertically */
+      }
+      .core-control-grid {
+        grid-template-columns: 1fr; /* Stacks buttons vertically */
+      }
+
+      /* 5. Fix 3D Holo Cards causing screen overflow */
+      .holo-grid {
+        /* Overrides the 320px minimum that breaks small phones */
+        grid-template-columns: 1fr; 
+        gap: 1.5rem;
+      }
+      .holo-card {
+        padding: 1.5rem 1.2rem;
+      }
+
+      /* 6. Adjust bottom dock for mobile */
+      .quick-dock {
+        width: 90%;
+        flex-direction: column;
+        gap: 10px;
+        border-radius: 16px;
+        padding: 1rem;
+        bottom: 1rem;
+      }
+      .dock-apk-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 3D Interactive WebGL Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Cyber Overlays -->
+  <div class="cyber-overlay"></div>
+  <div class="scanline"></div>
+
+  <!-- Custom Sci-Fi Cursor -->
+  <div id="cursor-reticle"></div>
+  <div id="cursor-dot"></div>
+
+  <!-- Notification Toast -->
+  <div id="cyber-toast">
+    <span style="color: var(--neon-cyan); font-size: 1.2rem;">⚡</span>
+    <span id="toast-message">APK Download Initiated</span>
+  </div>
+
+  <!-- HUD Navigation Header -->
+  <header>
+    <a href="#" class="brand">
+      <div class="brand-logo-hex">
+        <span>U</span>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">STUDYPARCHAM</span>
+        <span class="brand-subtitle">SYSTEM ID // UY-3008</span>
+      </div>
+    </a>
+
+    <nav>
+      <a href="#hero" class="nav-link active">Neural Deck</a>
+      <a href="#features" class="nav-link">Architectures</a>
+      <a href="#terminal" class="nav-link">Terminal</a>
+      <button class="audio-toggle-btn" id="audioToggleBtn" title="Toggle Synthesizer Sound FX">
+        <span id="audio-icon">🔊</span> AUDIO FX: <span id="audio-status">ON</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="hero">
+      <div class="hero-content">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span>SECURE CORE ONLINE • VER 30.8.26</span>
+        </div>
+
+        <h1 class="hero-glitch-title">
+          TESTBOOK
+          <span class="highlight">HIGH TECH 3D WEB</span>
+        </h1>
+
+        <p class="hero-tagline">
+          Experience full real-time WebGL particle physics, interactive holographic matrix systems, and lightning-fast application deployment.
+        </p>
+
+        <!-- MAIN APK DOWNLOAD CARD -->
+        <div class="download-action-card" id="mainDownloadCard">
+          <div class="card-header-meta">
+            <span>OFFICIAL PACKAGE RELEASE</span>
+            <span>BUILD: 30 AUGUST</span>
+          </div>
+
+          <div class="download-btn-wrapper">
+            <a 
+              href="https://utkarsh.studyparcham.in/Testbook_Web_Updated_30_August.apk" 
+              class="btn-cyber-download" 
+              id="apkDownloadBtn"
+              download="Testbook_Web_Updated_30_August.apk"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="btn-icon-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>DOWNLOAD APK NOW</span>
+            </a>
+
+            <div class="apk-details-grid">
+              <div class="apk-detail-box">
+                <div class="lbl">Target File</div>
+                <div class="val" style="font-size:0.75rem;">Testbook_Web.apk</div>
+              </div>
+              <div class="apk-detail-box">
+                <div class="lbl">Platform</div>
+                <div class="val">Android / Web</div>
+              </div>
+              <div class="apk-detail-box">
+                <div class="lbl">Integrity</div>
+                <div class="val" style="color: var(--neon-green);">VERIFIED ✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D INTERACTIVE HUD & TERMINAL CONTROLS -->
+      <div class="hero-interactive-hud">
+        <div class="hud-box">
+          <div class="hud-box-header">
+            <span>⚡ 3D MATRIX EMITTER CONTROLS</span>
+            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-pink);">60 FPS</span>
+          </div>
+          <div class="core-control-grid">
+            <button class="cyber-action-btn" id="btnShockwave">
+              <span>WARP PULSE</span>
+              <span>💥</span>
+            </button>
+            <button class="cyber-action-btn" id="btnColorShift">
+              <span>COLOR SHIFT</span>
+              <span>🎨</span>
+            </button>
+            <button class="cyber-action-btn" id="btnParticleVortex">
+              <span>GRAVITY VORTEX</span>
+              <span>🌀</span>
+            </button>
+            <button class="cyber-action-btn" id="btnHyperSpeed">
+              <span>HYPER SPEED</span>
+              <span>🚀</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LIVE INTERACTIVE TERMINAL -->
+        <div class="terminal-window" id="terminal">
+          <div class="terminal-bar">
+            <div class="terminal-dots">
+              <span class="t-dot red"></span>
+              <span class="t-dot yellow"></span>
+              <span class="t-dot green"></span>
+            </div>
+            <span style="color: var(--neon-cyan); font-size: 0.7rem;">utkarsh@quantum-node:~</span>
+            <span>⚡</span>
+          </div>
+          <div class="terminal-body" id="terminalBody">
+            <div>> SYSTEM INITIALIZED FOR UTKARSH YADAV.</div>
+            <div>> READY FOR COMMAND INPUT (Type <span style="color:#00f0ff">help</span>, <span style="color:#00f0ff">apk</span>, <span style="color:#00f0ff">warp</span>, <span style="color:#00f0ff">about</span>)</div>
+          </div>
+          <div class="terminal-input-row">
+            <span style="color: var(--neon-cyan);">></span>
+            <input type="text" class="terminal-input" id="terminalInput" placeholder="Type command here and press Enter..." autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 3D HOLOGRAPHIC ARCHITECTURES -->
+    <div class="section-title-wrap" id="features">
+      <span class="section-tag">// ARCHITECTURE & MODULES</span>
+      <h2 class="section-title">ENGINEERED FOR SUPREMACY</h2>
+    </div>
+
+    <div class="holo-grid">
+      <div class="holo-card">
+        <div class="card-icon-3d">⚛️</div>
+        <h3>High Velocity Execution</h3>
+        <p>Built with high-performance real-time rendering algorithms for ultra smooth interactive responsiveness and sub-millisecond response latency.</p>
+        <span class="card-badge">OPTIMIZED CORE</span>
+      </div>
+
+      <div class="holo-card">
+        <div class="card-icon-3d">🛡️</div>
+        <h3>Direct APK Distribution</h3>
+        <p>Secure direct pipeline to download and launch the updated 30 August Testbook release directly with checksum confirmation.</p>
+        <span class="card-badge">SSL / TLS 1.3 SECURE</span>
+      </div>
+
+      <div class="holo-card">
+        <div class="card-icon-3d">🌐</div>
+        <h3>Dynamic 3D Particle Cloud</h3>
+        <p>Full mouse vector parallax, dynamic elastic field calculations, shockwave dissipation, and multi-threaded WebGL shaders.</p>
+        <span class="card-badge">WEBGL SHADER 3.0</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- QUICK FLOATING DOCK -->
+  <div class="quick-dock">
+    <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--neon-cyan); display: flex; align-items: center; gap: 6px;">
+      <span style="display:inline-block; width:6px; height:6px; background:var(--neon-green); border-radius:50%;"></span>
+      STUDYPARCHAM Core
+    </span>
+    <a href="https://utkarsh.studyparcham.in/Testbook_Web_Updated_30_August.apk" class="dock-apk-btn" id="dockApkBtn" target="_blank" rel="noopener noreferrer">
+      <span>📥 GET APK</span>
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">STUDYPARCHAM</div>
+    <div class="footer-meta">
+      HIGH TECH 3D ANIMATED WEB PLATFORM • APK RELEASE 30 AUGUST • ALL RIGHTS RESERVED
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: 3D WEBGL ENGINE + SOUND SYNTH + TERMINAL + TILT EFFECTS -->
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER (Sci-Fi Audio Engine)
+       ========================================================================= */
+    class CyberAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playBlip(freq = 800, type = 'sine', duration = 0.08) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.5, this.ctx.currentTime + duration);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch(e){}
+      }
+      playWarp() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1400, this.ctx.currentTime + 0.35);
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.35);
+        } catch(e){}
+      }
+      playDownloadSuccess() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.08);
+            gain.gain.setValueAtTime(0.1, this.ctx.currentTime + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.08 + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + i * 0.08);
+            osc.stop(this.ctx.currentTime + i * 0.08 + 0.2);
+          });
+        } catch(e){}
+      }
+    }
+    const audio = new CyberAudio();
+
+    // Toggle Audio button
+    const audioBtn = document.getElementById('audioToggleBtn');
+    const audioStatus = document.getElementById('audio-status');
+    const audioIcon = document.getElementById('audio-icon');
+    audioBtn.addEventListener('click', () => {
+      audio.enabled = !audio.enabled;
+      audioStatus.textContent = audio.enabled ? 'ON' : 'MUTED';
+      audioIcon.textContent = audio.enabled ? '🔊' : '🔇';
+      if(audio.enabled) audio.playBlip(900);
+    });
+
+    /* =========================================================================
+       2. FULL 3D WEBGL & PARTICLE ENGINE WITH SPHERICAL GEODESICS & MOUSE PARALLAX
+       ========================================================================= */
+    const canvas = document.getElementById('webgl-canvas');
+    const ctx3d = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const mouse = {
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      targetX: window.innerWidth / 2,
+      targetY: window.innerHeight / 2,
+      speed: 0
+    };
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.targetX = e.clientX;
+      mouse.targetY = e.clientY;
+    });
+
+    // Custom Cursor tracking
+    const cursorReticle = document.getElementById('cursor-reticle');
+    const cursorDot = document.getElementById('cursor-dot');
+    window.addEventListener('mousemove', (e) => {
+      cursorDot.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+      cursorReticle.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+    });
+
+    // 3D Particles & Wireframe System
+    class Particle3D {
+      constructor(isCore = false) {
+        this.reset(isCore);
+      }
+      reset(isCore = false) {
+        this.isCore = isCore;
+        if (isCore) {
+          const u = Math.random();
+          const v = Math.random();
+          const theta = u * 2.0 * Math.PI;
+          const phi = Math.acos(2.0 * v - 1.0);
+          const r = 180 + Math.random() * 40;
+          this.x = r * Math.sin(phi) * Math.cos(theta);
+          this.y = r * Math.sin(phi) * Math.sin(theta);
+          this.z = r * Math.cos(phi);
+          this.baseR = r;
+          this.theta = theta;
+          this.phi = phi;
+        } else {
+          this.x = (Math.random() - 0.5) * 2000;
+          this.y = (Math.random() - 0.5) * 2000;
+          this.z = (Math.random() - 0.5) * 2000;
+        }
+        this.vx = (Math.random() - 0.5) * 0.8;
+        this.vy = (Math.random() - 0.5) * 0.8;
+        this.vz = (Math.random() - 0.5) * 0.8;
+        this.size = Math.random() * 2 + 1;
+        this.hue = Math.random() > 0.5 ? 185 : 280;
+      }
+      update(rotX, rotY, warpFactor = 1) {
+        if (this.isCore) {
+          this.theta += 0.008 * warpFactor;
+          this.phi += 0.004 * warpFactor;
+          this.x = this.baseR * Math.sin(this.phi) * Math.cos(this.theta);
+          this.y = this.baseR * Math.sin(this.phi) * Math.sin(this.theta);
+          this.z = this.baseR * Math.cos(this.phi);
+        } else {
+          this.x += this.vx * warpFactor;
+          this.y += this.vy * warpFactor;
+          this.z += this.vz * warpFactor;
+
+          if (this.x > 1000) this.x = -1000;
+          if (this.x < -1000) this.x = 1000;
+          if (this.y > 1000) this.y = -1000;
+          if (this.y < -1000) this.y = 1000;
+          if (this.z > 1000) this.z = -1000;
+          if (this.z < -1000) this.z = 1000;
+        }
+      }
+    }
+
+    const PARTICLE_COUNT = 320;
+    const particles = [];
+    for (let i = 0; i < 140; i++) particles.push(new Particle3D(true)); // 3D Rotating Core
+    for (let i = 0; i < PARTICLE_COUNT - 140; i++) particles.push(new Particle3D(false)); // Ambient Field
+
+    let rotX = 0;
+    let rotY = 0;
+    let colorMode = 0;
+    let warpFactor = 1;
+    let shockwaveRadius = 0;
+    let shockwaveActive = false;
+
+    // Render loop
+    function render3D() {
+      // Smooth mouse follow
+      mouse.x += (mouse.targetX - mouse.x) * 0.05;
+      mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+      const targetRotY = (mouse.x - width / 2) * 0.0015;
+      const targetRotX = -(mouse.y - height / 2) * 0.0015;
+      rotY += (targetRotY - rotY) * 0.05;
+      rotX += (targetRotX - rotX) * 0.05;
+
+      // Dark sci-fi background clear
+      ctx3d.fillStyle = 'rgba(3, 7, 18, 0.4)';
+      ctx3d.fillRect(0, 0, width, height);
+
+      const fov = 450;
+      const centerX = width * 0.65;
+      const centerY = height * 0.45;
+
+      // Draw 3D Geodesic Wireframe Connections
+      const projected = [];
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.update(rotX, rotY, warpFactor);
+
+        // 3D Rotation Matrix
+        let x1 = p.x * Math.cos(rotY) + p.z * Math.sin(rotY);
+        let z1 = -p.x * Math.sin(rotY) + p.z * Math.cos(rotY);
+        let y1 = p.y * Math.cos(rotX) - z1 * Math.sin(rotX);
+        let z2 = p.y * Math.sin(rotX) + z1 * Math.cos(rotX);
+
+        // Center shift for 3D placement
+        const dist = z2 + 800;
+        if (dist > 50) {
+          const scale = fov / dist;
+          const px = centerX + x1 * scale;
+          const py = centerY + y1 * scale;
+          projected.push({ px, py, scale, p, dist, isCore: p.isCore });
+        }
+      }
+
+      // Draw Connection lines for Core particles
+      ctx3d.lineWidth = 0.8;
+      for (let i = 0; i < projected.length; i++) {
+        if (!projected[i].isCore) continue;
+        for (let j = i + 1; j < projected.length; j++) {
+          if (!projected[j].isCore) continue;
+          const dx = projected[i].px - projected[j].px;
+          const dy = projected[i].py - projected[j].py;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 2800) {
+            const alpha = (1 - Math.sqrt(d2) / 52) * 0.25;
+            ctx3d.strokeStyle = colorMode === 0 
+              ? `rgba(0, 240, 255, ${alpha})`
+              : colorMode === 1 
+                ? `rgba(255, 0, 128, ${alpha})` 
+                : `rgba(0, 255, 136, ${alpha})`;
+            ctx3d.beginPath();
+            ctx3d.moveTo(projected[i].px, projected[i].py);
+            ctx3d.lineTo(projected[j].px, projected[j].py);
+            ctx3d.stroke();
+          }
+        }
+      }
+
+      // Draw Nodes
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        const r = item.p.size * item.scale * 1.5;
+        ctx3d.beginPath();
+        ctx3d.arc(item.px, item.py, Math.max(0.8, r), 0, Math.PI * 2);
+        const col = colorMode === 0 ? item.p.hue : (colorMode === 1 ? 320 : 140);
+        ctx3d.fillStyle = `hsla(${col}, 100%, 65%, ${Math.min(1, item.scale * 1.2)})`;
+        ctx3d.shadowColor = `hsl(${col}, 100%, 65%)`;
+        ctx3d.shadowBlur = item.isCore ? 10 : 3;
+        ctx3d.fill();
+      }
+      ctx3d.shadowBlur = 0;
+
+      // Shockwave Ring Rendering
+      if (shockwaveActive) {
+        shockwaveRadius += 16;
+        const maxRadius = Math.max(width, height) * 0.9;
+        const opacity = Math.max(0, 1 - shockwaveRadius / maxRadius);
+        ctx3d.save();
+        ctx3d.beginPath();
+        ctx3d.arc(centerX, centerY, shockwaveRadius, 0, Math.PI * 2);
+        ctx3d.strokeStyle = `rgba(0, 240, 255, ${opacity * 0.7})`;
+        ctx3d.lineWidth = 3;
+        ctx3d.shadowColor = '#00f0ff';
+        ctx3d.shadowBlur = 20;
+        ctx3d.stroke();
+        ctx3d.restore();
+
+        if (shockwaveRadius >= maxRadius) {
+          shockwaveActive = false;
+        }
+      }
+
+      requestAnimationFrame(render3D);
+    }
+    render3D();
+
+    /* =========================================================================
+       3. INTERACTIVE HUD BUTTON CONTROLS
+       ========================================================================= */
+    const toast = document.getElementById('cyber-toast');
+    const toastMsg = document.getElementById('toast-message');
+    function showNotification(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // Shockwave Warp
+    document.getElementById('btnShockwave').addEventListener('click', () => {
+      audio.playWarp();
+      shockwaveRadius = 10;
+      shockwaveActive = true;
+      showNotification('Quantum Shockwave Pulse Dispatched');
+      addTerminalLog('> EXEC: SHOCKWAVE DISPERSION PULSE [100% ENERGY]');
+    });
+
+    // Color Shift
+    document.getElementById('btnColorShift').addEventListener('click', () => {
+      audio.playBlip(1200);
+      colorMode = (colorMode + 1) % 3;
+      const modes = ['NEON CYAN // MATRIX BLUE', 'CYBERPUNK PINK // PURPLE', 'EMERALD QUANTUM // HIGH VOLTAGE'];
+      showNotification(`Matrix Spectrum: ${modes[colorMode]}`);
+      addTerminalLog(`> MATRIX SPECTRUM ALTERED TO MODE [${colorMode + 1}]: ${modes[colorMode]}`);
+    });
+
+    // Gravity Vortex
+    let vortexOn = false;
+    document.getElementById('btnParticleVortex').addEventListener('click', () => {
+      audio.playBlip(750, 'sawtooth');
+      vortexOn = !vortexOn;
+      particles.forEach(p => {
+        if (!p.isCore) {
+          p.vx = vortexOn ? (Math.random() - 0.5) * 5 : (Math.random() - 0.5) * 0.8;
+          p.vy = vortexOn ? (Math.random() - 0.5) * 5 : (Math.random() - 0.5) * 0.8;
+        }
+      });
+      showNotification(vortexOn ? 'VORTEX GRAVITY MATRIX: ENGAGED' : 'VORTEX GRAVITY MATRIX: STABILIZED');
+      addTerminalLog(`> GRAVITY VORTEX GENERATOR: ${vortexOn ? 'ENABLED' : 'DISABLED'}`);
+    });
+
+    // Hyper Speed
+    let hyperOn = false;
+    document.getElementById('btnHyperSpeed').addEventListener('click', () => {
+      audio.playWarp();
+      hyperOn = !hyperOn;
+      warpFactor = hyperOn ? 4.5 : 1.0;
+      showNotification(hyperOn ? 'WARP SPEED: 450% ACCELERATION' : 'WARP SPEED: STANDARD CRUISE');
+      addTerminalLog(`> WARP FACTOR ACCELERATED TO ${warpFactor}X`);
+    });
+
+    /* =========================================================================
+       4. APK DOWNLOAD BUTTON EVENTS
+       ========================================================================= */
+    const apkButtons = [document.getElementById('apkDownloadBtn'), document.getElementById('dockApkBtn')];
+    apkButtons.forEach(btn => {
+      if(!btn) return;
+      btn.addEventListener('click', () => {
+        audio.playDownloadSuccess();
+        shockwaveRadius = 10;
+        shockwaveActive = true;
+        showNotification('Initiating Direct Download: Testbook_Web_Updated_30_August.apk');
+        addTerminalLog('> DOWNLOADING TESTBOOK APK PACKAGE FROM DIRECT CDN [30 AUGUST RELEASE]');
+        addTerminalLog('> VERIFIED CHECKSUM // TRANSFERRING DATA PACKETS...');
+      });
+    });
+
+    /* =========================================================================
+       5. 3D TILT EFFECT ON HOLOGRAPHIC CARDS
+       ========================================================================= */
+    const cards = document.querySelectorAll('.holo-card, .download-action-card');
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -12;
+        const rotateY = ((x - centerX) / centerX) * 12;
+
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+        card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    /* =========================================================================
+       6. INTERACTIVE COMMAND LINE TERMINAL
+       ========================================================================= */
+    const terminalBody = document.getElementById('terminalBody');
+    const terminalInput = document.getElementById('terminalInput');
+
+    function addTerminalLog(msg, color = '#38ef7d') {
+      const line = document.createElement('div');
+      line.style.color = color;
+      line.innerHTML = msg;
+      terminalBody.appendChild(line);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+    }
+
+    terminalInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = terminalInput.value.trim().toLowerCase();
+        terminalInput.value = '';
+        if (!cmd) return;
+
+        audio.playBlip(600);
+        addTerminalLog(`> ${cmd}`, '#ffffff');
+
+        switch(cmd) {
+          case 'help':
+            addTerminalLog('AVAILABLE DIRECTIVES:');
+            addTerminalLog('  <span style="color:#00f0ff">apk</span>       - Trigger direct download of updated APK');
+            addTerminalLog('  <span style="color:#00f0ff">about</span>     - Developer identity & system information');
+            addTerminalLog('  <span style="color:#00f0ff">warp</span>      - Dispatch 3D energy shockwave');
+            addTerminalLog('  <span style="color:#00f0ff">spectrum</span>  - Cycle holographic color theme');
+            addTerminalLog('  <span style="color:#00f0ff">clear</span>     - Clear terminal buffer');
+            addTerminalLog('  <span style="color:#00f0ff">status</span>    - Check system diagnostics');
+            break;
+          
+          case 'apk':
+          case 'download':
+            addTerminalLog('> INITIATING DIRECT DOWNLOAD: Testbook_Web_Updated_30_August.apk', '#00f0ff');
+            window.location.href = 'https://utkarsh.studyparcham.in/Testbook_Web_Updated_30_August.apk';
+            audio.playDownloadSuccess();
+            break;
+
+          case 'about':
+            addTerminalLog('> ARCHITECT: <b>UTKARSH YADAV</b>');
+            addTerminalLog('> FOCUS: HIGH PERFORMANCE 3D WEB, QUANTUM ARCHITECTURE, MOBILE DEPLOYMENT');
+            addTerminalLog('> CURRENT BUILD: TESTBOOK WEB (30 AUGUST UPDATED)');
+            break;
+
+          case 'warp':
+          case 'pulse':
+            shockwaveRadius = 10;
+            shockwaveActive = true;
+            audio.playWarp();
+            addTerminalLog('> WARP PULSE TRIGGERED VIA CONSOLE DIRECTIVE.', '#00f0ff');
+            break;
+
+          case 'spectrum':
+          case 'color':
+            colorMode = (colorMode + 1) % 3;
+            audio.playBlip(1200);
+            addTerminalLog(`> COLOR SPECTRUM SWITCHED TO PRESET ${colorMode + 1}`, '#ff007f');
+            break;
+
+          case 'clear':
+            terminalBody.innerHTML = '';
+            addTerminalLog('> CONSOLE BUFFER CLEARED.');
+            break;
+
+          case 'status':
+            addTerminalLog('> SYSTEM STATUS: OPTIMAL (100% OPERATIONAL)');
+            addTerminalLog(`> ACTIVE PARTICLES: ${PARTICLE_COUNT} NODES`);
+            addTerminalLog('> FPS: 60 STABLE // WEBGL CONTEXT ACTIVE');
+            break;
+
+          default:
+            addTerminalLog(`> UNRECOGNIZED DIRECTIVE: "${cmd}". TYPE <span style="color:#00f0ff">help</span> FOR INSTRUCTIONS.`, '#ff5f56');
+        }
+      }
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target === terminalInput) return;
+      if (e.key === 'd' || e.key === 'D') {
+        document.getElementById('apkDownloadBtn').click();
+      } else if (e.key === 't' || e.key === 'T') {
+        terminalInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>

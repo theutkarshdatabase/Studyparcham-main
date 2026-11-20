@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9578075570444857"
+     crossorigin="anonymous"></script>
+    <noscript><meta http-equiv="refresh" content="0;url=https://www.google.com"></noscript>
+    <script src="https://cdn.jsdelivr.net/npm/disable-devtool" disable-devtool-auto data-url="https://www.google.com" data-interval="100"></script>
+    <script>if (window.DisableDevtool) { document.documentElement.style.display = 'block'; }</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missionjeet - Premium Batches</title>
+    
+    <link rel="icon" type="image/jpeg" href="https://i.ibb.co/dJbZq97B/2671188-1-logo.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ================= THEME VARIABLES & BASE ================= */
+        :root {
+            --primary: #10b981; --primary-hover: #0d9668; --primary-glow: rgba(16, 185, 129, 0.4);
+            --bg-color: #f4f7f6; --text-main: #1f2937; --text-muted: #6b7280; --card-bg: #ffffff;
+            --header-bg: rgba(255, 255, 255, 0.85); --border-color: #e5e7eb;
+            --sp-blue: #0f2b5b; --sp-gold: #d4af37;
+        }
+
+        [data-theme="dark"] {
+            --primary: #10b981; --primary-hover: #059669; --primary-glow: rgba(16, 185, 129, 0.2);
+            --bg-color: #0f172a; --text-main: #f8fafc; --text-muted: #94a3b8; --card-bg: #1e293b;
+            --header-bg: rgba(15, 23, 42, 0.85); --border-color: #334155;
+            --sp-blue: #0b1e40; --sp-gold: #b48a1b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; transition: background-color 0.4s, color 0.4s; }
+        body { background-color: var(--bg-color); color: var(--text-main); overflow-x: hidden; }
+
+        @keyframes slideUpFade { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+        @keyframes pulseGlow { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+        
+        .animate-slide-up { animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        /* HEADER & SEARCH */
+        header { background: var(--header-bg); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+        .logo { font-size: 22px; font-weight: 800; color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; border-radius: 8px; }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; }
+        .btn-login { background: var(--primary); color: white; border: none; padding: 10px 22px; border-radius: 10px; cursor: pointer; font-weight: 700; box-shadow: 0 4px 15px var(--primary-glow); transition: 0.3s;}
+        .btn-login:hover { transform: translateY(-2px); }
+
+        /* AUTH MODAL */
+        #menu-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 1400; opacity: 0; pointer-events: none; transition: 0.4s; }
+        #menu-overlay.active { opacity: 1; pointer-events: auto; }
+        #auth-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -40%); background: var(--card-bg); border-radius: 12px; padding: 40px; z-index: 2000; border-top: 5px solid var(--primary); width: 90%; max-width: 450px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: 0.4s; }
+        #auth-modal.active { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
+        .auth-header { text-align: center; margin-bottom: 25px; }
+        .auth-input { width: 100%; padding: 15px; margin-bottom: 20px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-main); outline: none; transition: 0.3s; }
+        .auth-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .auth-status { margin-top: 15px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+
+        /* SIDEBAR */
+        .menu-btn { background: none; border: none; font-size: 24px; color: var(--text-main); cursor: pointer; margin-right: 10px; }
+        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100vh; background: var(--card-bg); z-index: 10000; box-shadow: 4px 0 20px rgba(0,0,0,0.1); transition: 0.4s ease; display: flex; flex-direction: column; overflow-y: auto;}
+        .sidebar.active { left: 0; }
+        .sidebar-header { padding: 25px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .sidebar-header h2 { font-size: 20px; font-weight: 800; color: var(--primary); margin: 0;}
+        .close-sidebar { background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; }
+        .sidebar-links { display: flex; flex-direction: column; padding: 20px 0; }
+        .sidebar-links a { padding: 15px 25px; color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 15px; transition: 0.2s; border-left: 4px solid transparent;}
+        .sidebar-links a:hover, .sidebar-links a.active-link { background: var(--bg-color); color: var(--primary); border-left: 4px solid var(--primary); }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 9999; display: none; backdrop-filter: blur(3px);}
+        .sidebar-overlay.active { display: block; }
+
+        /* SEARCH BAR */
+        .search-container { background: var(--card-bg); padding: 20px; border-bottom: 1px solid var(--border-color); }
+        .search-bar { width: 100%; max-width: 800px; margin: 0 auto; display: block; padding: 16px 25px; border: 2px solid transparent; border-radius: 12px; background: var(--bg-color); color: var(--text-main); font-size: 16px; outline: none; transition: 0.3s; }
+        .search-bar:focus { border-color: var(--primary); background: var(--card-bg); box-shadow: 0 0 0 4px var(--primary-glow); }
+
+        /* GRIDS & CARDS */
+        .section { padding: 50px 20px; max-width: 1250px; margin: 0 auto; }
+        .section-title { font-size: 28px; font-weight: 800; margin-bottom: 35px; text-align: center; color: var(--text-main); }
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
+        .course-card { background: var(--card-bg); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); display: flex; flex-direction: column; transition: 0.4s; }
+        .course-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-color: var(--primary); }
+        
+        .thumb-box { width: 100%; height: 180px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #eaeaea; border-radius: 12px 12px 0 0; overflow: hidden; }
+        .course-img { width: 100%; height: 180px; background: #000; object-fit: contain; padding: 0; margin: 0; border-bottom: 1px solid var(--border-color); }
+       
+        .course-content { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .course-title { font-size: 19px; font-weight: 800; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .course-price { font-weight: 800; color: var(--primary); font-size: 22px; margin-top: auto; margin-bottom: 20px; }
+        
+        .btn-outline { flex: 1; border: 2px solid var(--primary); color: var(--primary); background: transparent; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; text-align:center; display:inline-block;}
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-fill { flex: 1; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; text-align:center; display:inline-block;}
+        .btn-fill:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 15px var(--primary-glow); }
+        .btn-load-more { display: block; margin: 40px auto 0; background: transparent; color: var(--primary); border: 2px solid var(--primary); padding: 12px 30px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s;}
+        .btn-load-more:hover { background: var(--primary); color: #fff;}
+
+        /* DETAIL VIEW */
+        #detail-view { display: none; min-height: 100vh; padding-bottom: 60px; }
+        .course-hero { background: linear-gradient(135deg, var(--card-bg) 0%, var(--bg-color) 100%); padding: 60px 20px 40px; border-bottom: 1px solid var(--border-color); }
+        .course-hero-content { max-width: 1200px; margin: 0 auto; }
+        .back-nav { color: var(--primary); font-weight: 800; cursor: pointer; margin-bottom: 25px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--primary-glow); border-radius: 30px; transition: 0.3s; }
+        .back-nav:hover { transform: translateX(-5px); background: var(--primary); color: white; }
+        
+        .detail-tabs { display: flex; border-bottom: 2px solid var(--border-color); margin: 10px auto 30px; max-width: 1200px; gap: 30px; padding: 0 20px;}
+        .tab-btn { background: none; border: none; padding: 15px 0; font-size: 18px; font-weight: 800; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+        .tab-content { display: none; padding: 10px 20px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.4s; }
+        .tab-content.active { display: block; }
+        
+        /* FOLDER & LIVE LISTS */
+        .folder-item { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid var(--border-color); transition: 0.3s; animation: slideUpFade 0.5s ease forwards; opacity: 0; background: transparent;}
+        .folder-item:hover { background: var(--card-bg); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-color: transparent; transform: scale(1.01); }
+        .thumb-container { display: flex; align-items: center; gap: 20px; }
+        .content-thumb { width: 90px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); background: #000; }
+        
+        .play-btn { background: #ef4444; color: white; padding: 10px 20px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; font-size: 14px; transition: 0.2s;}
+        .play-btn:hover { background: #dc2626; transform: scale(1.05); }
+        .download-icon-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: 0.2s;}
+        .download-icon-btn:hover { background: var(--border-color); }
+
+        /* TAG SYSTEM */
+        .tag-scheduled { background: #f59e0b; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; margin-left: 10px; vertical-align: middle;}
+        .tag-live { background: #ef4444; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; margin-left: 10px; animation: pulseGlow 1.5s infinite; vertical-align: middle;}
+        .tag-completed { background: var(--primary); color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; margin-left: 10px; vertical-align: middle;}
+
+        /* FOOTER & BANNERS */
+        .app-section { background: linear-gradient(135deg, var(--sp-blue), #1e3a8a); color: #ffffff; padding: 80px 5%; text-align: center; border-radius: 20px; max-width: 1200px; margin: 50px auto; box-shadow: 0 20px 50px rgba(15, 43, 91, 0.3); position: relative; overflow: hidden; }
+        .app-content { position: relative; z-index: 1; }
+        .app-content h2 { color: #ffffff; font-size: 2.5rem; margin-bottom: 20px; font-family: 'Lora', serif;}
+        .app-content p { color: rgba(255,255,255,0.8); font-size: 1.1rem; max-width: 700px; margin: 0 auto 35px; }
+        .btn-gold { background: linear-gradient(135deg, var(--sp-gold), #b8962e); border: none; color: #ffffff; padding: 15px 40px; border-radius: 50px; font-weight: 700; text-decoration: none; display: inline-block; font-size: 1.1rem; transition: 0.3s;}
+        .btn-gold:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3); color: #fff;}
+
+        footer { background: #081630; color: rgba(255,255,255,0.7); padding: 70px 5% 30px; font-size: 0.95rem; border-top: 4px solid var(--sp-gold); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 50px; max-width: 1200px; margin: 0 auto 40px; }
+        .footer-col h4 { color: #ffffff; font-family: 'Poppins', sans-serif; font-size: 1.2rem; margin-bottom: 25px; font-weight: 600; }
+        .footer-logo { height: 60px; margin-bottom: 20px; filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.4)); }
+        .footer-links { list-style: none; padding: 0; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; transition: 0.3s; display: inline-block; }
+        .footer-links a:hover { color: var(--sp-gold); transform: translateX(5px); }
+        .footer-bottom { text-align: center; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; letter-spacing: 1px; color: rgba(255,255,255,0.5);}
+
+        /* PROGRESS LOADER */
+        #loaderContainer { width: 100%; height: 3px; background: #e2e8f0; position: fixed; top: 0; left: 0; z-index: 9999; transition: opacity 0.5s; }
+        #progressBar { height: 100%; width: 0%; background: var(--primary); transition: width 0.1s linear; }
+    </style>
+</head>
+<body>
+
+    <div id="loaderContainer"><div id="progressBar"></div></div>
+
+    <div id="menu-overlay" onclick="toggleAuth()"></div>
+    <div id="auth-modal">
+        <div class="auth-header">
+            <img src="https://i.ibb.co/rRCw6GWG/IMG-20260326-114528-656.png" alt="StudyParcham Logo" style="height: 50px; margin-bottom: 15px;">
+            <h3 style="color: var(--text-main); font-size: 1.8rem; margin-bottom: 5px;">Student Portal</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Access your educational dashboard</p>
+        </div>
+        <input type="text" id="name-in" class="auth-input" placeholder="Full Name (For Live Classes)" autocomplete="off">
+        <input type="email" id="email-in" class="auth-input" placeholder="Email Address" autocomplete="new-password">
+        <input type="password" id="pass-in" class="auth-input" placeholder="Password" autocomplete="new-password">
+        
+        <button id="fb-login-btn" class="btn-fill" style="width: 100%; margin-bottom: 15px; padding: 15px;">Sign In</button>
+        <button id="fb-reg-btn" class="btn-outline" style="width: 100%; margin-bottom: 15px; padding: 15px;">Create Account</button>
+        <button onclick="toggleAuth()" style="width: 100%; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.9rem;">Cancel Request</button>
+        <div id="auth-status" class="auth-status"></div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-bars me-2"></i> Menu</h2>
+            <button class="close-sidebar" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-links">
+            <a href="#" onclick="showSection('home-section'); toggleSidebar();" class="active-link" id="link-home"><i class="fas fa-home"></i> All Batches</a>
+            <a href="#" onclick="showSection('my-batches-section'); toggleSidebar();" id="link-my-batches"><i class="fas fa-book-open"></i> My Batches</a>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <div style="display: flex; align-items: center;">
+                <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <a href="#" class="logo">
+                    <img src="https://i.ibb.co/8np6jb60/mj-final-logo.png" alt="Missionjeet"> Missionjeet
+                </a>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon" id="theme-icon"></i></button>
+                <button id="login-btn" class="btn-login" onclick="toggleAuth()"><i class="fas fa-user-circle me-2"></i> Login</button>
+                <div id="user-menu" style="display: none; align-items: center; gap: 12px;">
+                    <img id="nav-user-pic" src="" style="height: 40px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span id="nav-user-name" style="font-weight: 700; font-size: 14px;">Student</span>
+                        <span id="logout-btn" style="color: #ef4444; font-size: 11px; cursor: pointer; font-weight: 700;">LOGOUT</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="my-batches-section" style="display: none;">
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-book-open me-2 text-primary"></i> My Enrolled Batches</h2>
+                <div class="course-grid" id="my-batches-container"></div>
+            </div>
+        </div>
+
+        <div id="home-section">
+            <div class="search-container">
+                <input type="text" class="search-bar" placeholder="🔍 Search trending Nexttoppers batches..." id="search-input" onkeyup="handleSearch()" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">🔥 Premium Courses</h2>
+                <div class="course-grid" id="new-batches">
+                    <div class="text-center w-100 py-5" style="grid-column: 1/-1;"><i class="fas fa-spinner fa-spin fa-2x text-muted"></i></div>
+                </div>
+                <button id="load-more-btn" class="btn-load-more" onclick="renderNextBatchChunk()" style="display:none;">Load More Batches</button>
+            </div>
+
+            <div class="section" style="background: var(--card-bg);">
+                <h2 class="section-title">📚 Archived Classics</h2>
+                <div class="course-grid" id="old-batches">
+                    <div class="text-center w-100 py-5" style="grid-column: 1/-1;"><i class="fas fa-spinner fa-spin fa-2x text-muted"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <section style="padding: 20px;">
+            <div class="app-section">
+                <div class="app-content">
+                    <h2>Carry Your Classroom Everywhere</h2>
+                    <p>Download the official StudyParcham Android application today. Get instant, uninterrupted access to video lectures, PDF notes, and direct squad support right on your mobile device.</p>
+                    <a href="https://ut.gamer.gd" target="_blank" class="btn-gold">Download APK File</a>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <img src="https://i.ibb.co/rRCw6GWG/IMG-20260326-114528-656.png" alt="StudyParcham Logo" class="footer-logo">
+                    <p style="margin-bottom: 20px;">Sapno ki udaan with Studyparcham. Empowering students across the nation with premium, barrier-free education.</p>
+                    <a href="mailto:Studyparcham@gmail.com" style="color: var(--sp-gold); text-decoration: none; font-weight: 500; font-size: 1.1rem;">Studyparcham@gmail.com</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Academic Portals</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://missionjeet.studyparcham.qzz.io">MissionJeet Network</a></li>
+                        <li><a href="https://nt.studyparcham.qzz.io">Nexttoppers Parcham</a></li>
+                        <li><a href="https://pw.studyparcham.qzz.io">P Dablu Portal</a></li>
+                        <li><a href="https://vibrant.studyparcham.qzz.io">Vibrant Academy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Connect With Us</h4>
+                    <div style="display: flex; gap: 15px; margin-top: 15px;">
+                        <a href="https://t.me/STUDYPARCHAMOFFICIAL" target="_blank" style="border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 20px; border-radius: 8px;">Telegram</a>
+                        <a href="https://youtube.com/@studyparchamofficial" target="_blank" style="border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 20px; border-radius: 8px;">YouTube</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 StudyParcham. All Rights Reserved. Designed for Excellence.
+            </div>
+        </footer>
+    </div>
+
+    <div id="detail-view">
+        <div class="course-hero">
+            <div class="course-hero-content animate-slide-up">
+                <div class="back-nav" onclick="closeCourse()"><i class="fas fa-arrow-left"></i> Back to Hub</div>
+                <h1 id="course-title" style="font-size: 38px; font-weight: 900; color: var(--text-main);">Course Details</h1>
+            </div>
+        </div>
+
+        <div id="live-section" style="display:none; padding: 30px 20px; max-width: 1200px; margin: 0 auto;">
+            <h3 style="color:#ef4444; font-weight: 800; margin-bottom: 20px;"><i class="fas fa-satellite-dish me-2"></i> Live Feed</h3>
+            <div id="live-list-container"></div>
+            <hr style="border-color: var(--border-color); margin-top: 30px;">
+        </div>
+
+        <div class="detail-tabs">
+            <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+            <button class="tab-btn" onclick="switchTab('content', this)">Study Content</button>
+        </div>
+        
+        <div id="overview" class="tab-content active" style="line-height: 1.8; color: var(--text-main);"></div>
+        
+        <div id="content" class="tab-content">
+            <div id="folder-nav" style="margin-bottom: 25px;"></div>
+            <div id="content-list"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDNLu0kcWe9UzKOatW3unof6-mIW-HSOqk",
+            authDomain: "studyparcham.firebaseapp.com",
+            projectId: "studyparcham",
+            storageBucket: "studyparcham.firebasestorage.app",
+            messagingSenderId: "582317619464",
+            appId: "1:582317619464:web:cd16333e32b9a8954214bd"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const statusDiv = document.getElementById('auth-status');
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                let displayName = user.displayName || user.email.split('@')[0];
+                document.getElementById('nav-user-name').innerText = displayName;
+                document.getElementById('nav-user-pic').src = user.photoURL || `https://ui-avatars.com/api/?name=${displayName}&background=10b981&color=fff&bold=true`;
+                document.getElementById('login-btn').style.display = 'none';
+                document.getElementById('user-menu').style.display = 'flex';
+                document.getElementById('auth-modal').classList.remove('active');
+                document.getElementById('menu-overlay').classList.remove('active');
+            } else {
+                document.getElementById('login-btn').style.display = 'block';
+                document.getElementById('user-menu').style.display = 'none';
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => { signOut(auth).then(() => window.location.reload()); });
+
+        document.getElementById('fb-reg-btn').addEventListener('click', () => {
+            const email = document.getElementById('email-in').value;
+            const pass = document.getElementById('pass-in').value;
+            statusDiv.style.color = "var(--text-main)"; statusDiv.innerText = "Creating account...";
+            createUserWithEmailAndPassword(auth, email, pass)
+                .then(() => { statusDiv.style.color = "#10b981"; statusDiv.innerText = "Account created successfully!"; })
+                .catch((error) => { statusDiv.style.color = "#ef4444"; statusDiv.innerText = error.message; });
+        });
+
+        document.getElementById('fb-login-btn').addEventListener('click', () => {
+            const email = document.getElementById('email-in').value;
+            const pass = document.getElementById('pass-in').value;
+            statusDiv.style.color = "var(--text-main)"; statusDiv.innerText = "Authenticating...";
+            signInWithEmailAndPassword(auth, email, pass)
+                .then(() => { statusDiv.style.color = "#10b981"; statusDiv.innerText = "Welcome back!"; })
+                .catch((error) => { statusDiv.style.color = "#ef4444"; statusDiv.innerText = "Invalid credentials. Please try again."; });
+        });
+    </script>
+
+    <script>
+        function toggleAuth() { document.getElementById('auth-modal').classList.toggle('active'); document.getElementById('menu-overlay').classList.toggle('active'); }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('sidebar-overlay').classList.toggle('active'); }
+        
+        function toggleTheme() {
+            const html = document.documentElement; const icon = document.getElementById('theme-icon');
+            if (html.getAttribute('data-theme') === 'dark') { html.setAttribute('data-theme', 'light'); icon.className = 'fas fa-moon'; localStorage.setItem('nt_theme', 'light'); } 
+            else { html.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; localStorage.setItem('nt_theme', 'dark'); }
+        }
+        if (localStorage.getItem('nt_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('theme-icon').className = 'fas fa-sun'; }
+        
+        function showSection(sectionId) {
+            document.getElementById('home-section').style.display = 'none';
+            document.getElementById('my-batches-section').style.display = 'none';
+            document.getElementById(sectionId).style.display = 'block';
+            
+            document.getElementById('link-home').classList.remove('active-link');
+            document.getElementById('link-my-batches').classList.remove('active-link');
+            if(sectionId === 'home-section') document.getElementById('link-home').classList.add('active-link');
+            if(sectionId === 'my-batches-section') { document.getElementById('link-my-batches').classList.add('active-link'); if(typeof renderMyBatches === 'function') renderMyBatches(); }
+            window.scrollTo(0, 0);
+        }
+
+        function switchTab(t, e) { 
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); 
+            document.getElementById(t).classList.add('active'); 
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); 
+            e.classList.add('active'); 
+        }
+    </script>
+        
+ <script>   // ==========================================================
+// MISSION JEET PREMIUM ENGINE (ORANGE EDITION)
+// Exact NT Sniper Logic | Only Batches 151, 152
+// ==========================================================
+
+const SP_PROXY = 'https://mj-api-one.vercel.app/api/v1/proxy'; 
+const FALLBACK_IMG = "https://i.ibb.co/dJbZq97B/2671188-1-logo.jpg";
+
+// Both NT and MJ use the exact same base endpoints
+const API = {
+    OVERVIEW: 'https://course.nexttoppers.com/course/course-details',
+    CONTENT: 'https://course.nexttoppers.com/course/all-content',
+    MEDIA: 'https://course.nexttoppers.com/course/content-details'
+};
+
+// 🚨 MISSION JEET EXACT HEADERS
+const MJ_HEADERS = {
+    'accept': 'application/json, text/plain, */*',
+    'app_id': '1772100600',
+    'authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjozMTY4MDcyLCJhcHBfaWQiOiIxNzcyMTAwNjAwIiwiZGV2aWNlX2lkIjoiNjAxZGE4NTUtMDYwZi00MDEwLWExZjQtMDMwZGFkNGE1OTc2IiwicGxhdGZvcm0iOiIzIiwidXNlcl90eXBlIjoxLCJpYXQiOjE3Nzg4NjI5MTIsImV4cCI6MTc4MTQ1NDkxMn0.KSJXyhdbdVkcq_t2QKWJGeIbGY17QtzWPNJcJ9ZLGwc',
+    'content-type': 'application/json',
+    'origin': 'https://missionjeet.in',
+    'platform': '3',
+    'referer': 'https://missionjeet.in/',
+    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
+    'user_id': '3186295',
+    'version': '1'
+};
+
+const AMBER_BTN_STYLE = `background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; border-radius: 30px; padding: 10px 20px; font-weight: 800; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;`;
+const AMBER_BTN_HOVER = `this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(245, 158, 11, 0.6)';`;
+const AMBER_BTN_OUT = `this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(245, 158, 11, 0.4)';`;
+
+let currentCourseId = null;
+let folderHistory = [];
+window.masterBatches = [];
+
+// 🚨 ONLY 151 and 152 EXACTLY AS REQUESTED
+const MASTER_ID_LIST = [152, 151]; 
+let isScanning = false;
+
+// ==========================================
+// 🛡️ OMNI-FETCHER (SAME NT SNIPER LOGIC)
+// ==========================================
+async function engineFetch(targetUrl, methodToTry, payload = null) {
+    try {
+        const reqBody = {
+            target_url: targetUrl, 
+            method: methodToTry, 
+            headers: MJ_HEADERS 
+        };
+        
+        // Exact payload injection
+        if (payload && methodToTry === 'POST') {
+            reqBody.payload = payload;
+        }
+
+        const response = await fetch(SP_PROXY, {
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reqBody)
+        });
+        
+        const text = await response.text();
+        
+        try {
+            const jsonStart = text.indexOf('{');
+            const jsonEnd = text.lastIndexOf('}');
+            if (jsonStart !== -1 && jsonEnd !== -1) {
+                return JSON.parse(text.substring(jsonStart, jsonEnd + 1));
+            }
+        } catch(e) {}
+        return null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// ==========================================
+// 1. LOAD BATCHES (CLEANED UP)
+// ==========================================
+window.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('new-batches');
+    if (container) container.innerHTML = ''; 
+    // Old Batches logic completely removed to prevent crashes!
+    renderNextBatchChunk(); 
+});
+
+async function renderNextBatchChunk() {
+    if(isScanning) return;
+    isScanning = true;
+
+    const progress = document.getElementById('progressBar');
+    const loadBtn = document.getElementById('load-more-btn');
+    if (loadBtn) { loadBtn.style.display = 'block'; loadBtn.innerHTML = "<i class='fas fa-circle-notch fa-spin me-2'></i> Loading Batches..."; }
+    if(progress) progress.style.width = '0%';
+    
+    let checked = 0;
+
+    for (let i of MASTER_ID_LIST) {
+        checked++;
+        if (progress) progress.style.width = `${(checked / MASTER_ID_LIST.length) * 100}%`;
+        
+        try {
+            // NT Same Logic POST payload
+            const data = await engineFetch(API.OVERVIEW, 'POST', { course_id: String(i), parent_id: "0" });
+            
+            if (data && data.success && data.data && data.data.length > 0) {
+                const overview = data.data.find(d => d.type === 'overview');
+                if (overview && overview.data) {
+                    const details = overview.data.find(l => l.layout_type === 'details');
+                    if (details && details.layout_data && details.layout_data[0]) {
+                        const batchInfo = details.layout_data[0];
+                        const batchData = {
+                            id: i, title: batchInfo.title, thumb: batchInfo.thumbnail || FALLBACK_IMG,
+                            price: batchInfo.offer_price || 0, mrp: batchInfo.mrp || 0,
+                            desc: batchInfo.description || "<p class='text-muted'>No description available.</p>"
+                        };
+                        window.masterBatches.push(batchData);
+                        appendSingleBatch(batchData);
+                    }
+                }
+            }
+        } catch(e) {}
+    }
+    
+    isScanning = false;
+    setTimeout(() => { const loader = document.getElementById('loaderContainer'); if(loader) loader.style.opacity = '0'; }, 500);
+    if (loadBtn) loadBtn.style.display = 'none'; 
+}
+
+function appendSingleBatch(batch) {
+    const container = document.getElementById('new-batches');
+    const safeTitle = batch.title.replace(/'/g, "\\'");
+    container.innerHTML += `
+        <div class="course-card animate-slide-up glass-card" style="padding:15px; border-radius:12px; background:var(--glass-bg); border:1px solid var(--glass-border);">
+            <div class="thumb-box"><img src="${batch.thumb}" class="course-img" style="border-radius:8px; margin-bottom:12px; width:100%; aspect-ratio:16/9; object-fit:cover;" onerror="this.src='${FALLBACK_IMG}'"></div>
+            <div class="course-content">
+                <h3 class="course-title" style="margin-bottom:8px;">${batch.title}</h3>
+                <div class="course-price" style="margin-bottom:12px;">₹${batch.price} <span style="font-size:14px; color:var(--text-muted); text-decoration:line-through;">₹${batch.mrp}</span></div>
+                <button style="${AMBER_BTN_STYLE}" onmouseover="${AMBER_BTN_HOVER}" onmouseout="${AMBER_BTN_OUT}" onclick="openCourse(${batch.id})"><i class="fas fa-rocket"></i> Explore Mission</button>
+            </div>
+        </div>`;
+}
+
+window.handleSearch = function() {
+    const term = document.getElementById('search-input').value.toLowerCase();
+    const container = document.getElementById('new-batches');
+    container.innerHTML = "";
+    window.masterBatches.filter(b => b.title.toLowerCase().includes(term)).forEach(b => appendSingleBatch(b));
+}
+
+window.openCourse = function(courseId) {
+    currentCourseId = courseId;
+    const courseData = window.masterBatches.find(b => b.id == courseId);
+    document.getElementById('main-app').style.display = 'none';
+    document.getElementById('detail-view').style.display = 'block';
+    document.getElementById('course-title').innerText = courseData ? courseData.title : 'Course Details';
+    
+    if (courseData && courseData.desc) {
+        document.getElementById('overview').innerHTML = courseData.desc.replace(/<img/g, '<img style="max-width:100%; height:auto; border-radius:12px; margin:15px 0;"');
+    } else {
+        document.getElementById('overview').innerHTML = "<p class='text-muted'>No description available.</p>";
+    }
+    window.scrollTo(0, 0);
+    
+    fetchLiveFeed(courseId);
+    folderHistory = [{ id: "0", name: "Root Folder" }];
+    fetchFolderContent("0");
+}
+
+window.closeCourse = function() { 
+    document.getElementById('detail-view').style.display = 'none'; 
+    document.getElementById('main-app').style.display = 'block'; 
+}
+
+// ==========================================
+// 3. LIVE FEED
+// ==========================================
+async function fetchLiveFeed(courseId) {
+    const liveContainer = document.getElementById('live-list-container');
+    const liveSection = document.getElementById('live-section');
+    if(!liveSection) return;
+
+    liveSection.style.display = 'block';
+    liveContainer.innerHTML = '<div class="text-center py-4"><i class="fas fa-circle-notch fa-spin fa-2x text-warning mb-2"></i><br><span class="text-muted">Scanning Matrix...</span></div>';
+
+    try {
+        let allLiveClasses = [];
+        let scannedFolders = new Set(); 
+
+        async function scanFolderTree(fId, depth) {
+            if(depth > 4 || scannedFolders.has(fId)) return;
+            scannedFolders.add(fId);
+
+            try {
+                let p_id = (fId === "0") ? "0" : fId; 
+                // Exact Post Payload logic as NT
+                const payload = {
+                    course_id: String(courseId),
+                    folder_id: String(p_id),
+                    is_free: "",
+                    keyword: "",
+                    limit: "1000",
+                    page: "1",
+                    parent_course_id: "0"
+                };
+
+                let data = await engineFetch(API.CONTENT, 'POST', payload);
+                
+                let items = [];
+                if (data && data.data) {
+                    if (Array.isArray(data.data)) items = data.data;
+                    else if (Array.isArray(data.data.list)) items = data.data.list;
+                }
+
+                let subFolders = [];
+
+                for (let item of items) {
+                    const type = (item.type || "").toLowerCase();
+                    const d = item.data || {};
+                    const id = d.id || item.entity_id || item.id;
+                    let vType = parseInt(item.video_type || d.video_type || 0);
+
+                    if (vType === 3) {
+                        allLiveClasses.push(item);
+                    } else if (type === 'folder' || type === 'subject' || type === 'chapter') {
+                        subFolders.push(id);
+                    }
+                }
+                for (let subId of subFolders) await scanFolderTree(subId, depth + 1);
+            } catch (e) {}
+        }
+
+        await scanFolderTree("0", 1);
+
+        allLiveClasses.sort((a, b) => {
+            let tA = parseInt(a.live_from || a.data?.live_from || 0);
+            let tB = parseInt(b.live_from || b.data?.live_from || 0);
+            return tA - tB;
+        });
+
+        if (allLiveClasses.length === 0) { 
+            liveContainer.innerHTML = `<div class="text-center py-4" style="background: var(--bg-dark); border-radius: 12px; border: 1px dashed #333;"><p style="color: var(--text-muted); font-weight: 600; margin: 0;">No upcoming live classes right now.</p></div>`;
+            return; 
+        }
+
+        let html = '';
+        let now = Date.now();
+
+        allLiveClasses.forEach(item => {
+            const d = item.data || {};
+            const id = d.id || item.entity_id || item.id;
+            const titleText = item.title || d.title || "Live Class";
+            const safeTitle = encodeURIComponent(titleText);
+            const thumb = item.thumbnail || d.thumbnail || FALLBACK_IMG;
+            
+            let rawTime = item.live_from || d.live_from || item.start_date || item.created_at || 0;
+            let liveFrom = parseInt(rawTime, 10);
+            if(isNaN(liveFrom)) liveFrom = 0;
+            liveFrom = liveFrom * 1000;
+            let diff = liveFrom - now;
+            let lStatus = parseInt(item.live_status !== undefined ? item.live_status : (d.live_status || -1));
+
+            let dateString = "Time not set";
+            if (liveFrom > 0) {
+                dateString = new Date(liveFrom).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+            }
+
+            let tagHtml = ''; let btnHtml = '';
+
+            if (lStatus === 0) {
+                let timeStr = "Soon";
+                if (liveFrom > 0 && diff > 0) {
+                    let h = Math.floor(diff / 3600000);
+                    let m = Math.floor((diff % 3600000) / 60000);
+                    timeStr = h > 0 ? `${h}h ${m}m` : `${m}m`;
+                }
+                tagHtml = `<span style="background:#f59e0b; padding:2px 6px; border-radius:4px; font-size:10px; color:#000; font-weight:bold; margin-left:5px;">🕒 SCHEDULED</span>`;
+                btnHtml = `<button style="${AMBER_BTN_STYLE} opacity:0.5;" disabled><i class="fas fa-lock"></i> Starts in ${timeStr}</button>`;
+            } 
+            else {
+                tagHtml = '<span style="background:#ef4444; padding:2px 6px; border-radius:4px; font-size:10px; color:#fff; font-weight:bold; margin-left:5px; animation: pulse 1s infinite;">🔥 LIVE NOW</span>';
+                btnHtml = `<button style="${AMBER_BTN_STYLE}" onmouseover="${AMBER_BTN_HOVER}" onmouseout="${AMBER_BTN_OUT}" onclick="executeMediaAction('${id}', '${safeTitle}', true, this)"><i class="fas fa-satellite-dish"></i> Join Live</button>`;
+            }
+
+            html += `
+            <div class="folder-item animate-slide-up" style="display:flex; justify-content:space-between; align-items:center; background:var(--glass-bg); padding:15px; border-radius:12px; margin-bottom:12px; border: 1px solid var(--glass-border);">
+                <div class="thumb-container" style="display:flex; align-items:center;">
+                    <img src="${thumb}" style="width:120px; border-radius:8px; margin-right:15px; aspect-ratio:16/9; object-fit:cover;" onerror="this.src='${FALLBACK_IMG}'">
+                    <div>
+                        <h5 style="color: #fff; margin:0; font-size:16px;">${titleText} ${tagHtml}</h5>
+                        <small style="color: var(--primary-neon); font-size: 12px;"><i class="far fa-clock"></i> ${dateString}</small>
+                    </div>
+                </div>
+                <div style="min-width: 140px;">${btnHtml}</div>
+            </div>`;
+        });
+        
+        liveContainer.innerHTML = html;
+    } catch(e) {
+        liveContainer.innerHTML = '<p class="text-danger text-center">Failed to fetch live feed.</p>';
+    }
+}
+
+// ==========================================
+// 4. VOD CONTENT FOLDERS
+// ==========================================
+window.fetchFolderContent = async function(folderId) {
+    const listDiv = document.getElementById('content-list');
+    listDiv.innerHTML = "<div class='text-center py-5'><i class='fas fa-circle-notch fa-spin fa-2x text-warning'></i><p class='mt-2 text-muted'>Syncing Vault...</p></div>";
+    
+    const navDiv = document.getElementById('folder-nav');
+    if (navDiv) {
+        navDiv.innerHTML = folderHistory.length > 1 
+            ? `<button class="btn btn-link text-decoration-none" style="padding:0; color:var(--primary-neon);" onclick="folderHistory.pop(); fetchFolderContent(folderHistory[folderHistory.length-1].id);"><i class="fas fa-level-up-alt"></i> Go Up</button> <h5 style="color: #fff; margin-top:10px;"><i class="fas fa-folder-open text-warning me-2"></i> ${folderHistory[folderHistory.length-1].name}</h5>` 
+            : "";
+    }
+
+    // Exact NT Logic POST payload
+    const payload = {
+        course_id: String(currentCourseId),
+        folder_id: String(folderId),
+        is_free: "",
+        keyword: "",
+        limit: "1000",
+        page: "1",
+        parent_course_id: "0"
+    };
+
+    const data = await engineFetch(API.CONTENT, 'POST', payload);
+    listDiv.innerHTML = "";
+    
+    let items = [];
+    if (data && data.data) {
+        if (Array.isArray(data.data)) items = data.data;
+        else if (Array.isArray(data.data.list)) items = data.data.list;
+    }
+
+    if(items.length === 0) { 
+        listDiv.innerHTML = `<div class="text-center py-5"><i class="fas fa-box-open fa-3x text-muted mb-3"></i><p class="text-muted" style="font-size: 18px;">Folder is empty.</p></div>`; 
+        return; 
+    }
+
+    let now = Date.now();
+
+    items.forEach((item, idx) => {
+        const type = (item.type || "").toLowerCase();
+        const d = item.data || {};
+        const isFolder = type === 'folder' || type === 'subject' || type === 'chapter';
+        const isTest = type === 'test' || type === 'quiz';
+        
+        const safeTitle = (item.title || "Untitled").replace(/'/g, "\\'");
+        const encodedTitle = encodeURIComponent(item.title || "Untitled");
+        const thumb = item.thumbnail || d.thumbnail || FALLBACK_IMG;
+        const contentId = d.id || item.entity_id || item.id;
+
+        let vType = parseInt(item.video_type || d.video_type || 0);
+        let fileType = parseInt(item.file_type || d.file_type || 0);
+        let isVideo = type === 'video' || fileType === 2 || vType === 3;
+
+        let liveTag = ''; let btnText = ''; let btnIcon = '';
+        let routeToLivePHP = false; let isBtnDisabled = false;
+
+        let rawTime = item.live_from || d.live_from || item.created_at || d.created_at || 0;
+        let liveFrom = parseInt(rawTime, 10);
+        if(isNaN(liveFrom)) liveFrom = 0;
+        liveFrom = liveFrom * 1000;
+        let diff = liveFrom - now;
+
+        let lStatus = parseInt(item.live_status !== undefined ? item.live_status : (d.live_status || -1));
+        
+        let dateString = "";
+        if (liveFrom > 0 && vType === 3) {
+            dateString = new Date(liveFrom).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        if (vType === 3) {
+            if (lStatus === 0) {
+                let timeStr = "Soon";
+                if (liveFrom > 0 && diff > 0) {
+                    let h = Math.floor(diff / 3600000);
+                    let m = Math.floor((diff % 3600000) / 60000);
+                    timeStr = h > 0 ? `${h}h ${m}m` : `${m}m`;
+                }
+                liveTag = ` <span style="background:#f59e0b; padding:2px 6px; border-radius:4px; font-size:10px; color:#000; font-weight:bold; margin-left:5px;">🕒 SCHEDULED</span>`;
+                btnText = `Starts in ${timeStr}`; btnIcon = "fa-lock";
+                routeToLivePHP = false; isBtnDisabled = true;
+            } else {
+                liveTag = ' <span style="background:#ef4444; padding:2px 6px; border-radius:4px; font-size:10px; color:#fff; font-weight:bold; margin-left:5px; animation: pulse 1s infinite;">🔥 LIVE NOW</span>';
+                btnText = 'Join Live'; btnIcon = "fa-satellite-dish";
+                routeToLivePHP = true; 
+            }
+        } else if (isVideo) {
+            liveTag = ' <span style="background:#64748b; padding:2px 6px; border-radius:4px; font-size:10px; color:#fff; font-weight:bold; margin-left:5px;">RECORDED</span>';
+            btnText = 'Watch Recording'; btnIcon = "fa-play-circle";
+            routeToLivePHP = false; 
+        } else {
+            btnText = 'Open Content'; btnIcon = "fa-external-link-alt";
+        }
+
+        let badgeText = isFolder ? 'Folder' : (routeToLivePHP ? 'Live Session' : (isVideo ? 'Video' : (isTest ? 'Test' : 'Document')));
+        let dateHtml = dateString ? `<br><small style="color: var(--primary-neon); font-size:11px;"><i class="far fa-clock"></i> ${dateString}</small>` : "";
+
+        let actionHtml = '';
+        if (isFolder) {
+            actionHtml = `<button style="${AMBER_BTN_STYLE}" onmouseover="${AMBER_BTN_HOVER}" onmouseout="${AMBER_BTN_OUT}" onclick="folderHistory.push({id:'${contentId}', name:'${safeTitle}'}); fetchFolderContent('${contentId}');"><i class="fas fa-folder-open"></i> Open Folder</button>`;
+        } else if (isBtnDisabled) {
+            actionHtml = `<button style="${AMBER_BTN_STYLE} opacity: 0.5;" disabled><i class="fas ${btnIcon}"></i> ${btnText}</button>`;
+        } else {
+            actionHtml = `<button style="${AMBER_BTN_STYLE}" onmouseover="${AMBER_BTN_HOVER}" onmouseout="${AMBER_BTN_OUT}" onclick="executeMediaAction('${contentId}', '${encodedTitle}', ${routeToLivePHP}, this)"><i class="fas ${btnIcon}"></i> ${btnText}</button>`;
+        }
+        
+        listDiv.innerHTML += `
+            <div class="folder-item animate-slide-up" style="display:flex; justify-content:space-between; align-items:center; background:var(--glass-bg); padding:15px; border-radius:12px; margin-bottom:12px; border: 1px solid var(--glass-border); animation-delay: ${idx * 0.05}s;">
+                <div class="thumb-container" style="display:flex; align-items:center;">
+                    <img src="${thumb}" style="width:120px; border-radius:8px; margin-right:15px; aspect-ratio:16/9; object-fit:cover;" onerror="this.src='${FALLBACK_IMG}'">
+                    <div>
+                        <h5 style="color: #fff; margin:0; font-size:15px;">${item.title}${liveTag}</h5>
+                        <span class="badge bg-danger mt-1">${badgeText}</span>
+                        ${dateHtml}
+                    </div>
+                </div>
+                <div style="min-width: 140px;">${actionHtml}</div>
+            </div>`;
+    });
+}
+
+// ==========================================
+// 5. THE EXACT MEDIA FETCHER (STRICT GET URL)
+// ==========================================
+window.executeMediaAction = async function(contentId, title, forceLiveRoute, btnElement) {
+    const orgHtml = btnElement ? btnElement.innerHTML : "";
+
+    if(btnElement) {
+        btnElement.innerHTML = '<i class="fas fa-circle-notch fa-spin me-2"></i>Loading...';
+        btnElement.style.opacity = '0.7';
+        btnElement.disabled = true;
+        btnElement.style.pointerEvents = 'none';
+    }
+
+    try {
+        // EXACT NT LOGIC: GET request, parameters strictly in URL. No payload block!
+        const exactApiUrl = `${API.MEDIA}?content_id=${contentId}&course_id=${currentCourseId}`;
+        
+        let data = await engineFetch(exactApiUrl, 'GET', null);
+        
+        if(btnElement) {
+            btnElement.innerHTML = orgHtml;
+            btnElement.style.opacity = '1';
+            btnElement.disabled = false;
+            btnElement.style.pointerEvents = 'auto';
+        }
+
+        if (!data || !data.data) {
+            alert("Matrix Firewall Blocked Request. Token might be expired."); 
+            return; 
+        }
+
+        const mediaData = data.data;
+        let mediaUrl = mediaData.file_url || "";
+        
+        if (!mediaUrl && mediaData.download_urls) { 
+            try { 
+                const urls = JSON.parse(mediaData.download_urls); 
+                if (urls.length > 0) mediaUrl = urls[urls.length - 1].url; 
+            } catch(e) {} 
+        }
+
+        let videoType = parseInt(mediaData.video_type || 0);
+
+        if (forceLiveRoute || videoType === 3) {
+            let chatNode = mediaData.mqtt_live_cred ? (mediaData.mqtt_live_cred.public_chat_node || "") : "";
+            const safeTitle = encodeURIComponent(decodeURIComponent(title));
+            const safeStream = encodeURIComponent(mediaUrl);
+            
+            let matrixUrl = `live.html?title=${safeTitle}&node=${chatNode}&stream=${safeStream}&videoId=${contentId}`;
+            window.open(matrixUrl, '_blank');
+            return;
+        }
+
+        let fileType = parseInt(mediaData.file_type || 0);
+        if (mediaUrl) {
+            if (mediaUrl.toLowerCase().endsWith('.pdf') || fileType === 3 || fileType === 1) {
+                window.open(mediaUrl, '_blank');
+            } 
+            else if (videoType === 1 || mediaUrl.includes('youtube.com') || mediaUrl.includes('youtu.be')) {
+                let ytId = mediaUrl.includes('v=') ? mediaUrl.split('v=')[1].substring(0, 11) : mediaUrl.split('youtu.be/')[1].substring(0, 11);
+                window.open(`https://www.youtube.com/watch?v=${ytId}`, '_blank');
+            } 
+            else {
+                window.open(`player.html?url=${encodeURIComponent(mediaUrl)}&title=${encodeURIComponent(decodeURIComponent(title))}`, '_blank');
+            }
+        } else {
+            alert("Failed to extract media token. Stream encrypted.");
+        }
+    } catch(e) {
+        if(btnElement) {
+            btnElement.innerHTML = orgHtml;
+            btnElement.style.opacity = '1';
+            btnElement.disabled = false;
+            btnElement.style.pointerEvents = 'auto';
+        }
+        alert("Engine connection failed.");
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PW  | Batch Add centre</title>
+    <style>
+        :root { --neon-blue: #00f3ff; --neon-pink: #ff00ea; --bg-dark: #0a0a0a; --glass-bg: rgba(20, 20, 20, 0.7); }
+        body { background-color: var(--bg-dark); color: #fff; font-family: 'Courier New', Courier, monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; background-image: radial-gradient(circle at center, #1a1a2e 0%, var(--bg-dark) 100%); }
+        .container { background: var(--glass-bg); padding: 40px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.2), inset 0 0 20px rgba(255, 0, 234, 0.1); backdrop-filter: blur(10px); width: 100%; max-width: 500px; text-align: center; }
+        h2 { margin-top: 0; color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); letter-spacing: 2px; }
+        input[type="text"] { width: 90%; padding: 15px; margin: 20px 0; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--neon-blue); color: var(--neon-blue); font-size: 16px; border-radius: 5px; outline: none; box-shadow: 0 0 10px rgba(0, 243, 255, 0.3); transition: 0.3s; }
+        input[type="text"]:focus { border-color: var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink); color: var(--neon-pink); }
+        button { background: transparent; color: #fff; border: 2px solid var(--neon-pink); padding: 12px 30px; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 5px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease; box-shadow: 0 0 10px rgba(255, 0, 234, 0.4); }
+        button:hover { background: var(--neon-pink); box-shadow: 0 0 20px var(--neon-pink); color: #000; }
+        #terminal-output { margin-top: 25px; padding: 15px; background: #000; border: 1px solid #333; border-radius: 5px; font-size: 14px; color: #0f0; text-align: left; min-height: 80px; word-wrap: break-word; display: none; }
+        .loader { display: none; margin: 15px auto; border: 4px solid rgba(255, 255, 255, 0.1); border-top: 4px solid var(--neon-blue); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+     <div class="container">
+        
+        <h2>⚡ EDGE VAULT SYNC</h2>
+         <p>Not know how ❓ to add a batch? open this 👇</p>
+         ‎   <a href="https://jumpshare.com/share/tX24svBldkoCh5otkxK9">Open video</a>
+         <p>Enter Target Batch ID(s):</p>
+        <p style="font-size: 12px; color: #aaa;">(Separate multiple IDs with commas)</p>
+        <input type="text" id="batchIdInput" placeholder="e.g. 69fd8dffe3722cbb00fa0dd8" autocomplete="off">
+        <br>
+        <button id="fetchBtn" onclick="syncBatch()">INITIATE SYNC</button>
+        <div class="loader" id="loader"></div>
+        <div id="terminal-output"></div>
+    </div>
+
+    <script>
+        function syncBatch() {
+            const inputField = document.getElementById('batchIdInput');
+            const batchIds = inputField.value.trim();
+            const terminal = document.getElementById('terminal-output');
+            const loader = document.getElementById('loader');
+            const btn = document.getElementById('fetchBtn');
+
+            if (!batchIds) { alert("Please enter at least one Batch ID."); return; }
+
+            terminal.style.display = 'block';
+            terminal.style.color = '#00f3ff';
+            terminal.innerHTML = "> Executing payload... Connecting to Cloudflare KV...<br>> Fetching data for: " + batchIds;
+            loader.style.display = 'block';
+            btn.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('action', 'fetch_batch');
+            formData.append('batch_ids', batchIds);
+
+            // Connects natively to your new Cloudflare Edge Function
+            fetch('/api/cache', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = 'none';
+                btn.style.display = 'inline-block';
+                inputField.value = ''; 
+
+                if (data.success) {
+                    terminal.style.color = '#0f0';
+                    terminal.innerHTML = `> SUCCESS!<br>> Synced: ${data.batches_synced_this_run} | Failed: ${data.batches_failed}<br>> Total in KV Cache: ${data.total_batches_in_cache}`;
+                } else {
+                    terminal.style.color = '#ff0055';
+                    terminal.innerHTML = `> ERROR: ${data.error}`;
+                }
+            })
+            .catch(error => {
+                loader.style.display = 'none';
+                btn.style.display = 'inline-block';
+                terminal.style.color = '#ff0055';
+                terminal.innerHTML = `> SYSTEM FAILURE: Could not connect to Edge Network.`;
+            });
+        }
+        document.addEventListener('contextmenu', event => event.preventDefault());
+    </script>
+</body>
+</html>

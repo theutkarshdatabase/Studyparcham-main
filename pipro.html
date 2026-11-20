@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<title>StudyParcham - Categories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+    --bg: #0a0d14; --panel: #10141e; --panel2: #161b28; --line: #232a3b;
+    --accent: #5b8cff; --accent2: #a06bff; --text: #eef1f8; --muted: #8590a6;
+    --danger: #ff6b6b; --r: 16px; --side: 340px;
+    --ease: cubic-bezier(.22,1,.36,1);
+}
+html, body { height: 100%; }
+body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif; font-size: 15px;
+    overflow: hidden; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: #2b3347; border-radius: 6px; }
+
+.glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.glow i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .22; }
+.glow i:nth-child(1) { background: var(--accent); top: -22vmax; right: -12vmax; animation: drift 18s ease-in-out infinite alternate; }
+.glow i:nth-child(2) { background: var(--accent2); bottom: -26vmax; left: 10vmax; animation: drift 22s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(6vmax, 5vmax) scale(1.12); } }
+
+.app { position: relative; z-index: 1; display: flex; height: 100vh; height: 100dvh; }
+
+.sidebar {
+    width: var(--side); min-width: var(--side); height: 100%;
+    background: rgba(16,20,30,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid var(--line); display: flex; flex-direction: column;
+}
+.side-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 18px 14px; }
+.side-head h2 { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; }
+.icon-btn {
+    width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--muted); cursor: pointer; font-size: 17px;
+    display: inline-flex; align-items: center; justify-content: center; transition: .2s var(--ease);
+}
+.icon-btn:hover { color: var(--text); border-color: #3a4560; }
+.icon-btn:active { transform: scale(.92); }
+.close-btn { display: none; }
+.side-search { padding: 0 14px 12px; }
+.cat-scroll { overflow-y: auto; flex: 1; padding: 0 10px 20px; overscroll-behavior: contain; }
+.cat-row { margin-bottom: 4px; border-radius: 14px; overflow: hidden; }
+.cat-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; background: transparent; border: 0; border-radius: 14px; cursor: pointer;
+    text-align: left; transition: background .2s;
+}
+.cat-btn:hover { background: var(--panel2); }
+.cat-btn.open { background: linear-gradient(90deg, rgba(91,140,255,.16), rgba(160,107,255,.08)); }
+.cat-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.cat-thumb, .cat-emoji { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; }
+.cat-thumb { object-fit: contain; background: var(--panel2); padding: 4px; }
+.cat-emoji, .emoji-box { background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+.cat-label { font-weight: 500; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arrow { color: var(--muted); font-size: 18px; transition: transform .3s var(--ease), color .2s; }
+.cat-btn.open .arrow { transform: rotate(90deg); color: var(--accent); }
+
+.sub-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+.sub-panel.show { grid-template-rows: 1fr; }
+.sub-inner { overflow: hidden; min-height: 0; }
+.sub-pad { padding: 8px 4px 12px; }
+.sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sub-card {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 8px; text-align: center; font-size: 13px; font-weight: 500; line-height: 1.35;
+    cursor: pointer; transition: .2s var(--ease); animation: pop .4s var(--ease) both; animation-delay: calc(var(--i,0) * 25ms);
+}
+.sub-card:hover { border-color: var(--accent); background: #1a2340; transform: translateY(-2px); }
+.sub-card:active { transform: scale(.96); }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+.msg { font-size: 13px; color: var(--muted); padding: 8px 4px; display: flex; align-items: center; gap: 10px; }
+.msg.err { color: var(--danger); }
+.retry { background: none; border: 1px solid currentColor; border-radius: 8px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: inherit; }
+.spinner { width: 16px; height: 16px; border: 2px solid #333b50; border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.skel { height: 42px; border-radius: 12px; background: linear-gradient(100deg, var(--panel2) 30%, #212840 50%, var(--panel2) 70%); background-size: 220% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -220% 0; } }
+
+.main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; scroll-behavior: smooth; overscroll-behavior: contain; }
+.main-in { max-width: 1280px; margin: 0 auto; padding: 36px 40px 60px; }
+.topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+.menu-btn { display: none; }
+.title-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; flex-wrap: wrap; }
+h1 {
+    font-family: 'Sora', sans-serif; font-weight: 800; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.02em;
+    background: linear-gradient(100deg, #fff 20%, #9db8ff 45%, #c5a3ff 60%, #fff 80%); background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sheen 7s ease-in-out infinite alternate;
+}
+.tagline {
+    width: 100%; font-size: 14px; font-weight: 500; color: #9db8ff; margin-top: 4px;
+}
+@keyframes sheen { to { background-position: 100% 0; } }
+.pill { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 6px 20px -6px var(--accent); }
+
+.search { position: relative; width: 100%; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search input {
+    width: 100%; height: 46px; padding: 0 16px 0 42px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font: inherit; font-size: 15px; transition: .2s;
+}
+.search input::placeholder { color: #5f6a82; }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(91,140,255,.15); }
+.top-search { max-width: 360px; }
+.side-search .search input { height: 42px; }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.card {
+    position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 22px 12px 18px; text-align: center; cursor: pointer;
+    transition: transform .3s var(--ease), border-color .2s, background .2s, box-shadow .3s;
+    animation: rise .6s var(--ease) both; animation-delay: calc(min(var(--i), 20) * 40ms);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(91,140,255,.22), transparent 65%); opacity: 0; transition: opacity .3s; }
+.card:hover { transform: translateY(-6px); border-color: #3b4a73; box-shadow: 0 18px 40px -18px rgba(91,140,255,.5); }
+.card:hover::after, .card.active::after { opacity: 1; }
+.card:active { transform: scale(.97); }
+.card.active { border-color: var(--accent); background: #131b33; }
+.card > * { position: relative; z-index: 1; }
+.card-icon, .emoji-box { width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 15px; }
+.card-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; transition: transform .35s var(--ease); }
+.card:hover .card-icon img, .card:hover .emoji-box { transform: scale(1.1) rotate(-3deg); }
+.emoji-box { font-size: 26px; transition: transform .35s var(--ease); }
+.card h3 { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; overflow-wrap: anywhere; }
+.badge-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #9db8ff; background: rgba(91,140,255,.13); padding: 3px 10px; border-radius: 999px; display: inline-block; }
+
+.sel-panel {
+    margin-top: 32px; background: rgba(16,20,30,.9); border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px; display: none; scroll-margin-top: 16px;
+}
+.sel-panel.show { display: block; animation: rise .5s var(--ease) both; }
+.sel-panel h2 { font-family: 'Sora', sans-serif; font-size: 19px; font-weight: 700; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.sub-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.sub-main-card {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 14px;
+    text-align: center; font-weight: 500; font-size: 14.5px; line-height: 1.35; cursor: pointer;
+    transition: .25s var(--ease); animation: pop .45s var(--ease) both; animation-delay: calc(min(var(--i,0), 16) * 30ms);
+}
+.sub-main-card:hover { border-color: var(--accent); background: #1a2340; transform: translateY(-3px); box-shadow: 0 12px 28px -16px var(--accent); }
+.sub-main-card:active { transform: scale(.96); }
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.skel-grid .skel { height: 58px; }
+
+.error-box { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.4); color: var(--danger); border-radius: 14px; padding: 14px 18px; margin-bottom: 22px; }
+.empty { text-align: center; color: var(--muted); padding: 50px 10px; display: none; }
+.empty.show { display: block; }
+
+.backdrop { display: none; }
+
+@media (max-width: 900px) {
+    .sidebar {
+        position: fixed; z-index: 50; left: 0; top: 0; bottom: 0; width: min(88vw, 360px); min-width: 0;
+        transform: translateX(-102%); transition: transform .4s var(--ease); background: #0e121b;
+        padding-top: env(safe-area-inset-top); box-shadow: 30px 0 60px -20px rgba(0,0,0,.6);
+    }
+    body.drawer .sidebar { transform: none; }
+    .close-btn, .menu-btn { display: inline-flex; }
+    .backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(4,6,10,.65); opacity: 0; pointer-events: none; transition: opacity .3s; }
+    body.drawer .backdrop { opacity: 1; pointer-events: auto; }
+    .main-in { padding: 18px 16px 48px; }
+    .top-search { max-width: none; flex-basis: 100%; order: 3; }
+    .topbar { margin-bottom: 22px; }
+    .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .card { padding: 18px 10px 14px; }
+    .card-icon, .emoji-box { width: 54px; height: 54px; }
+    .sel-panel { padding: 18px 14px; border-radius: 18px; }
+    .sub-cards-grid, .skel-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 380px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card h3 { font-size: 13px; }
+}
+@media (hover: none) {
+    .card:hover, .sub-card:hover, .sub-main-card:hover { transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes spinang { to { --ang: 360deg; } }
+@keyframes dots { to { background-position: 28px 28px; } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes glowpulse { 0%,100% { box-shadow: 0 6px 18px -8px var(--accent); } 50% { box-shadow: 0 8px 28px -4px var(--accent2); } }
+@keyframes slidein { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes gradmove { to { background-position: 200% 0; } }
+html::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgba(150,170,255,.16) 1px, transparent 1.4px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 10%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 30%, #000 10%, transparent 75%); animation: dots 6s linear infinite; }
+.card::before, .teacher-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.6px; background: conic-gradient(from var(--ang), transparent 0 55%, #5b8cff, #a06bff, #ff7ad9, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .35s; animation: spinang 3.2s linear infinite; pointer-events: none; z-index: 3; }
+.card:hover::before, .card.active::before, .teacher-card:hover::before { opacity: 1; }
+.card::after, .teacher-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(280px circle at var(--mx,50%) var(--my,0%), rgba(125,150,255,.24), transparent 62%); opacity: 0; transition: opacity .3s; z-index: 2; }
+.card:hover::after, .card.active::after, .teacher-card:hover::after { opacity: 1; }
+.card, .teacher-card { position: relative; }
+.pro-badge, .pill { animation: glowpulse 3s ease-in-out infinite; }
+.nav-loader .ring { box-shadow: 0 0 30px rgba(91,140,255,.45); }
+@media (hover: hover) {
+    .card:hover, .teacher-card:hover, .pl-video-card:hover, .sub-main-card:hover { transform: perspective(800px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.02); transition: transform .14s ease-out, border-color .2s, box-shadow .3s; }
+}
+.ch { display: inline-block; background-image: linear-gradient(100deg, #fff 10%, #9db8ff 50%, #c5a3ff 90%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: chin .8s var(--ease) both, gradmove 6s linear infinite; animation-delay: calc(var(--c) * 50ms), 0s; }
+@keyframes chin { from { opacity: 0; transform: translateY(24px) rotate(6deg) scale(.7); filter: blur(6px); } }
+.ch:hover { transform: translateY(-4px) scale(1.15); transition: transform .2s var(--ease); }
+h1 { background: none; animation: none; -webkit-text-fill-color: initial; color: var(--text); }
+.cat-row { animation: slidein .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.cat-btn.open { box-shadow: inset 3px 0 0 var(--accent); }
+.card-icon { animation: float 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.45s); }
+.emoji-box { box-shadow: 0 10px 24px -10px var(--accent); }
+.sub-card, .sub-main-card { position: relative; overflow: hidden; }
+.sub-main-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(180px circle at var(--mx,50%) var(--my,50%), rgba(125,150,255,.22), transparent 65%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.sub-main-card:hover::after { opacity: 1; }
+.search input:focus { transform: scale(1.01); }
+.search input { transition: .3s var(--ease); }
+.card::after { background: radial-gradient(280px circle at var(--mx,50%) var(--my,0%), rgba(125,150,255,.24), transparent 62%); }
+</style>
+</head>
+<body>
+<div class="glow"><i></i><i></i></div>
+<div class="backdrop" id="backdrop"></div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+    <div class="side-head">
+        <h2>Categories</h2>
+        <button class="icon-btn close-btn" id="closeBtn" aria-label="Close menu">✕</button>
+    </div>
+    <div class="side-search">
+        <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="sideSearch" placeholder="Search" autocomplete="off" aria-label="Search categories">
+        </label>
+    </div>
+    <div class="cat-scroll">
+                                <div class="cat-row" data-search="pw nsat">
+                <button class="cat-btn" data-id="6a916930a05e247fa6f5a478" data-name="PW NSAT" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/e99a5023-8bd3-4315-af19-66b0106873b1.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">PW NSAT</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-6a916930a05e247fa6f5a478"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="neet">
+                <button class="cat-btn" data-id="6899be47f160dfc3d663044a" data-name="NEET" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/333f01d4-6eef-4242-9984-f523f36ccb67.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">NEET</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-6899be47f160dfc3d663044a"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="jee &amp; state engineering exams">
+                <button class="cat-btn" data-id="68d4e8f13fefe86d8ab461e2" data-name="JEE &amp; State Engineering Exams" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/eed4f111-30bb-4871-ad22-b3597b4ca63e.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">JEE &amp; State Engineering Exams</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4e8f13fefe86d8ab461e2"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="upsc">
+                <button class="cat-btn" data-id="6943f603e4f92c8af032e2dc" data-name="UPSC" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/383231fe-cfca-4a3a-bffa-93c9ec4357fc.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">UPSC</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-6943f603e4f92c8af032e2dc"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="defence">
+                <button class="cat-btn" data-id="699ee64089e6679057258e2b" data-name="Defence" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/86b0eba9-7a7f-477a-a763-848ecc8b6d2a.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Defence</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-699ee64089e6679057258e2b"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="mba">
+                <button class="cat-btn" data-id="6a17e9c9055d582563a4b8f4" data-name="MBA" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/30dafd95-9115-4d68-a938-1b8627fd1345.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">MBA</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-6a17e9c9055d582563a4b8f4"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="cuet">
+                <button class="cat-btn" data-id="69c6574572180df0f5b358ce" data-name="CUET" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/2683ac11-efe3-47d9-8e1d-92479d116ef9.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">CUET</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-69c6574572180df0f5b358ce"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="csir net">
+                <button class="cat-btn" data-id="69f0b39ea343b74dca7ae069" data-name="CSIR NET" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/488fefa7-552f-4ab6-80e7-f81d9d926838.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">CSIR NET</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-69f0b39ea343b74dca7ae069"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="law">
+                <button class="cat-btn" data-id="6a7e108bdbb4012f28e858d4" data-name="Law" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/779210e1-ceda-49f7-b865-0381541d50e9.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Law</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-6a7e108bdbb4012f28e858d4"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="class 12th">
+                <button class="cat-btn" data-id="68d4e9ab92056f6be510faac" data-name="Class 12th" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/ccebef3e-a39f-4ced-883f-49ac5e544e26.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Class 12th</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4e9ab92056f6be510faac"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="class 11th">
+                <button class="cat-btn" data-id="68d4ea1f4779d0d774f43e42" data-name="Class 11th" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/b9f97bcb-7d90-4e05-a6d4-f7c0a2bf3e24.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Class 11th</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4ea1f4779d0d774f43e42"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="class 10th">
+                <button class="cat-btn" data-id="68d4ea84ae29727e1ae8e4c7" data-name="Class 10th" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/35877d7f-07b3-4659-91c6-3cae0ccc6ac9.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Class 10th</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4ea84ae29727e1ae8e4c7"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="class 9th">
+                <button class="cat-btn" data-id="68d4eb45a249ee2664bb1d90" data-name="Class 9th" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/f585be5e-b5df-43cd-8911-3760bbbbc639.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Class 9th</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4eb45a249ee2664bb1d90"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="ca">
+                <button class="cat-btn" data-id="69a176ecad0dddb8ab3fa197" data-name="CA" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/8e26b0b6-56f0-4833-8ae6-19a2d5936531.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">CA</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-69a176ecad0dddb8ab3fa197"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="gate">
+                <button class="cat-btn" data-id="69afe120f00a0dd068c6b406" data-name="GATE" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/d3a0dd8f-2c2c-4cb0-bb68-dcc23fde633d.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">GATE</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-69afe120f00a0dd068c6b406"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="classes 6th to 8th">
+                <button class="cat-btn" data-id="68d4ebb7932eb88fe7c6de75" data-name="Classes 6th to 8th" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/d11e89d1-1c40-470b-9a20-bd7b4e30cb57.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Classes 6th to 8th</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4ebb7932eb88fe7c6de75"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="classes 1st to 5th">
+                <button class="cat-btn" data-id="68d4ec1b8ea935a81b29d15d" data-name="Classes 1st to 5th" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/9188d7af-14ea-48d6-a3d2-8c72882e9b85.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Classes 1st to 5th</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4ec1b8ea935a81b29d15d"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="kindergarten">
+                <button class="cat-btn" data-id="68d4ec9cc2d8df9fc908cf05" data-name="Kindergarten" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/2499eef8-f1f2-4d64-b5d9-da110486e57a.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Kindergarten</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68d4ec9cc2d8df9fc908cf05"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="olympiad">
+                <button class="cat-btn" data-id="68ef60a582a3a9d106786593" data-name="Olympiad" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/ded8efe4-7261-45c7-9647-3eb2a722b3a1.svg" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Olympiad</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-68ef60a582a3a9d106786593"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        <div class="cat-row" data-search="skills">
+                <button class="cat-btn" data-id="69f9f58eb800bb3ddec48cfc" data-name="Skills" aria-expanded="false">
+                    <div class="cat-left">
+                                                    <img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/30b3fa0b-db48-4fa0-90d4-436b11910998.png" alt="" class="cat-thumb" loading="lazy">
+                            <div class="cat-emoji" style="display:none;">📚</div>
+                                                <span class="cat-label">Skills</span>
+                    </div>
+                    <span class="arrow">›</span>
+                </button>
+                <div class="sub-panel" id="sub-69f9f58eb800bb3ddec48cfc"><div class="sub-inner"><div class="sub-pad"></div></div></div>
+            </div>
+                        </div>
+</aside>
+
+<main class="main" id="main">
+  <div class="main-in">
+    <div class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <div class="title-wrap">
+            <h1>StudyParcham</h1>
+            <span class="pill">20</span>
+            <div class="tagline">Sapno ki Udaan StudyParcham ke sath</div>
+        </div>
+        <label class="search top-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="mainSearch" placeholder="Search" autocomplete="off" aria-label="Search categories">
+        </label>
+    </div>
+
+    
+    <div class="cards-grid" id="cards">
+                <div class="card" style="--i:0" data-id="6a916930a05e247fa6f5a478" data-name="PW NSAT" data-search="pw nsat" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/e99a5023-8bd3-4315-af19-66b0106873b1.png" alt="" loading="lazy"></div>
+                        <h3>PW NSAT</h3>
+            <span class="badge-sub">7 sub</span>        </div>
+                <div class="card" style="--i:1" data-id="6899be47f160dfc3d663044a" data-name="NEET" data-search="neet" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/333f01d4-6eef-4242-9984-f523f36ccb67.png" alt="" loading="lazy"></div>
+                        <h3>NEET</h3>
+            <span class="badge-sub">8 sub</span>        </div>
+                <div class="card" style="--i:2" data-id="68d4e8f13fefe86d8ab461e2" data-name="JEE &amp; State Engineering Exams" data-search="jee &amp; state engineering exams" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/eed4f111-30bb-4871-ad22-b3597b4ca63e.png" alt="" loading="lazy"></div>
+                        <h3>JEE &amp; State Engineering Exams</h3>
+            <span class="badge-sub">9 sub</span>        </div>
+                <div class="card" style="--i:3" data-id="6943f603e4f92c8af032e2dc" data-name="UPSC" data-search="upsc" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/383231fe-cfca-4a3a-bffa-93c9ec4357fc.png" alt="" loading="lazy"></div>
+                        <h3>UPSC</h3>
+            <span class="badge-sub">3 sub</span>        </div>
+                <div class="card" style="--i:4" data-id="699ee64089e6679057258e2b" data-name="Defence" data-search="defence" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/86b0eba9-7a7f-477a-a763-848ecc8b6d2a.png" alt="" loading="lazy"></div>
+                        <h3>Defence</h3>
+            <span class="badge-sub">3 sub</span>        </div>
+                <div class="card" style="--i:5" data-id="6a17e9c9055d582563a4b8f4" data-name="MBA" data-search="mba" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/30dafd95-9115-4d68-a938-1b8627fd1345.png" alt="" loading="lazy"></div>
+                        <h3>MBA</h3>
+            <span class="badge-sub">2 sub</span>        </div>
+                <div class="card" style="--i:6" data-id="69c6574572180df0f5b358ce" data-name="CUET" data-search="cuet" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/2683ac11-efe3-47d9-8e1d-92479d116ef9.png" alt="" loading="lazy"></div>
+                        <h3>CUET</h3>
+            <span class="badge-sub">3 sub</span>        </div>
+                <div class="card" style="--i:7" data-id="69f0b39ea343b74dca7ae069" data-name="CSIR NET" data-search="csir net" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/488fefa7-552f-4ab6-80e7-f81d9d926838.png" alt="" loading="lazy"></div>
+                        <h3>CSIR NET</h3>
+            <span class="badge-sub">4 sub</span>        </div>
+                <div class="card" style="--i:8" data-id="6a7e108bdbb4012f28e858d4" data-name="Law" data-search="law" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/779210e1-ceda-49f7-b865-0381541d50e9.png" alt="" loading="lazy"></div>
+                        <h3>Law</h3>
+            <span class="badge-sub">1 sub</span>        </div>
+                <div class="card" style="--i:9" data-id="68d4e9ab92056f6be510faac" data-name="Class 12th" data-search="class 12th" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/ccebef3e-a39f-4ced-883f-49ac5e544e26.png" alt="" loading="lazy"></div>
+                        <h3>Class 12th</h3>
+            <span class="badge-sub">9 sub</span>        </div>
+                <div class="card" style="--i:10" data-id="68d4ea1f4779d0d774f43e42" data-name="Class 11th" data-search="class 11th" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/b9f97bcb-7d90-4e05-a6d4-f7c0a2bf3e24.png" alt="" loading="lazy"></div>
+                        <h3>Class 11th</h3>
+            <span class="badge-sub">2 sub</span>        </div>
+                <div class="card" style="--i:11" data-id="68d4ea84ae29727e1ae8e4c7" data-name="Class 10th" data-search="class 10th" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/35877d7f-07b3-4659-91c6-3cae0ccc6ac9.png" alt="" loading="lazy"></div>
+                        <h3>Class 10th</h3>
+            <span class="badge-sub">14 sub</span>        </div>
+                <div class="card" style="--i:12" data-id="68d4eb45a249ee2664bb1d90" data-name="Class 9th" data-search="class 9th" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/f585be5e-b5df-43cd-8911-3760bbbbc639.png" alt="" loading="lazy"></div>
+                        <h3>Class 9th</h3>
+            <span class="badge-sub">5 sub</span>        </div>
+                <div class="card" style="--i:13" data-id="69a176ecad0dddb8ab3fa197" data-name="CA" data-search="ca" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/8e26b0b6-56f0-4833-8ae6-19a2d5936531.png" alt="" loading="lazy"></div>
+                        <h3>CA</h3>
+            <span class="badge-sub">2 sub</span>        </div>
+                <div class="card" style="--i:14" data-id="69afe120f00a0dd068c6b406" data-name="GATE" data-search="gate" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/d3a0dd8f-2c2c-4cb0-bb68-dcc23fde633d.png" alt="" loading="lazy"></div>
+                        <h3>GATE</h3>
+            <span class="badge-sub">6 sub</span>        </div>
+                <div class="card" style="--i:15" data-id="68d4ebb7932eb88fe7c6de75" data-name="Classes 6th to 8th" data-search="classes 6th to 8th" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/d11e89d1-1c40-470b-9a20-bd7b4e30cb57.png" alt="" loading="lazy"></div>
+                        <h3>Classes 6th to 8th</h3>
+            <span class="badge-sub">3 sub</span>        </div>
+                <div class="card" style="--i:16" data-id="68d4ec1b8ea935a81b29d15d" data-name="Classes 1st to 5th" data-search="classes 1st to 5th" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/9188d7af-14ea-48d6-a3d2-8c72882e9b85.png" alt="" loading="lazy"></div>
+                        <h3>Classes 1st to 5th</h3>
+            <span class="badge-sub">5 sub</span>        </div>
+                <div class="card" style="--i:17" data-id="68d4ec9cc2d8df9fc908cf05" data-name="Kindergarten" data-search="kindergarten" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/2499eef8-f1f2-4d64-b5d9-da110486e57a.png" alt="" loading="lazy"></div>
+                        <h3>Kindergarten</h3>
+            <span class="badge-sub">3 sub</span>        </div>
+                <div class="card" style="--i:18" data-id="68ef60a582a3a9d106786593" data-name="Olympiad" data-search="olympiad" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/ded8efe4-7261-45c7-9647-3eb2a722b3a1.svg" alt="" loading="lazy"></div>
+                        <h3>Olympiad</h3>
+            <span class="badge-sub">1 sub</span>        </div>
+                <div class="card" style="--i:19" data-id="69f9f58eb800bb3ddec48cfc" data-name="Skills" data-search="skills" tabindex="0" role="button">
+                            <div class="card-icon"><img src="https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/30b3fa0b-db48-4fa0-90d4-436b11910998.png" alt="" loading="lazy"></div>
+                        <h3>Skills</h3>
+            <span class="badge-sub">2 sub</span>        </div>
+            </div>
+    <div class="empty" id="empty">🔍</div>
+
+    <section class="sel-panel" id="selPanel">
+        <h2 id="selTitle">Subcategories</h2>
+        <div id="selContent"></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<script>
+// Replace this variable below with your own video URL API endpoint
+const API = 'YOUR_OWN_API_URL_HERE'; 
+const cache = {};
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
+
+document.addEventListener('error', e => {
+    const t = e.target;
+    if (t.tagName !== 'IMG') return;
+    if (t.classList.contains('cat-thumb')) { t.style.display = 'none'; if (t.nextElementSibling) t.nextElementSibling.style.display = 'flex'; }
+    else if (t.parentNode.classList.contains('card-icon')) { t.parentNode.outerHTML = '<div class="emoji-box">📚</div>'; }
+}, true);
+
+const setDrawer = on => document.body.classList.toggle('drawer', on);
+$('#menuBtn').onclick = () => setDrawer(true);
+$('#closeBtn').onclick = () => setDrawer(false);
+$('#backdrop').onclick = () => setDrawer(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
+
+async function fetchSubs(id) {
+    if (cache[id]) return cache[id];
+    try {
+        const r = await fetch(API + encodeURIComponent(id));
+        const j = await r.json();
+        return (cache[id] = j?.data?.data ?? []);
+    } catch (e) { return null; }
+}
+
+function go(s, parentId) {
+    window.location.href = `study.php?id=${s._id}&name=${encodeURIComponent(s.name)}&parent=${parentId}`;
+}
+
+function build(subs, cls, parentId, wrapCls) {
+    const g = document.createElement('div');
+    g.className = wrapCls;
+    subs.forEach((s, i) => {
+        const d = document.createElement('div');
+        d.className = cls; d.textContent = s.name;
+        d.style.setProperty('--i', i);
+        d.tabIndex = 0; d.setAttribute('role', 'button');
+        d.onclick = e => { e.stopPropagation(); $$('.sub-card').forEach(c => c.classList.remove('selected')); go(s, parentId); };
+        d.onkeydown = e => { if (e.key === 'Enter') d.click(); };
+        g.appendChild(d);
+    });
+    return g;
+}
+
+function setActive(id) {
+    $$('.card').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+}
+
+async function loadPanel(btn) {
+    const id = btn.dataset.id;
+    const pad = $('#sub-' + id + ' .sub-pad');
+    if (pad.dataset.loaded) return;
+    pad.dataset.loaded = '1';
+    pad.innerHTML = '<div class="sub-grid"><div class="skel"></div><div class="skel"></div></div>';
+    const subs = await fetchSubs(id);
+    if (!subs) {
+        delete pad.dataset.loaded;
+        pad.innerHTML = '<div class="msg err">⚠️ <button class="retry">Retry</button></div>';
+        pad.querySelector('.retry').onclick = e => { e.stopPropagation(); loadPanel(btn); };
+        return;
+    }
+    if (!subs.length) { pad.innerHTML = '<div class="msg">📭</div>'; return; }
+    pad.innerHTML = '';
+    pad.appendChild(build(subs, 'sub-card', id, 'sub-grid'));
+}
+
+function closeAll() {
+    $$('.cat-btn.open').forEach(b => {
+        b.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+        $('#sub-' + b.dataset.id).classList.remove('show');
+    });
+}
+
+async function toggleCat(btn) {
+    const isOpen = btn.classList.contains('open');
+    closeAll();
+    if (isOpen) return;
+    btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    $('#sub-' + btn.dataset.id).classList.add('show');
+    setActive(btn.dataset.id);
+    showSel(btn.dataset.name, btn.dataset.id, false);
+    loadPanel(btn);
+}
+
+let selToken = 0;
+async function showSel(name, id, scroll = true) {
+    const panel = $('#selPanel'), cont = $('#selContent');
+    const token = ++selToken;
+    panel.classList.add('show');
+    $('#selTitle').textContent = name;
+    cont.innerHTML = '<div class="skel-grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+    if (scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const subs = await fetchSubs(id);
+    if (token !== selToken) return;
+    if (!subs) { cont.innerHTML = '<div class="msg err">⚠️ <button class="retry">Retry</button></div>'; cont.querySelector('.retry').onclick = () => showSel(name, id, false); return; }
+    if (!subs.length) { cont.innerHTML = '<div class="msg">📭</div>'; return; }
+    cont.innerHTML = '';
+    cont.appendChild(build(subs, 'sub-main-card', id, 'sub-cards-grid'));
+}
+
+function cardClick(card) {
+    const id = card.dataset.id, name = card.dataset.name;
+    setActive(id);
+    const btn = $(`.cat-btn[data-id="${id}"]`);
+    if (btn && !btn.classList.contains('open')) {
+        closeAll();
+        btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+        $('#sub-' + id).classList.add('show');
+        loadPanel(btn);
+        if (!isMobile()) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    showSel(name, id, true);
+}
+
+$$('.cat-btn').forEach(b => b.addEventListener('click', () => toggleCat(b)));
+$$('.card').forEach(c => {
+    c.addEventListener('click', () => cardClick(c));
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cardClick(c); } });
+});
+
+function filter(q) {
+    q = q.trim().toLowerCase();
+    let shown = 0;
+    $$('.card').forEach(c => { const m = c.dataset.search.includes(q); c.style.display = m ? '' : 'none'; if (m) shown++; });
+    $$('.cat-row').forEach(r => { r.style.display = r.dataset.search.includes(q) ? '' : 'none'; });
+    $('#empty').classList.toggle('show', shown === 0 && $$('.card').length > 0);
+}
+['#mainSearch', '#sideSearch'].forEach(s => {
+    const el = $(s);
+    el.addEventListener('input', () => {
+        const other = s === '#mainSearch' ? '#sideSearch' : '#mainSearch';
+        $(other).value = el.value; filter(el.value);
+    });
+});
+(function () {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const sel = '.card,.teacher-card,.pl-video-card,.sub-main-card';
+    document.addEventListener('pointermove', e => {
+        const el = e.target.closest && e.target.closest(sel);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--mx', (x * 100) + '%');
+        el.style.setProperty('--my', (y * 100) + '%');
+        el.style.setProperty('--rx', ((.5 - y) * 9) + 'deg');
+        el.style.setProperty('--ry', ((x - .5) * 9) + 'deg');
+    });
+    document.addEventListener('pointerout', e => {
+        const el = e.target.closest && e.target.closest(sel);
+        if (el && !el.contains(e.relatedTarget)) {
+            el.style.setProperty('--rx', '0deg');
+            el.style.setProperty('--ry', '0deg');
+        }
+    });
+})();
+(function () {
+    const h = document.querySelector('h1');
+    if (h) {
+        const t = h.textContent;
+        h.setAttribute('aria-label', t);
+        h.textContent = '';
+        [...t].forEach((c, i) => {
+            const s = document.createElement('span');
+            s.className = 'ch';
+            s.setAttribute('aria-hidden', 'true');
+            s.style.setProperty('--c', i);
+            s.textContent = c === ' ' ? '\u00a0' : c;
+            h.appendChild(s);
+        });
+    }
+    document.querySelectorAll('.cat-row').forEach((r, i) => r.style.setProperty('--i', Math.min(i, 14)));
+})();
+</script>
+</body>
+</html>

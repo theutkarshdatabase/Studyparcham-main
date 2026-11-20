@@ -1,0 +1,20 @@
+                 ARDUINO UNO
+              ┌───────────────┐
+ HC-SR04      │               │
+ VCC ─────────┤ 5V            │
+ GND ─────────┤ GND           │
+ TRIG ────────┤ D9            │
+ ECHO ────────┤ D10           │
+              │               │
+ Moisture     │               │
+ VCC ─────────┤ 5V            │
+ GND ─────────┤ GND           │
+ AO ──────────┤ A0            │
+              │               │
+ Servo        │               │
+ Signal ──────┤ D6            │
+ GND ─────────┤ GND           │
+ 5V ──────────┤ 5V*           │
+              └───────────────┘
+
+ *Use separate 5V supply if servo draws too much current.

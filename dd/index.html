@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VANGUARD | Digital Collective</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Configuration & Custom Styles -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            podium: ['"FSP DEMO - PODIUM Sharp 4.11"', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer base {
+      @font-face {
+        font-family: 'FSP DEMO - PODIUM Sharp 4.11';
+        src: url('https://db.onlinewebfonts.com/t/8b75d9dcff6a48c35a46656192adf019.woff2') format('woff2'),
+             url('https://db.onlinewebfonts.com/t/8b75d9dcff6a48c35a46656192adf019.woff') format('woff');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+    }
+
+    @layer utilities {
+      .font-podium {
+        font-family: 'FSP DEMO - PODIUM Sharp 4.11', sans-serif;
+      }
+      
+      .animate-fade-up {
+        opacity: 0;
+        animation: fade-up 0.8s ease-out forwards;
+      }
+      .animate-fade-up-delay-1 {
+        opacity: 0;
+        animation: fade-up 0.8s ease-out 0.2s forwards;
+      }
+      .animate-fade-up-delay-2 {
+        opacity: 0;
+        animation: fade-up 0.8s ease-out 0.4s forwards;
+      }
+      .animate-fade-up-delay-3 {
+        opacity: 0;
+        animation: fade-up 0.8s ease-out 0.6s forwards;
+      }
+      .animate-fade-up-delay-4 {
+        opacity: 0;
+        animation: fade-up 0.8s ease-out 0.8s forwards;
+      }
+      
+      @keyframes fade-up {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes scale-in {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+      }
+    }
+  </style>
+
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel for inline JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide React Icons -->
+  <script src="https://unpkg.com/lucide-react@0.344.0/dist/umd/lucide-react.min.js"></script>
+</head>
+<body class="bg-black text-white antialiased overflow-hidden">
+  
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const { ArrowUpRight, Award, Crown, X } = window.lucideReact;
+
+    function App() {
+      const [menuOpen, setMenuOpen] = useState(false);
+
+      const navLinks = ["Projects", "Studio", "Offerings", "Inquire"];
+      const stats = [
+        { value: "250+", label: "Brands Transformed" },
+        { value: "95%", label: "Client Retention" },
+        { value: "10+", label: "Years in the Game" },
+      ];
+
+      return (
+        <div className="relative w-full h-screen overflow-hidden bg-black selection:bg-white/30">
+          {/* Background Video */}
+          <video 
+            autoPlay 
+            muted 
+            loop 
+            playsInline 
+            className="absolute inset-0 w-full h-full object-cover opacity-60 z-0 pointer-events-none"
+          >
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260606_154941_df1a96e1-a06f-450c-bd02-d863414cc1a0.mp4" type="video/mp4" />
+          </video>
+          
+          {/* Subtle Overlay to ensure contrast */}
+          <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
+
+          {/* Navbar */}
+          <nav className="absolute top-0 left-0 w-full z-40 flex items-center justify-between px-6 sm:px-10 lg:px-16 py-5 lg:py-7">
+            {/* Left: Brand Name */}
+            <div className="font-podium text-white font-bold uppercase text-2xl sm:text-3xl tracking-wider select-none cursor-pointer">
+              VANGUARD
+            </div>
+
+            {/* Center: Nav Links (Desktop) */}
+            <div className="hidden md:flex items-center gap-8 lg:gap-12 absolute left-1/2 -translate-x-1/2">
+              {navLinks.map((link) => (
+                <a 
+                  key={link} 
+                  href={`#${link.toLowerCase()}`}
+                  className="font-inter text-sm text-white/80 tracking-widest uppercase hover:text-white transition-colors duration-300"
+                >
+                  {link}
+                </a>
+              ))}
+            </div>
+
+            {/* Right: CTA (Desktop) */}
+            <a 
+              href="#contact" 
+              className="hidden md:flex items-center gap-2 border border-white/30 hover:border-white/60 px-6 py-3 text-xs tracking-widest uppercase hover:bg-white/10 transition-all duration-300 font-inter group"
+            >
+              GET IN TOUCH
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
+            </a>
+
+            {/* Right: Hamburger (Mobile) */}
+            <button 
+              onClick={() => setMenuOpen(true)} 
+              className="md:hidden flex flex-col space-y-1.5 p-2 cursor-pointer outline-none"
+              aria-label="Open Menu"
+            >
+              <div className="w-6 h-0.5 bg-white transition-all"></div>
+              <div className="w-6 h-0.5 bg-white transition-all"></div>
+              <div className="w-4 h-0.5 bg-white transition-all"></div>
+            </button>
+          </nav>
+
+          {/* Mobile Menu Overlay */}
+          <div 
+            className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-sm transition-all duration-500 flex flex-col ${
+              menuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
+            }`}
+          >
+            <div className="flex items-center justify-between px-6 py-5">
+              <div className="font-podium text-white font-bold uppercase text-2xl tracking-wider">
+                VANGUARD
+              </div>
+              <button 
+                onClick={() => setMenuOpen(false)} 
+                className="text-white p-2 hover:rotate-90 transition-transform duration-300"
+                aria-label="Close Menu"
+              >
+                <X className="w-8 h-8" />
+              </button>
+            </div>
+
+            <div className="flex-1 flex flex-col items-center justify-center gap-8">
+              {navLinks.map((link, i) => (
+                <a 
+                  key={link}
+                  href={`#${link.toLowerCase()}`}
+                  onClick={() => setMenuOpen(false)}
+                  className="font-podium text-4xl sm:text-5xl text-white uppercase hover:text-white/70 transition-colors"
+                  style={{
+                    transitionProperty: 'opacity, transform',
+                    transitionDuration: '500ms',
+                    transitionTimingFunction: 'ease-out',
+                    transitionDelay: menuOpen ? `${i * 80 + 100}ms` : '0ms',
+                    opacity: menuOpen ? 1 : 0,
+                    transform: menuOpen ? 'translateY(0)' : 'translateY(20px)'
+                  }}
+                >
+                  {link}
+                </a>
+              ))}
+              
+              <a 
+                href="#contact"
+                onClick={() => setMenuOpen(false)}
+                className="mt-6 border border-white/30 hover:border-white/60 px-8 py-4 text-sm tracking-widest uppercase text-white font-inter group flex items-center gap-2"
+                style={{
+                  transitionProperty: 'opacity, transform',
+                  transitionDuration: '500ms',
+                  transitionTimingFunction: 'ease-out',
+                  transitionDelay: menuOpen ? `${navLinks.length * 80 + 100}ms` : '0ms',
+                  opacity: menuOpen ? 1 : 0,
+                  transform: menuOpen ? 'translateY(0)' : 'translateY(20px)'
+                }}
+              >
+                GET IN TOUCH
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
+            </div>
+          </div>
+
+          {/* Hero Content */}
+          <main className="relative z-20 h-full w-full flex flex-col justify-center px-6 sm:px-10 lg:px-16">
+            
+            {/* Tagline */}
+            <div className="animate-fade-up mb-6 lg:mb-8 flex items-center gap-2.5">
+              <Crown className="w-4 h-4 text-white/70" />
+              <span className="text-white/70 text-xs sm:text-sm font-inter tracking-[0.3em] uppercase">
+                World-Class Digital Collective
+              </span>
+            </div>
+
+            {/* Main Heading */}
+            <h1 className="animate-fade-up-delay-1 font-podium text-white uppercase leading-[0.92] tracking-tight text-[clamp(2.8rem,8vw,7rem)] flex flex-col">
+              <span>Design.</span>
+              <span>Disrupt.</span>
+              <span>Conquer.</span>
+            </h1>
+
+            {/* Subtext */}
+            <p className="animate-fade-up-delay-2 mt-6 lg:mt-8 text-white/70 text-sm sm:text-base font-inter leading-relaxed max-w-md">
+              We build fierce brand identities <br className="hidden sm:block" />
+              that don't just turn heads &mdash; <strong className="text-white font-semibold">they lead.</strong>
+            </p>
+
+            {/* CTA Row */}
+            <div className="animate-fade-up-delay-3 mt-8 lg:mt-10 flex flex-wrap items-center gap-4 sm:gap-6">
+              <a 
+                href="#work" 
+                className="group bg-black hover:bg-neutral-900 px-5 sm:px-7 py-3 sm:py-4 text-[11px] sm:text-xs tracking-widest uppercase text-white font-inter flex items-center gap-2 transition-colors"
+              >
+                SEE OUR WORK
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
+              </a>
+              
+              <div className="hidden sm:flex items-center gap-3 ml-2">
+                <Award className="w-8 h-8 text-white/50" />
+                <div className="flex flex-col">
+                  <span className="text-white/60 text-xs tracking-wider uppercase font-inter">Top-Rated</span>
+                  <span className="text-white/60 text-xs tracking-wider uppercase font-inter">Brand Studio</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Stats Row */}
+            <div className="animate-fade-up-delay-4 mt-8 sm:mt-10 lg:mt-14 flex flex-wrap gap-6 sm:gap-12 lg:gap-16">
+              {stats.map((stat, idx) => (
+                <div key={idx} className="flex flex-col">
+                  <span className="font-inter text-white text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+                    {stat.value}
+                  </span>
+                  <span className="text-white/50 text-[9px] sm:text-xs tracking-widest uppercase mt-1 font-inter">
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

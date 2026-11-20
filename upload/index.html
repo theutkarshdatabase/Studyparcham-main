@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookParcham | Max-Speed Mass Uploader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- CORE STYLES --- */
+        :root {
+            --bg-base: #0f0f13; --bg-surface: #18181c; --bg-elevated: #222227;
+            --text-primary: #ffffff; --text-secondary: #a1a1aa;
+            --accent-blue: #3b82f6; --accent-green: #10b981; --accent-red: #ef4444; --accent-warning: #f59e0b;
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+        body { background: var(--bg-base); color: var(--text-primary); padding: 2rem 1rem; }
+        
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { color: var(--accent-blue); font-size: 2rem; margin-bottom: 0.5rem; }
+        
+        /* --- NETWORK STATUS --- */
+        #networkStatus {
+            text-align: center; padding: 0.75rem; border-radius: 8px; font-weight: 600; margin-bottom: 2rem;
+            display: none; transition: all 0.3s ease;
+        }
+        .status-offline { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); display: block !important; border: 1px solid var(--accent-red); }
+        .status-online { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+
+        /* --- DROPZONE --- */
+        .dropzone {
+            border: 3px dashed var(--border); border-radius: var(--radius); padding: 4rem 2rem;
+            text-align: center; background: var(--bg-surface); cursor: pointer; transition: all 0.2s ease;
+        }
+        .dropzone:hover, .dropzone.dragover { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.05); }
+        .dropzone i { font-size: 3rem; color: var(--accent-blue); margin-bottom: 1rem; }
+        
+        .controls { display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center; }
+        .select-input { padding: 0.75rem; background: var(--bg-elevated); border: 1px solid var(--border); color: white; border-radius: 8px; outline: none; }
+        .btn-start { padding: 0.75rem 2rem; background: var(--accent-blue); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-start:disabled { background: var(--text-secondary); cursor: not-allowed; }
+
+        /* --- QUEUE STATS --- */
+        .stats-panel {
+            display: flex; justify-content: space-between; background: var(--bg-surface); padding: 1.5rem;
+            border-radius: var(--radius); margin-top: 2rem; border: 1px solid var(--border);
+        }
+        .stat-box { text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--text-primary); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- FILE LIST --- */
+        .file-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+        .file-item {
+            background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem;
+        }
+        .file-info { display: flex; justify-content: space-between; align-items: center; }
+        .file-name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+        .file-status { font-size: 0.85rem; font-weight: 600; }
+        
+        /* Progress Bar */
+        .progress-track { background: var(--bg-elevated); height: 8px; border-radius: 4px; overflow: hidden; width: 100%; }
+        .progress-fill { height: 100%; background: var(--accent-blue); width: 0%; transition: width 0.1s linear; }
+        
+        /* Dynamic Status Colors */
+        .status-text-pending { color: var(--text-secondary); }
+        .status-text-extracting { color: var(--accent-warning); }
+        .status-text-uploading { color: var(--accent-blue); }
+        .status-text-done { color: var(--accent-green); }
+        .status-text-error { color: var(--accent-red); }
+        
+        /* Overall Progress */
+        .overall-progress { margin-top: 2rem; }
+        .overall-progress .progress-track { height: 12px; }
+        .overall-progress .progress-fill { background: linear-gradient(90deg, var(--accent-blue), var(--accent-green)); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-rocket"></i> Admin Mass Uploader</h1>
+            <p style="color: var(--text-secondary);">Max bandwidth concurrent uploading with auto-resume.</p>
+        </div>
+
+        <div id="networkStatus"><i class="fa-solid fa-wifi"></i> <span>Connection Lost. Uploads Paused.</span></div>
+
+        <!-- Dropzone -->
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+            <i class="fa-solid fa-file-pdf"></i>
+            <h2>Click or Drag multiple PDFs here</h2>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;" id="selectionText">No files selected</p>
+            <input type="file" id="fileInput" accept="application/pdf" multiple style="display: none;">
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <select id="categorySelect" class="select-input">
+                <option value="book">Books</option>
+                <option value="notes">Notes</option>
+            </select>
+            <button id="startBtn" class="btn-start" disabled>Start Batch Upload</button>
+        </div>
+
+        <!-- Real-time Stats -->
+        <div class="stats-panel">
+            <div class="stat-box">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total Files</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statDone" style="color: var(--accent-green);">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statFailed" style="color: var(--accent-red);">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statActive" style="color: var(--accent-blue);">0</div>
+                <div class="stat-label">Uploading Now</div>
+            </div>
+        </div>
+
+        <!-- Overall Progress -->
+        <div class="overall-progress">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: bold; font-size: 0.9rem;">Total Job Progress</span>
+                <span id="overallPercentage" style="font-size: 0.9rem; color: var(--accent-blue); font-weight: bold;">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="overallProgressBar"></div>
+            </div>
+        </div>
+
+        <!-- File Queue List -->
+        <div class="file-list" id="queueList"></div>
+        
+        <!-- Hidden Canvas for PDF.js -->
+        <canvas id="pdfCanvas" style="display: none;"></canvas>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';</script>
+
+    <script>
+        /**
+         * BOOKPARCHAM ADMIN UPLOADER
+         * Advanced Queue Management System
+         */
+        
+        const MAX_CONCURRENT_UPLOADS = 5;
+        let queue = [];
+        let isProcessing = false;
+
+        // DOM Elements
+        const DOM = {
+            input: document.getElementById('fileInput'),
+            dropzone: document.getElementById('dropzone'),
+            selectionText: document.getElementById('selectionText'),
+            startBtn: document.getElementById('startBtn'),
+            category: document.getElementById('categorySelect'),
+            queueList: document.getElementById('queueList'),
+            canvas: document.getElementById('pdfCanvas'),
+            networkStatus: document.getElementById('networkStatus'),
+            stats: {
+                total: document.getElementById('statTotal'),
+                done: document.getElementById('statDone'),
+                failed: document.getElementById('statFailed'),
+                active: document.getElementById('statActive')
+            },
+            overallBar: document.getElementById('overallProgressBar'),
+            overallText: document.getElementById('overallPercentage')
+        };
+
+        // --- 1. NETWORK LISTENERS (PAUSE / RESUME LOGIC) ---
+        window.addEventListener('offline', () => {
+            DOM.networkStatus.className = 'status-offline';
+            DOM.networkStatus.innerHTML = '<i class="fa-solid fa-wifi"></i> <span>Connection Lost. Uploads Paused.</span>';
+            pauseQueue();
+        });
+
+        window.addEventListener('online', () => {
+            DOM.networkStatus.className = 'status-online';
+            DOM.networkStatus.innerHTML = '<i class="fa-solid fa-wifi"></i> <span>Reconnected. Resuming Uploads...</span>';
+            setTimeout(() => { DOM.networkStatus.style.display = 'none'; }, 3000);
+            resumeQueue();
+        });
+
+        const pauseQueue = () => {
+            // Abort active XHR requests. They will revert to 'pending'
+            queue.forEach(item => {
+                if (item.status === 'uploading' && item.xhr) {
+                    item.xhr.abort();
+                    updateItemStatus(item.id, 'pending', 'Paused (Offline)', 0);
+                }
+            });
+        };
+
+        const resumeQueue = () => {
+            if (isProcessing) processQueue();
+        };
+
+        // --- 2. FILE SELECTION & DROPZONE ---
+        DOM.input.addEventListener('change', handleFiles);
+        DOM.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); DOM.dropzone.classList.add('dragover'); });
+        DOM.dropzone.addEventListener('dragleave', () => DOM.dropzone.classList.remove('dragover'));
+        DOM.dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            DOM.dropzone.classList.remove('dragover');
+            DOM.input.files = e.dataTransfer.files;
+            handleFiles();
+        });
+
+        function handleFiles() {
+            const files = Array.from(DOM.input.files).filter(f => f.type === 'application/pdf');
+            if (files.length === 0) return;
+
+            DOM.selectionText.innerText = `${files.length} PDFs loaded in staging`;
+            DOM.startBtn.disabled = false;
+
+            // Build Queue Objects
+            files.forEach((file, index) => {
+                const id = 'file_' + Date.now() + '_' + index;
+                queue.push({
+                    id: id,
+                    file: file,
+                    status: 'pending', // pending, extracting, uploading, done, error
+                    progress: 0,
+                    xhr: null
+                });
+            });
+            
+            updateStats();
+            renderQueue();
+            DOM.input.value = ''; // Reset input so same files can be added again if needed
+        }
+
+        // --- 3. QUEUE RENDERER ---
+        function renderQueue() {
+            DOM.queueList.innerHTML = queue.map(item => `
+                <div class="file-item" id="${item.id}">
+                    <div class="file-info">
+                        <span class="file-name" title="${item.file.name}">${item.file.name}</span>
+                        <span class="file-status status-text-${item.status}" id="status_${item.id}">Waiting</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress_${item.id}" style="width: ${item.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateItemStatus(id, status, text, progress = null) {
+            const item = queue.find(q => q.id === id);
+            if (!item) return;
+            item.status = status;
+            
+            const statusEl = document.getElementById(`status_${id}`);
+            if (statusEl) {
+                statusEl.className = `file-status status-text-${status}`;
+                statusEl.innerText = text;
+            }
+            if (progress !== null) {
+                item.progress = progress;
+                const progressEl = document.getElementById(`progress_${id}`);
+                if (progressEl) progressEl.style.width = `${progress}%`;
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            const total = queue.length;
+            const done = queue.filter(q => q.status === 'done').length;
+            const failed = queue.filter(q => q.status === 'error').length;
+            const active = queue.filter(q => q.status === 'uploading' || q.status === 'extracting').length;
+
+            DOM.stats.total.innerText = total;
+            DOM.stats.done.innerText = done;
+            DOM.stats.failed.innerText = failed;
+            DOM.stats.active.innerText = active;
+
+            if (total > 0) {
+                const percentage = Math.round((done / total) * 100);
+                DOM.overallBar.style.width = `${percentage}%`;
+                DOM.overallText.innerText = `${percentage}%`;
+            }
+        }
+
+        // --- 4. THE UPLOAD ENGINE ---
+        DOM.startBtn.addEventListener('click', () => {
+            if (queue.length === 0) return;
+            isProcessing = true;
+            DOM.startBtn.disabled = true;
+            DOM.startBtn.innerText = 'Uploading...';
+            processQueue();
+        });
+
+        async function processQueue() {
+            if (!navigator.onLine) return; // Halt if offline
+
+            const activeUploads = queue.filter(q => q.status === 'uploading' || q.status === 'extracting').length;
+            const pendingUploads = queue.filter(q => q.status === 'pending');
+
+            // If queue is finished
+            if (activeUploads === 0 && pendingUploads.length === 0) {
+                isProcessing = false;
+                DOM.startBtn.innerText = 'All Complete';
+                return;
+            }
+
+            // Fill empty slots up to max concurrency
+            const slotsAvailable = MAX_CONCURRENT_UPLOADS - activeUploads;
+            for (let i = 0; i < slotsAvailable && i < pendingUploads.length; i++) {
+                uploadSingleFile(pendingUploads[i]);
+            }
+        }
+
+        async function extractThumbnail(file) {
+            try {
+                if (typeof pdfjsLib === 'undefined') return null;
+                const fileUrl = URL.createObjectURL(file);
+                const pdf = await pdfjsLib.getDocument(fileUrl).promise;
+                const page = await pdf.getPage(1);
+                
+                const viewport = page.getViewport({ scale: 0.5 });
+                DOM.canvas.height = viewport.height;
+                DOM.canvas.width = viewport.width;
+                
+                await page.render({ canvasContext: DOM.canvas.getContext('2d'), viewport: viewport }).promise;
+                return DOM.canvas.toDataURL('image/jpeg', 0.6);
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function uploadSingleFile(item) {
+            updateItemStatus(item.id, 'extracting', 'Generating Thumbnail...', 5);
+            
+            // 1. Thumbnail Extraction
+            const thumbnailBase64 = await extractThumbnail(item.file);
+            
+            // 2. Setup FormData
+            const formData = new FormData();
+            formData.append('file', item.file);
+            formData.append('category', DOM.category.value);
+            if (thumbnailBase64) formData.append('thumbnail', thumbnailBase64);
+
+            // 3. Setup XHR for Real-time Progress Tracking
+            const xhr = new XMLHttpRequest();
+            item.xhr = xhr; // Save reference to abort if offline
+            
+            updateItemStatus(item.id, 'uploading', '0%', 10);
+
+            // Upload Progress Event
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    // Start bar at 10% (post-extraction) and scale the rest to 99%
+                    const percentComplete = 10 + Math.round((e.loaded / e.total) * 89);
+                    updateItemStatus(item.id, 'uploading', `${percentComplete}%`, percentComplete);
+                }
+            });
+
+            // Completion Event
+            xhr.addEventListener('load', () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    updateItemStatus(item.id, 'done', 'Complete', 100);
+                } else {
+                    updateItemStatus(item.id, 'error', `Failed (${xhr.status})`, 0);
+                }
+                item.xhr = null;
+                processQueue(); // Trigger next file in line
+            });
+
+            // Error / Abort Events
+            xhr.addEventListener('error', () => {
+                if (!navigator.onLine) {
+                    updateItemStatus(item.id, 'pending', 'Paused (Offline)', 0);
+                } else {
+                    updateItemStatus(item.id, 'error', 'Network Error', 0);
+                    processQueue();
+                }
+                item.xhr = null;
+            });
+
+            xhr.addEventListener('abort', () => {
+                item.xhr = null; // Clean up, handled by pauseQueue
+            });
+
+            // 4. Send Request
+            xhr.open('POST', '/api/upload', true);
+            xhr.send(formData);
+        }
+    </script>
+</body>
+</html>

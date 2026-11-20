@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Manager | Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .admin-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 { margin: 0; font-size: 1.5rem; color: #fff; }
+        .header p { margin: 5px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .save-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .save-btn:hover {
+            background: #2563eb;
+        }
+
+        .save-btn:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+        }
+
+        .status-msg {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: none;
+            text-align: center;
+        }
+
+        .status-success { background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); color: var(--success); }
+        .status-error { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-card">
+        <div class="header">
+            <h2><i class="fas fa-database text-primary me-2"></i> Token Vault</h2>
+            <p>Inject NT course authorization tokens</p>
+        </div>
+
+        <div class="input-group">
+            <label>Course ID</label>
+            <input type="number" id="courseId" placeholder="e.g. 185" autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label>Authorization Token</label>
+            <textarea id="courseToken" placeholder="Paste the full bearer token here..."></textarea>
+        </div>
+
+        <button class="save-btn" id="saveBtn" onclick="saveToken()">
+            <i class="fas fa-cloud-upload-alt"></i> Inject Token
+        </button>
+
+        <div id="statusBox" class="status-msg"></div>
+    </div>
+
+    <script>
+        // 🚨 IMPORTANT: REPLACE THIS URL WITH YOUR CLOUDFLARE WORKER URL 🚨
+        const WORKER_URL = "https://nt.studyparcham.workers.dev";
+
+        async function saveToken() {
+            const courseId = document.getElementById('courseId').value.trim();
+            const token = document.getElementById('courseToken').value.trim();
+            const btn = document.getElementById('saveBtn');
+            const statusBox = document.getElementById('statusBox');
+
+            statusBox.style.display = 'none';
+            statusBox.className = 'status-msg';
+
+            if (!courseId || !token) {
+                showStatus("Please fill in both fields.", false);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            try {
+                const response = await fetch(WORKER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'add_token',
+                        course_id: courseId,
+                        token: token
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus(data.message, true);
+                    document.getElementById('courseToken').value = ''; // Clears the token box so you can paste the next one
+                } else {
+                    showStatus(data.message || "Failed to save token.", false);
+                }
+            } catch (error) {
+                showStatus("Network error. Make sure your Worker URL is correct.", false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Inject Token';
+            }
+        }
+
+        function showStatus(message, isSuccess) {
+            const statusBox = document.getElementById('statusBox');
+            statusBox.innerText = message;
+            statusBox.className = `status-msg ${isSuccess ? 'status-success' : 'status-error'}`;
+            statusBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Gateway | StudyParcham</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- Premium Classic Theme Variables --- */
+        :root { 
+            --primary-blue: #0f2b5b; 
+            --accent-gold: #d4af37; 
+            --bg-light: #f4f7f6; 
+            --text-main: #475569; 
+            --text-dark: #0f172a; 
+            --white: #ffffff; 
+            --shadow-soft: 0 20px 40px rgba(15, 43, 91, 0.08);
+        }
+        
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg-light); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Background Accents */
+        .bg-accent {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.4;
+            animation: pulseGlow 6s ease-in-out infinite alternate;
+        }
+        .accent-1 { top: -100px; left: -100px; width: 400px; height: 400px; background: rgba(212, 175, 55, 0.15); }
+        .accent-2 { bottom: -150px; right: -50px; width: 500px; height: 500px; background: rgba(15, 43, 91, 0.1); animation-delay: -3s; }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); opacity: 0.3; }
+            100% { transform: scale(1.1); opacity: 0.5; }
+        }
+
+        /* Main Gateway Card */
+        .card { 
+            background: var(--white); 
+            border-radius: 16px; 
+            padding: 45px 40px; 
+            width: 90%; 
+            max-width: 480px; 
+            text-align: center; 
+            box-shadow: var(--shadow-soft); 
+            border-top: 5px solid var(--accent-gold); 
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(30px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .logo { 
+            height: 60px; 
+            margin-bottom: 15px; 
+            animation: float 4s ease-in-out infinite; 
+        }
+
+        @keyframes float { 
+            0%, 100% { transform: translateY(0); } 
+            50% { transform: translateY(-8px); } 
+        }
+
+        .platform-badge {
+            display: inline-block;
+            background: rgba(15, 43, 91, 0.1);
+            color: var(--primary-blue);
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid rgba(15, 43, 91, 0.2);
+        }
+
+        h2 { 
+            font-family: 'Lora', serif; 
+            font-size: 1.85rem; 
+            color: var(--text-dark); 
+            margin: 0 0 10px 0; 
+            line-height: 1.3;
+        }
+
+        p { 
+            font-size: 0.95rem; 
+            margin-bottom: 30px; 
+            line-height: 1.6; 
+        }
+        
+        /* Buttons */
+        .btn-main { 
+            background: linear-gradient(135deg, var(--accent-gold), #b8962e); 
+            color: var(--white); 
+            border: none; 
+            padding: 16px; 
+            width: 100%; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            font-size: 1.05rem; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-bottom: 10px; 
+            text-decoration: none; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2); 
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .btn-main:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 15px 25px rgba(212, 175, 55, 0.35); 
+        }
+
+        .btn-main:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--primary-blue), #1a428a);
+            box-shadow: 0 10px 20px rgba(15, 43, 91, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 15px 25px rgba(15, 43, 91, 0.35);
+        }
+        
+        .btn-outline { 
+            background: transparent; 
+            color: var(--primary-blue); 
+            border: 2px solid var(--primary-blue); 
+            padding: 14px; 
+            width: 100%; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-bottom: 30px; 
+            transition: all 0.3s ease; 
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+        }
+        
+        .btn-outline:hover { 
+            background: var(--primary-blue); 
+            color: var(--white); 
+            box-shadow: 0 10px 20px rgba(15, 43, 91, 0.15);
+        }
+
+        /* Divider */
+        .divider { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            color: #94a3b8; 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .divider::before, .divider::after { 
+            content: ""; 
+            flex: 1; 
+            border-bottom: 1px solid #e2e8f0; 
+            margin: 0 15px; 
+        }
+
+        /* Input Field */
+        input { 
+            width: 100%; 
+            background: #f8fafc; 
+            border: 1px solid #cbd5e1; 
+            color: var(--text-dark); 
+            padding: 16px; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            margin-bottom: 15px; 
+            box-sizing: border-box; 
+            outline: none; 
+            transition: 0.3s ease; 
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        input:focus { 
+            border-color: var(--accent-gold); 
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15); 
+        }
+        
+        /* Status Notification Box */
+        .status-box { 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 25px; 
+            display: none; 
+            font-weight: 500; 
+            font-size: 0.9rem; 
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- Background Accents -->
+    <div class="bg-accent accent-1"></div>
+    <div class="bg-accent accent-2"></div>
+
+    <div class="card">
+        <img src="https://i.ibb.co/rRCw6GWG/IMG-20260326-114528-656.png" alt="StudyParcham Logo" class="logo">
+        <div class="platform-badge" id="platformBadge">Target Portal</div>
+        
+        <h2 id="dynamicTitle">Secure Academic Access</h2>
+        <p>This portal requires an independent access key. Please verify your session below to unlock full access for 48 hours.</p>
+
+        <div id="statusMsg" class="status-box"></div>
+
+        <!-- Primary Action: Generate Key (Server 1) -->
+        <button class="btn-main" onclick="startAdFlow('s1')" id="genBtnS1">
+            <i class="fas fa-shield-check" style="font-size: 1.1rem;"></i> Generate Access Pass
+        </button>
+
+        <!-- Fallback Action: Generate Key (Server 2) -->
+        <button class="btn-main btn-secondary" onclick="startAdFlow('s2')" id="genBtnS2">
+            <i class="fas fa-server" style="font-size: 1.1rem;"></i> Server 2 (If Server 1 Fails)
+        </button>
+
+        <!-- Secondary Action: Help/Tutorial -->
+        <button class="btn-outline" onclick="window.open('https://youtube.com/shorts/2mkoWeerjow', '_blank')">
+            <i class="fab fa-youtube" style="color: #ef4444; font-size: 1.2rem;"></i> Watch Quick Guide
+        </button>
+
+        <div class="divider">Or Enter Institutional Key</div>
+
+        <!-- Manual Admin Key Input -->
+        <input type="text" id="manualKeyInput" placeholder="Enter VIP / Admin Key..." autocomplete="off" spellcheck="false">
+        <button class="btn-outline" style="margin-bottom: 0; background: #f8fafc; border-color: #cbd5e1; color: var(--text-main);" onclick="verifyManualKey()" id="activateBtn">
+            <i class="fas fa-unlock" style="color: var(--accent-gold);"></i> Activate Institutional Key
+        </button>
+    </div>
+
+    <script>
+        // --- Platform Detection & UI Setup ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const validPlatforms = ['pw', 'nt', 'mj'];
+        const rawPlatform = (urlParams.get('platform') || 'pw').toLowerCase();
+        const currentPlatform = validPlatforms.includes(rawPlatform) ? rawPlatform : 'pw';
+
+        // Update UI dynamically based on the requested platform
+        const platformNames = {
+            'pw': 'Physics Wallah (PW)',
+            'nt': 'Nexttoppers (NT)',
+            'mj': 'MissionJeet (MJ)'
+        };
+        const aroLinks = {
+            'pw': 'https://arolinks.com/KXqrBd',
+            'nt': 'https://arolinks.com/mEqPzY',
+            'mj': 'https://arolinks.com/xQxF'
+        };
+        const vplinkUniversal = 'https://vplink.in/V4ddF0';
+        
+        document.getElementById('platformBadge').innerText = `Target: ${platformNames[currentPlatform]}`;
+        document.getElementById('dynamicTitle').innerText = `Unlock ${currentPlatform.toUpperCase()} Portal`;
+
+        // --- Initiate Verification Pipeline ---
+        async function startAdFlow(serverChoice) {
+            const btnS1 = document.getElementById('genBtnS1');
+            const btnS2 = document.getElementById('genBtnS2');
+            const originalTextS1 = btnS1.innerHTML;
+            const originalTextS2 = btnS2.innerHTML;
+            
+            // Disable both buttons to prevent double clicking
+            btnS1.style.pointerEvents = 'none';
+            btnS2.style.pointerEvents = 'none';
+
+            // Show loading animation on the clicked button
+            const activeBtn = serverChoice === 's1' ? btnS1 : btnS2;
+            activeBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Securing Connection...';
+
+            try {
+                // Fetch existing key specifically for this platform to check 5-minute cooldown
+                const currentKey = localStorage.getItem(`${currentPlatform}_access_key`);
+
+                const res = await fetch('https://StudyParcham.in/api/auth', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        action: 'create_ad_session', 
+                        current_key: currentKey, 
+                        platform: currentPlatform 
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success && data.token) {
+                    // Lock the verification token securely into the browser memory
+                    localStorage.setItem('pw_pending_ad_token', data.token);
+                    
+                    // RECHECK VERIFICATION: Ensure the token was actually written to localStorage before redirecting
+                    const savedToken = localStorage.getItem('pw_pending_ad_token');
+                    if (savedToken !== data.token) {
+                        throw new Error("Memory allocation failed. Browser blocked local storage access.");
+                    }
+
+                    // Route to the appropriate link based on server selection
+                    const targetLink = serverChoice === 's2' ? vplinkUniversal : aroLinks[currentPlatform];
+                    window.location.href = targetLink;
+                } else {
+                    showStatus(data.message, false);
+                    resetButtons(btnS1, btnS2, originalTextS1, originalTextS2);
+                }
+            } catch (e) {
+                showStatus(e.message || "Unable to connect to authentication servers. Please verify your internet connection.", false);
+                resetButtons(btnS1, btnS2, originalTextS1, originalTextS2);
+            }
+        }
+
+        // Helper function to reset button states
+        function resetButtons(btnS1, btnS2, textS1, textS2) {
+            btnS1.innerHTML = textS1;
+            btnS2.innerHTML = textS2;
+            btnS1.style.pointerEvents = 'auto';
+            btnS2.style.pointerEvents = 'auto';
+        }
+
+        // --- Verify Manual / VIP Key ---
+        async function verifyManualKey() {
+            const key = document.getElementById('manualKeyInput').value.trim();
+            const btn = document.getElementById('activateBtn');
+            const originalText = btn.innerHTML;
+            
+            if (!key) {
+                showStatus("Please enter a valid institutional key.", false);
+                return;
+            }
+
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Authenticating...';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const res = await fetch('https://studyparcham.in/api/auth', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        action: 'verify_key', 
+                        key: key, 
+                        platform: currentPlatform 
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Save authorization directly to this platform's specific local storage bucket
+                    localStorage.setItem(`${currentPlatform}_access_key`, key);
+                    localStorage.setItem(`${currentPlatform}_key_expires`, data.expires.toString());
+                    
+                    // Clear expiry notifications
+                    localStorage.removeItem('pw_reminded_24');
+                    localStorage.removeItem('pw_reminded_12');
+                    localStorage.removeItem('pw_reminded_1');
+
+                    showStatus("Authorization Successful! Redirecting...", true);
+                    
+                    // Route user back to the specific platform they were trying to access
+                    setTimeout(() => window.location.replace(`/${currentPlatform}`), 1000);
+                } else {
+                    showStatus(data.message, false);
+                    btn.innerHTML = originalText;
+                    btn.style.pointerEvents = 'auto';
+                }
+            } catch (e) {
+                showStatus("Authentication server is currently unreachable.", false);
+                btn.innerHTML = originalText;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+
+        // --- UI Feedback ---
+        function showStatus(msg, isSuccess) {
+            const box = document.getElementById('statusMsg');
+            box.style.display = 'block'; 
+            box.innerText = msg;
+            
+            if (isSuccess) {
+                box.style.background = 'rgba(16, 185, 129, 0.1)';
+                box.style.border = '1px solid #10b981';
+                box.style.color = '#059669';
+            } else {
+                box.style.background = 'rgba(239, 68, 68, 0.1)';
+                box.style.border = '1px solid #ef4444';
+                box.style.color = '#dc2626';
+            }
+        }
+    </script>
+</body>
+</html>

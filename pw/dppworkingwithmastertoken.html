@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DPP Player | StudyParcham</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="core.js"></script>
+
+    <style>
+        :root { --primary: #5a4bda; --bg-body: #f3f4f6; --bg-card: #ffffff; --border-color: #e5e7eb; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: #1f2937; margin: 0; display: flex; flex-direction: column; min-height: 100vh; user-select: none; }
+        
+        /* Header */
+        header { background: var(--bg-card); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .mode-badge { background: #ecebfe; color: var(--primary); font-size: 0.75rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; }
+        .timer-box { font-weight: 800; color: #ef4444; display: flex; align-items: center; gap: 6px; background: #fee2e2; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem;}
+        
+        /* Main Container */
+        .test-container { flex: 1; padding: 20px; max-width: 800px; margin: 0 auto; width: 100%; padding-bottom: 100px;}
+        .q-header { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 15px; color: #4b5563; font-size: 0.95rem;}
+        .q-image-box { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; margin-bottom: 25px; text-align: center; }
+        .q-img { max-width: 100%; border-radius: 8px; }
+        
+        /* Options Grid */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { background: #fff; border: 2px solid var(--border-color); border-radius: 12px; padding: 15px; font-weight: 700; font-size: 1.1rem; color: #374151; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background: #ecebfe; color: var(--primary); }
+        .option-btn.correct { border-color: #10b981; background: #d1fae5; color: #047857; }
+        .option-btn.wrong { border-color: #ef4444; background: #fee2e2; color: #b91c1c; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+
+        /* Bottom Navigation */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; border-top: 1px solid var(--border-color); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100;}
+        .btn-nav { font-weight: 700; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; }
+        .btn-prev { background: #f3f4f6; color: #4b5563; }
+        .btn-next { background: var(--primary); color: #fff; }
+        .btn-check-ans { background: #3b82f6; color: #fff; } /* Blue Check button */
+        .btn-submit { background: #10b981; color: #fff; }
+
+        /* Result Screen */
+        .result-box { text-align: center; background: #fff; border-radius: 16px; padding: 30px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; border: 8px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0 auto 20px; }
+        .stat-row { display: flex; justify-content: space-around; margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;}
+        .stat-item { display: flex; flex-direction: column; align-items: center; }
+        .stat-val { font-size: 1.5rem; font-weight: 800; }
+        .stat-lbl { font-size: 0.8rem; color: #6b7280; font-weight: 600; text-transform: uppercase; }
+
+        /* Solution Review List */
+        .review-card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .loader-center { display: flex; justify-content: center; align-items: center; height: 80vh; font-size: 2rem; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <header id="header-area" style="display:none;">
+        <div>
+            <div class="mode-badge" id="ui-mode-badge">Loading Mode</div>
+            <div style="font-weight: 800; font-size: 1.1rem; margin-top: 4px;" id="ui-test-title">Loading...</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="timer-box" id="ui-timer"><i class="fas fa-clock"></i> <span>00:00</span></div>
+            <button class="btn btn-sm btn-success fw-bold" onclick="submitTest()"><i class="fas fa-check"></i> Submit</button>
+        </div>
+    </header>
+
+    <div id="loader" class="loader-center"><i class="fas fa-spinner fa-spin"></i></div>
+
+    <div class="test-container" id="quiz-area" style="display:none;">
+        <div class="q-header">
+            <span id="ui-q-num">Question 1 / 10</span>
+            <span id="ui-q-marks" style="color: #059669;">+4 | -1</span>
+        </div>
+        
+        <div class="q-image-box">
+            <img src="" id="ui-q-img" class="q-img">
+        </div>
+
+        <div class="options-grid" id="ui-options-grid">
+            </div>
+
+        <div id="solution-action-area" class="mt-4 text-center" style="display:none;">
+            <button class="btn btn-danger fw-bold w-100 rounded-pill py-2" id="btn-play-solution"><i class="fas fa-play-circle"></i> Watch Video Solution</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav" id="bottom-nav" style="display:none;">
+        <button class="btn-nav btn-prev" id="btn-prev" onclick="changeQuestion(-1)"><i class="fas fa-arrow-left"></i> Prev</button>
+        <button class="btn-nav btn-check-ans" id="btn-check-ans" style="display:none;" onclick="checkPracticeAnswer()"><i class="fas fa-check-circle"></i> Check Answer</button>
+        <button class="btn-nav btn-submit" id="btn-submit" style="display:none;" onclick="submitTest()"><i class="fas fa-check-double"></i> Finish DPP</button>
+        <button class="btn-nav btn-next" id="btn-next" onclick="changeQuestion(1)">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+
+    <div class="test-container" id="result-area" style="display:none;">
+        <div class="result-box">
+            <h3 class="fw-bold mb-4">Test Submitted!</h3>
+            <div class="score-circle" id="res-score">0</div>
+            <div class="stat-row">
+                <div class="stat-item"><span class="stat-val text-success" id="res-correct">0</span><span class="stat-lbl">Correct</span></div>
+                <div class="stat-item"><span class="stat-val text-danger" id="res-wrong">0</span><span class="stat-lbl">Incorrect</span></div>
+                <div class="stat-item"><span class="stat-val text-muted" id="res-skipped">0</span><span class="stat-lbl">Skipped</span></div>
+            </div>
+            <button class="btn btn-primary w-100 fw-bold py-3 rounded-pill mb-3" onclick="showReviewScreen()"><i class="fas fa-list-check"></i> Review Solutions</button>
+            <button class="btn btn-outline-secondary w-100 fw-bold py-2 rounded-pill" onclick="window.close()">Close Player</button>
+        </div>
+    </div>
+
+    <div class="test-container" id="review-area" style="display:none;">
+        <h4 class="fw-bold mb-4">Solutions & Analysis</h4>
+        <div id="review-list"></div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const testId = urlParams.get('testId');
+        const batchId = urlParams.get('batchId');
+        const modeParam = urlParams.get('mode'); 
+        const scheduleId = urlParams.get('scheduleId') || '';
+        const subjectId = urlParams.get('subjectId') || '';
+        const actionType = urlParams.get('type') || 'Start';
+        
+        // Match PW Logic: BATCH_QUIZ is Practice, DPP_QUIZ_MODE is standard Quiz
+        const isPractice = (modeParam === 'BATCH_QUIZ');
+
+        let testData = null;
+        let questions = [];
+        let currentIndex = 0;
+        let userAnswers = {}; // Mapping: questionId -> selectedOptionId
+        let practiceChecked = {}; // Mapping: questionId -> true (if checked in practice mode)
+        
+        let timerInterval;
+        let timeLeftSeconds = 0;
+
+        async function initPlayer() {
+            if(!testId || !batchId) return alert("Invalid Test URL");
+            
+            // Secure Call to Vercel/Cloudflare Proxy via Core Engine
+            let res = await ParchamCore('pw_test_strt', { 
+                testId: testId, 
+                batchId: batchId, 
+                testSource: modeParam, 
+                type: actionType, 
+                scheduleId: scheduleId, 
+                subjectId: subjectId 
+            });
+
+            if(res && res.data) {
+                testData = res.data;
+                // Extract questions
+                if(testData.sections && testData.sections.length > 0) {
+                    testData.sections.forEach(sec => {
+                        if(sec.questions) questions = questions.concat(sec.questions);
+                    });
+                }
+                
+                if(questions.length === 0) {
+                    document.getElementById('loader').innerHTML = "No questions found.";
+                    return;
+                }
+
+                timeLeftSeconds = testData.remainingDuration || 1800; // Default 30 mins
+
+                document.getElementById('ui-test-title').innerText = testData.test?.name || "DPP Test";
+                document.getElementById('ui-mode-badge').innerText = isPractice ? "PRACTICE MODE" : "QUIZ MODE";
+                
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('header-area').style.display = 'flex';
+                document.getElementById('quiz-area').style.display = 'block';
+                document.getElementById('bottom-nav').style.display = 'flex';
+
+                startTimer();
+                renderQuestion();
+            } else {
+                document.getElementById('loader').innerHTML = "Failed to load test.";
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if(timeLeftSeconds <= 0) { clearInterval(timerInterval); submitTest(); return; }
+                timeLeftSeconds--;
+                let m = Math.floor(timeLeftSeconds / 60).toString().padStart(2, '0');
+                let s = (timeLeftSeconds % 60).toString().padStart(2, '0');
+                document.querySelector('#ui-timer span').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            let q = questions[currentIndex];
+            document.getElementById('ui-q-num').innerText = `Question ${currentIndex + 1} / ${questions.length}`;
+            document.getElementById('ui-q-marks').innerText = `+${q.positiveMarks} | -${q.negativeMarks}`;
+            
+            let imgObj = q.imageIds?.en;
+            if(imgObj && imgObj.baseUrl && imgObj.key) {
+                document.getElementById('ui-q-img').src = imgObj.baseUrl + imgObj.key;
+                document.getElementById('ui-q-img').style.display = 'inline-block';
+            } else {
+                document.getElementById('ui-q-img').style.display = 'none';
+            }
+
+            let grid = document.getElementById('ui-options-grid');
+            grid.innerHTML = "";
+            let hasChecked = isPractice && practiceChecked[q._id];
+            
+            q.options.forEach((opt, index) => {
+                let text = opt.texts?.en || String.fromCharCode(65 + index); // A,B,C,D
+                let btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = text;
+                
+                if(userAnswers[q._id] === opt._id) btn.classList.add('selected');
+                
+                if(hasChecked) {
+                    btn.disabled = true;
+                    let isCorrect = q.solutions && q.solutions.includes(opt._id);
+                    if(isCorrect) btn.classList.add('correct');
+                    else if (userAnswers[q._id] === opt._id && !isCorrect) btn.classList.add('wrong');
+                } else {
+                    btn.onclick = () => selectOption(opt._id);
+                }
+                grid.appendChild(btn);
+            });
+
+            // Video Solution Button Logic
+            let solArea = document.getElementById('solution-action-area');
+            if(hasChecked && hasVideoSolution(q)) {
+                solArea.style.display = 'block';
+                document.getElementById('btn-play-solution').onclick = () => playSolution(q);
+            } else {
+                solArea.style.display = 'none';
+            }
+
+            updateNavButtons();
+        }
+
+        function selectOption(optId) {
+            let q = questions[currentIndex];
+            if(isPractice && practiceChecked[q._id]) return; 
+            userAnswers[q._id] = optId;
+            renderQuestion(); 
+        }
+
+        function updateNavButtons() {
+            document.getElementById('btn-prev').style.visibility = (currentIndex === 0) ? 'hidden' : 'visible';
+            
+            let q = questions[currentIndex];
+            let isLast = (currentIndex === questions.length - 1);
+            
+            let btnNext = document.getElementById('btn-next');
+            let btnCheck = document.getElementById('btn-check-ans'); 
+            let btnSubmit = document.getElementById('btn-submit');
+
+            // Hide all buttons initially
+            btnNext.style.display = 'none';
+            btnCheck.style.display = 'none';
+            btnSubmit.style.display = 'none';
+
+            if(isPractice) {
+                // STEP 1: If an option is selected but NOT checked yet
+                if(userAnswers[q._id] && !practiceChecked[q._id]) {
+                    btnCheck.style.display = 'block'; 
+                } 
+                // STEP 2: If it IS checked (or if they haven't picked anything yet)
+                else {
+                    if(isLast) btnSubmit.style.display = 'block';
+                    else btnNext.style.display = 'block';
+                }
+            } else {
+                // Quiz Mode - standard flow without checking
+                if(isLast) btnSubmit.style.display = 'block';
+                else btnNext.style.display = 'block';
+            }
+        }
+
+        function changeQuestion(step) {
+            let newIndex = currentIndex + step;
+            if(newIndex >= 0 && newIndex < questions.length) {
+                currentIndex = newIndex;
+                renderQuestion();
+            }
+        }
+
+        function checkPracticeAnswer() {
+            let q = questions[currentIndex];
+            if(userAnswers[q._id]) {
+                practiceChecked[q._id] = true;
+                renderQuestion();
+            }
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+            let score = 0, correct = 0, wrong = 0, skipped = 0;
+
+            questions.forEach(q => {
+                let ans = userAnswers[q._id];
+                if(!ans) { skipped++; return; }
+                
+                if(q.solutions && q.solutions.includes(ans)) {
+                    correct++;
+                    score += parseInt(q.positiveMarks || 4);
+                } else {
+                    wrong++;
+                    score -= parseInt(q.negativeMarks || 1);
+                }
+            });
+
+            document.getElementById('header-area').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('bottom-nav').style.display = 'none';
+            
+            document.getElementById('res-score').innerText = score;
+            document.getElementById('res-correct').innerText = correct;
+            document.getElementById('res-wrong').innerText = wrong;
+            document.getElementById('res-skipped').innerText = skipped;
+            
+            document.getElementById('result-area').style.display = 'block';
+        }
+
+        function showReviewScreen() {
+            document.getElementById('result-area').style.display = 'none';
+            document.getElementById('header-area').style.display = 'flex';
+            document.getElementById('ui-mode-badge').innerText = "SOLUTIONS";
+            document.getElementById('ui-timer').style.display = 'none';
+            // Hide global submit on review screen
+            document.querySelector('#header-area button.btn-success').style.display = 'none'; 
+            
+            document.getElementById('review-area').style.display = 'block';
+
+            let list = document.getElementById('review-list');
+            list.innerHTML = "";
+
+            questions.forEach((q, i) => {
+                let imgObj = q.imageIds?.en;
+                let imgSrc = (imgObj && imgObj.baseUrl && imgObj.key) ? (imgObj.baseUrl + imgObj.key) : '';
+                
+                let userAnsId = userAnswers[q._id];
+                let isCorrect = q.solutions && q.solutions.includes(userAnsId);
+                
+                let badgeHtml = '';
+                if(!userAnsId) badgeHtml = '<span class="badge bg-secondary">Unattempted</span>';
+                else if(isCorrect) badgeHtml = '<span class="badge bg-success">Correct</span>';
+                else badgeHtml = '<span class="badge bg-danger">Incorrect</span>';
+
+                let correctLetter = "?", userLetter = "None";
+                q.options.forEach((opt, idx) => {
+                    let letter = opt.texts?.en || String.fromCharCode(65 + idx);
+                    if(q.solutions && q.solutions.includes(opt._id)) correctLetter = letter;
+                    if(userAnsId === opt._id) userLetter = letter;
+                });
+
+                let videoBtn = '';
+                if(hasVideoSolution(q)) {
+                    videoBtn = `<button class="btn btn-sm btn-danger mt-3 fw-bold" onclick="playSolutionById('${q._id}')"><i class="fas fa-play"></i> Watch Solution</button>`;
+                }
+
+                list.innerHTML += `
+                    <div class="review-card">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong class="text-muted">Q${i+1}</strong>
+                            ${badgeHtml}
+                        </div>
+                        ${imgSrc ? `<img src="${imgSrc}" style="max-width:100%; border-radius:8px; border:1px solid #e5e7eb; margin-bottom:10px;">` : ''}
+                        
+                        <div class="mt-2 p-3 rounded" style="background: #f8fafc; border: 1px solid #e5e7eb; font-size: 0.9rem;">
+                            <div class="mb-1"><span class="text-muted">Your Answer:</span> <strong class="${isCorrect ? 'text-success' : 'text-danger'}">${userLetter}</strong></div>
+                            <div><span class="text-muted">Correct Answer:</span> <strong class="text-success">${correctLetter}</strong></div>
+                            ${videoBtn}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function hasVideoSolution(q) {
+            return (q.solutionDescription && q.solutionDescription.length > 0 && q.solutionDescription[0].videoDetails && q.solutionDescription[0].videoDetails.videoUrl);
+        }
+
+        function playSolution(q) {
+            if(hasVideoSolution(q)) {
+                let vUrl = q.solutionDescription[0].videoDetails.videoUrl;
+                window.open(`player.html?vUrl=${encodeURIComponent(vUrl)}&title=Video+Solution`, '_blank');
+            }
+        }
+        
+        function playSolutionById(qId) {
+            let q = questions.find(x => x._id === qId);
+            if(q) playSolution(q);
+        }
+
+        document.addEventListener("DOMContentLoaded", initPlayer);
+    </script>
+</body>
+</html>

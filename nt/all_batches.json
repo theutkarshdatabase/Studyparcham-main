@@ -1,0 +1,170 @@
+[
+    {
+        "course_id": 190,
+        "batch_name": "IOQM - CRASH COURSE",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/3074115_125_Olympaid%20IOQM%20App%20Banners09.png",
+        "price": "2999.00",
+        "mrp": "3500.00"
+    },
+    {
+        "course_id": 191,
+        "batch_name": "NSEJS + SEHSS CRASH COURSE",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/7402474_125_Olympaid%20NSEJS%2BSEHSS%20App%20Banners09.png",
+        "price": "2999.00",
+        "mrp": "3500.00"
+    },
+    {
+        "course_id": 192,
+        "batch_name": "IOQM + NSEJS +SEHSS (CRASH COURSE)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/7718044_125_Olympaid%20Combo%20App%20Banners09%20%281%29.png",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 176,
+        "batch_name": "AARAMBH 2.0 10th BATCH 26-27",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/356423_125_10th%20aarambh%202.0%20banner%20app%202.jpg",
+        "price": "3499.00",
+        "mrp": "3999.00"
+    },
+    {
+        "course_id": 179,
+        "batch_name": "AARAMBH 2.0 PLUS 9th BATCH 26-27",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/1219057_125_9th%20aarambh%202.0%20plus%20banner%20app.jpg",
+        "price": "3999.00",
+        "mrp": "4500.00"
+    },
+    {
+        "course_id": 193,
+        "batch_name": "NIRMAAN 2.0 BATCH Class 8th",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/6292174_125_Nirmaan%202.0%20Batch%20Class%208th%20App%20Banners09.png",
+        "price": "3499.00",
+        "mrp": "5000.00"
+    },
+    {
+        "course_id": 197,
+        "batch_name": "NIRMAAN : Class 7",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/1228199_125_Class%207th%20Nirmann%20Prashant%20Sir%20Banners09-01.png",
+        "price": "0.00",
+        "mrp": "999.00"
+    },
+    {
+        "course_id": 110,
+        "batch_name": "Commerce 11th - PRARAMBH PLUS 2.0 ( 2026-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/5668039_125_Commerce%20Prarambh%202.0%20Plus%20Batch%20Class%2011th%20App%20Banners.jpg",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 78,
+        "batch_name": "Abhay 10th Batch 2026 without Brahmastra",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/540/admin_v1/bundle_management/course/626308539904_abhay_10th_banner_app_2026.png",
+        "price": "1299.00",
+        "mrp": "1999.00"
+    },
+    {
+        "course_id": 66,
+        "batch_name": "Free Test 25-26",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/540/admin_v1/bundle_management/course/631357034893_Class_11th_Free_Test.jpg",
+        "price": "0.00",
+        "mrp": "0.00"
+    },
+    {
+        "course_id": 62,
+        "batch_name": "AARAMBH 2.O 10th BATCH 25-26",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/540/admin_v1/bundle_management/course/285939929246_10th_aarambh_2.0_banner_app.jpg",
+        "price": "2500.00",
+        "mrp": "3500.00"
+    },
+    {
+        "course_id": 111,
+        "batch_name": "Humanities 11th - PRARAMBH PLUS  2.0 ( 2026-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/5345603_125_Humanities%20Prarambh%202.0%20Plus%20Batch%20Class%2011th%20App%20Banners.jpg",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 112,
+        "batch_name": "Science (PCMB) 11th - PRARAMBH PLUS 2.0 ( 2026-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/5976277_125_Science%20Prarambh%202.0%20Plus%20Batch%20Class%2011th%20App%20Banners.jpg",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 171,
+        "batch_name": "NTST",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/5753307_125_1.jpg",
+        "price": "0.00",
+        "mrp": "0.00"
+    },
+    {
+        "course_id": 107,
+        "batch_name": "Science (PCMB) 11th - PRARAMBH 2.0  ( 2026-27 )",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/7450443_125_Science%20Prarambh%202.0%20Batch%20Class%2011th%20App%20Banners.jpg",
+        "price": "3499.00",
+        "mrp": "3999.00"
+    },
+    {
+        "course_id": 108,
+        "batch_name": "Commerce 11th - PRARAMBH 2.0 ( 2026-27 )",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/498047_125_Commerce%20Prarambh%202.0%20Batch%20Class%2011th%20App%20Banners.jpg",
+        "price": "3499.00",
+        "mrp": "3999.00"
+    },
+    {
+        "course_id": 109,
+        "batch_name": "Humanities 11th - PRARAMBH 2.0 ( 2026-27 )",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/6568182_125_Humanites%20Prarambh%202.0%20Batch%20Class%2011th%20App%20Banners.jpg",
+        "price": "3499.00",
+        "mrp": "3999.00"
+    },
+    {
+        "course_id": 102,
+        "batch_name": "Commerce 12th  - PRARAMBH Pro  2.0 (26-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/683473_125_Commerce%20Prarambh%202.0%20Batch%20Class%2012th%20PRO%20App%20Banners.jpg",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 104,
+        "batch_name": "Science (PCMB) 12th - PRARAMBH Pro 2.0 (26-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/5551254_125_Science%20Prarambh%202.0%20Batch%20Class%2012th%20PRO%20App%20Banners.jpg",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 106,
+        "batch_name": "Humanities 12th - PRARAMBH Pro 2.0 (26-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/5682204_125_Humanities%20Prarambh%202.0%20Batch%20Class%2012th%20PRO%20App%20Banners.jpg",
+        "price": "4999.00",
+        "mrp": "5999.00"
+    },
+    {
+        "course_id": 53,
+        "batch_name": "Humanities 11th",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/540/admin_v1/bundle_management/course/216113028517_Prarambh_BATCh_Humanities_11.png",
+        "price": "3000.00",
+        "mrp": "4000.00"
+    },
+    {
+        "course_id": 101,
+        "batch_name": "Commerce 12th - PRARAMBH  2.0 (2026-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/379913_125_Commerce%20Prarambh%202.0%20Batch%20Class%2012th%20App%20Banners.jpg",
+        "price": "3499.00",
+        "mrp": "3999.00"
+    },
+    {
+        "course_id": 178,
+        "batch_name": "AARAMBH 2.0 9th BATCH 26-27",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/4330317_125_9th%20aarambh%202.0%20banner%20app%202.jpg",
+        "price": "2999.00",
+        "mrp": "3500.00"
+    },
+    {
+        "course_id": 105,
+        "batch_name": "Humanities 12th - PRARAMBH  2.0 (2026-27)",
+        "thumbnail": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/7561991_125_Humanites%20Prarambh%202.0%20Batch%20Class%2012th%20App%20Banners.jpg",
+        "price": "3499.00",
+        "mrp": "4999.00"
+    }
+]

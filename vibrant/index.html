@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyParcham | Under Development</title>
+
+    <meta name="description" content="StudyParcham PW is currently under development. We are fixing errors and will be back soon. Join our Telegram for updates.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(88, 101, 242, 0.18), transparent 35%),
+                radial-gradient(circle at 80% 80%, rgba(0, 200, 255, 0.12), transparent 35%),
+                #070b14;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            opacity: 0.25;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .circle:nth-child(1) {
+            width: 220px;
+            height: 220px;
+            background: #5865f2;
+            top: -80px;
+            left: -80px;
+        }
+
+        .circle:nth-child(2) {
+            width: 180px;
+            height: 180px;
+            background: #00c6ff;
+            right: -60px;
+            bottom: -50px;
+            animation-delay: 2s;
+        }
+
+        .circle:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            background: #8b5cf6;
+            right: 15%;
+            top: 12%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-25px);
+            }
+        }
+
+        .container {
+            width: min(92%, 600px);
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            width: 86px;
+            height: 86px;
+            margin: 0 auto 25px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #5865f2, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            box-shadow:
+                0 15px 50px rgba(88, 101, 242, 0.35),
+                inset 0 1px rgba(255,255,255,0.25);
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.06);
+            border-radius: 50px;
+            color: #aeb8ff;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: clamp(34px, 8vw, 58px);
+            line-height: 1.05;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 18px;
+        }
+
+        h1 span {
+            background: linear-gradient(90deg, #7c8cff, #c084fc, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            max-width: 500px;
+            margin: 0 auto;
+            color: #a8afc0;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .loader {
+            width: 100%;
+            max-width: 330px;
+            height: 5px;
+            margin: 32px auto;
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .loader::before {
+            content: "";
+            display: block;
+            width: 45%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #5865f2, #a855f7, #38bdf8);
+            animation: loading 1.8s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                transform: translateX(-120%);
+            }
+            100% {
+                transform: translateX(300%);
+            }
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 25px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            background: linear-gradient(135deg, #5865f2, #7657f6);
+            box-shadow: 0 12px 35px rgba(88,101,242,0.3);
+            transition: 0.25s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 17px 40px rgba(88,101,242,0.45);
+        }
+
+        .telegram-icon {
+            font-size: 20px;
+        }
+
+        .footer {
+            margin-top: 35px;
+            color: #687086;
+            font-size: 12px;
+        }
+
+        .footer strong {
+            color: #8d96ad;
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                width: 76px;
+                height: 76px;
+                border-radius: 22px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+            }
+
+            .button {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <main class="container">
+
+        <div class="logo">
+            S2P
+        </div>
+
+        <div class="badge">
+            ⚙️ UNDER DEVELOPMENT
+        </div>
+
+        <h1>
+            We'll Be <span>Back Soon.</span>
+        </h1>
+
+        <p class="subtitle">
+            StudyParcham Vibrant academyis currently under development.
+            We are fixing errors and improving the platform
+            to give you a better experience.
+        </p>
+
+        <div class="loader"></div>
+
+        <a
+            class="button"
+            href="https://t.me/Studyparchamofficial"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <span class="telegram-icon">✈</span>
+            Join Telegram for Updates
+        </a>
+
+        <div class="footer">
+            © 2026 <strong>StudyParcham</strong> • Padhai Ka Parcham
+        </div>
+
+    </main>
+
+</body>
+</html>

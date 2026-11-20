@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PDF Notes</title>
+
+<link rel="stylesheet" href="assets/css/notes.css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<div class="logo">
+
+<i class="fa-solid fa-crown"></i>
+
+<h2>Class 11 Boys</h2>
+
+</div>
+
+<ul>
+
+<li onclick="location.href='dashboard.html'">
+<i class="fa-solid fa-house"></i>
+<span>Dashboard</span>
+</li>
+
+<li onclick="location.href='homework.html'">
+<i class="fa-solid fa-book"></i>
+<span>Homework</span>
+</li>
+
+<li onclick="location.href='attendance.html'">
+<i class="fa-solid fa-user-check"></i>
+<span>Attendance</span>
+</li>
+
+<li class="active">
+<i class="fa-solid fa-file-pdf"></i>
+<span>PDF Notes</span>
+</li>
+
+<li onclick="location.href='profile.html'">
+<i class="fa-solid fa-user"></i>
+<span>Profile</span>
+</li>
+
+<li id="logoutBtn">
+<i class="fa-solid fa-right-from-bracket"></i>
+<span>Logout</span>
+</li>
+
+</ul>
+
+</div>
+
+<!-- Main -->
+
+<div class="main">
+
+<header>
+
+<h1>Study Notes</h1>
+
+<div class="search-box">
+
+<input
+type="text"
+id="searchNotes"
+placeholder="Search notes...">
+
+<button id="searchBtn">
+
+<i class="fa-solid fa-search"></i>
+
+</button>
+
+</div>
+
+</header>
+
+<section class="subjects">
+
+<button class="active">All</button>
+
+<button>Physics</button>
+
+<button>Chemistry</button>
+
+<button>Mathematics</button>
+
+<button>English</button>
+
+<button>Computer</button>
+
+</section>
+
+<section class="notes-grid" id="notesGrid">
+
+<div class="note-card">
+
+<div class="icon">
+
+<i class="fa-solid fa-file-pdf"></i>
+
+</div>
+
+<h3>Physics Chapter 1</h3>
+
+<p>Motion in Straight Line</p>
+
+<div class="actions">
+
+<button class="view">
+
+<i class="fa-solid fa-eye"></i>
+
+View
+
+</button>
+
+<button class="download">
+
+<i class="fa-solid fa-download"></i>
+
+Download
+
+</button>
+
+</div>
+
+</div>
+
+<div class="note-card">
+
+<div class="icon">
+
+<i class="fa-solid fa-file-pdf"></i>
+
+</div>
+
+<h3>Chemistry Notes</h3>
+
+<p>Atomic Structure</p>
+
+<div class="actions">
+
+<button class="view">
+
+<i class="fa-solid fa-eye"></i>
+
+View
+
+</button>
+
+<button class="download">
+
+<i class="fa-solid fa-download"></i>
+
+Download
+
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+</div>
+
+<script src="assets/js/notes.js"></script>
+
+</body>
+
+</html>

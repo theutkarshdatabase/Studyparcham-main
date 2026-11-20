@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Token Generator</title>
+    <!-- Load CryptoJS for HMAC-SHA256 hashing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f3f4f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #111827;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+        button {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        .output-group {
+            margin-top: 25px;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: monospace;
+            resize: vertical;
+            background-color: #f9fafb;
+            color: #047857;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Token Generator</h2>
+    
+    <div class="form-group">
+        <label>Ticket (Secret Key)</label>
+        <input type="text" id="ticket" value="WMxva0sfv6W/IP07fLTooAD31xNSfTlqcqZHzPJ4Z1g58MmL2wc6cZuvvp6/Q+yN">
+    </div>
+    <div class="form-group">
+        <label>Device ID</label>
+        <input type="text" id="device_id" value="4bab843f-4b32-434b-9140-7c8266e65704">
+    </div>
+    <div class="form-group">
+        <label>User ID</label>
+        <input type="number" id="user_id" value="2785456">
+    </div>
+    <div class="form-group">
+        <label>App ID</label>
+        <input type="text" id="app_id" value="1770981347">
+    </div>
+    <div class="form-group">
+        <label>Platform</label>
+        <input type="text" id="platform" value="3">
+    </div>
+    <div class="form-group">
+        <label>User Type</label>
+        <input type="number" id="user_type" value="1">
+    </div>
+
+    <button onclick="generateToken()">Generate JWT Token</button>
+
+    <div class="output-group">
+        <label>Generated Token</label>
+        <textarea id="output" rows="5" readonly placeholder="Your token will appear here..."></textarea>
+    </div>
+</div>
+
+<script>
+    // Helper function to convert standard Base64 to Base64URL format (required for JWT)
+    function base64url(source) {
+        let encodedSource = CryptoJS.enc.Base64.stringify(source);
+        encodedSource = encodedSource.replace(/=+$/, '');
+        encodedSource = encodedSource.replace(/\+/g, '-');
+        encodedSource = encodedSource.replace(/\//g, '_');
+        return encodedSource;
+    }
+
+    function generateToken() {
+        // 1. Get values from inputs
+        const ticket = document.getElementById('ticket').value;
+        const payloadData = {
+            user_id: parseInt(document.getElementById('user_id').value),
+            app_id: document.getElementById('app_id').value,
+            device_id: document.getElementById('device_id').value,
+            platform: document.getElementById('platform').value,
+            user_type: parseInt(document.getElementById('user_type').value)
+        };
+
+        // 2. Add timestamps (Current time and 30 days expiry)
+        const currentTimestamp = Math.floor(Date.now() / 1000);
+        payloadData.iat = currentTimestamp;
+        payloadData.exp = currentTimestamp + (30 * 24 * 60 * 60);
+
+        // 3. Create Header
+        const header = { alg: "HS256", typ: "JWT" };
+        const stringifiedHeader = CryptoJS.enc.Utf8.parse(JSON.stringify(header));
+        const encodedHeader = base64url(stringifiedHeader);
+
+        // 4. Create Payload
+        const stringifiedPayload = CryptoJS.enc.Utf8.parse(JSON.stringify(payloadData));
+        const encodedPayload = base64url(stringifiedPayload);
+
+        // 5. Create Signature
+        const tokenString = encodedHeader + "." + encodedPayload;
+        const signature = CryptoJS.HmacSHA256(tokenString, ticket);
+        const encodedSignature = base64url(signature);
+
+        // 6. Assemble Final Token
+        const finalToken = tokenString + "." + encodedSignature;
+
+        // 7. Display in textarea
+        document.getElementById('output').value = finalToken;
+    }
+</script>
+
+</body>
+</html>
